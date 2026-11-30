@@ -7,7 +7,7 @@ Fly freely in 3D through open space. The route is marked by glowing rings, a dri
 ## Modes
 
 - **Cruise**: an endless route with no clock. Autopilot flies the lane at full speed, threads the rings, dodges rocks, picks up coins and boosts on straights.
-- **Time Trial**: a random course of 18 rings. Each missed ring adds 2 seconds. Your best run is saved on the device and replays as a ghost. Every course has a short code you can share to race the same one. The finish gate has a checkered disc and a FINISH banner.
+- **Time Trial**: a long random course (about 11 to 13 km) with one or two warp zones. Each missed ring adds 2 seconds. Your best run is saved on the device and replays as a ghost. Every course has a short code you can share to race the same one. The finish gate has a checkered disc and a FINISH banner.
 - **Explore**: no track. Five planets with atmospheres you can dive into, orbital stations, shipyards, listening posts and drones that shoot back. Landing and docking show a "coming soon" card for the story game.
 - **Race friends**: one person creates a room and shares the 4-letter code; everyone else joins on their own device and races the same course live. The host can turn on ship-to-ship collisions.
 - **Hangar**: pick a ship class, buy upgrades, weapons and looks.
@@ -27,6 +27,7 @@ Fly freely in 3D through open space. The route is marked by glowing rings, a dri
 - **Pickups**: Lane Chips (the currency: gold hex tokens with a glowing core), shield cells (green) and overdrive (orange, unlimited boost for 5 seconds).
 - **Boost** locks out when you run it dry and comes back once it refills to 30%. While boosting, the engine petals flare open and the dorsal vanes lift, and the engine spools up with a turbine whine.
 - **Warp drive** (Cruise and Explore): spools up, punches you forward at warp speed for a few seconds, then drops out. On a track it follows the lane for you.
+- **Warp zones** (Time Trial): a long dead-straight section that starts with a green WARP ZONE ring. Warp only works once you've flown through that ring, once per zone, and it cuts out just before the straight ends. Like DRS, trigger it the moment it unlocks: the earlier you warp, the longer you stay at warp speed.
 
 There are nine skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Crimson Giant, Ion Storm, Rose Quartz, Event Horizon and Coral Reef. Each has its own music key.
 

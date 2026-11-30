@@ -6,6 +6,7 @@
 - Finish gate: checkered disc, FINISH banner, gold marker, final-stretch toast (light pillars removed)
 - Autopilot: faster (~480 km/h average), 12/12 gates hit; no auto-fire (stops coin farming)
 - Warp drive (Space/Q, B on controller, HUD button)
+- Time Trial: longer tracks (11-13 km) with one or two 2 km warp zones; warp only unlocks after the green ring and runs until just before the straight ends
 - Faint sky-tinted speed lines, zoom blur and stronger FOV on acceleration; inward lines and vignette on braking
 - Acceleration sound: ignition and turbine spool-up on boost and throttle-up, plus a whine and rumble that follow acceleration
   (built in code, modelled on an Epidemic Sound clip, so there's no licensed file in the repo)

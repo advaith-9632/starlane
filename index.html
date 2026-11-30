@@ -247,6 +247,11 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
 .pad small{display:block;font-size:8.5px;opacity:.6;margin-top:4px;letter-spacing:.08em}
 #marker.finish i{border-color:#ffd27a;box-shadow:0 0 18px #ffd27a;background:rgba(255,210,122,.3);width:20px;height:20px}
 #marker.finish span{color:#ffd27a;font-weight:600}
+#marker.warp i{border-color:#7dff5a;box-shadow:0 0 18px #7dff5a;background:rgba(125,255,90,.25)}
+#marker.warp span{color:#7dff5a;font-weight:600}
+#warpReady{font-family:var(--f-mono);font-size:13px;font-weight:600;letter-spacing:.16em;color:#7dff5a;text-shadow:0 0 14px rgba(125,255,90,.8);animation:blink .5s ease-in-out infinite}
+#warpReady.used{animation:none;opacity:.7}
+#bWarp.ready{border-color:#7dff5a;background:rgba(125,255,90,.25);box-shadow:0 0 18px rgba(125,255,90,.6)}
 #spd{transition:color .3s,text-shadow .3s}
 #spd.up{text-shadow:0 0 24px var(--accent),0 2px 16px rgba(0,0,0,.6)}
 #spd.down{color:#bfe3ff}
@@ -296,6 +301,7 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
   <div id="mpList" class="glass" hidden></div>
   <canvas id="map" width="256" height="256"></canvas>
   <div id="hudBC">
+    <div id="warpReady" hidden>WARP READY</div>
     <div id="speed"><b id="spd">0</b><span>KM/H</span></div>
     <div class="bars">
       <div class="bar"><span class="lbl">Shield</span><div class="track"><i id="shieldFill"></i></div></div>
@@ -336,7 +342,7 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
   <p class="tag" style="margin:-6px 0 0">Fly free through open space. Follow the rings, blast the rocks in your way, or wander off and explore.</p>
   <div class="modes">
     <button class="mode" id="mCruise"><span class="mode-t">Cruise</span><span class="mode-a">→</span><span class="mode-d">Endless open space with a guide path of rings. No clock. Autopilot if you just want to watch.</span></button>
-    <button class="mode" id="mTrial"><span class="mode-t">Time Trial</span><span class="mode-a">→</span><span class="mode-d">A random course of 18 gates. Each missed gate adds 2 seconds. Your best run flies as a ghost.</span></button>
+    <button class="mode" id="mTrial"><span class="mode-t">Time Trial</span><span class="mode-a">→</span><span class="mode-d">A long random course with one or two warp zones. Fly through the green ring and warp straight away for the best time. Missed gates add 2 seconds.</span></button>
     <button class="mode" id="mExplore"><span class="mode-t">Explore<span class="new">NEW</span></span><span class="mode-a">→</span><span class="mode-d">No track. Warp between planets, dive through their skies and pick off the drones guarding their stations.</span></button>
     <div class="mode-row">
       <button class="mode small" id="mMulti"><span class="mode-t">Race friends</span><span class="mode-d">Make a room and share the code.</span></button>
@@ -714,6 +720,7 @@ const gateMats = {
   ring: new THREE.MeshBasicMaterial({ color:0xffffff }),
   inner: new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.55, blending:THREE.AdditiveBlending, depthWrite:false }),
   split: new THREE.MeshBasicMaterial({ color:new THREE.Color(1.0,0.92,0.75).multiplyScalar(4) }),
+  warp: new THREE.MeshBasicMaterial({ color:new THREE.Color(0.42,1.0,0.36).multiplyScalar(5) }),
   finish: new THREE.MeshBasicMaterial({ color:new THREE.Color(1.0,0.85,0.5).multiplyScalar(6) }),
   speed: new THREE.MeshBasicMaterial({ color:new THREE.Color(0.4,1.0,0.92).multiplyScalar(2.6) }),
   hit: new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.35, blending:THREE.AdditiveBlending, depthWrite:false }),
@@ -747,6 +754,17 @@ const ringGeo = new THREE.TorusGeometry(1, 0.03, 10, 80);
 const ringGeo2 = new THREE.TorusGeometry(0.9, 0.008, 6, 80);
 const chevGeo = new THREE.ConeGeometry(0.06, 0.14, 3); chevGeo.rotateX(-Math.PI/2);
 const discGeo = new THREE.CircleGeometry(1, 64);
+const WARP_GREEN = 0x7dff5a;
+const warpStreamMat = new THREE.PointsMaterial({ size:1.5, map:glowTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, color:new THREE.Color(0.45, 1, 0.35).multiplyScalar(1.8), opacity:0.9 });
+const warpBannerMat = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = 'rgba(6,20,8,0.85)'; x.beginPath(); x.roundRect(4, 20, 504, 88, 20); x.fill();
+  x.strokeStyle = '#7dff5a'; x.lineWidth = 5; x.stroke();
+  x.fillStyle = '#7dff5a'; x.font = '800 50px Syne, "Avenir Next", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('»  W A R P  Z O N E  »', 256, 66);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.SpriteMaterial({ map:t, transparent:true, depthWrite:false, color:new THREE.Color(1.6, 1.6, 1.6) });
+})();
 const finishBannerMat = (() => {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
   const sq = 16;
@@ -854,7 +872,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 
 /* ================= COURSE (invisible path, shown by rings, a star-stream and an asteroid tunnel) ================= */
 const SPACING = 3;
-const TT_SEGS = 36;
+const TT_SEGS = 52, WZ_SEGS = 5, WZ_LEN = 420;   // time trial length; each warp zone is about 2.1 km of straight
 const CORRIDOR = 26;
 function crC(a,b,c,d,t){ const t2=t*t,t3=t2*t; return 0.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3); }
 function crD(a,b,c,d,t){ return 0.5*((-a+c)+2*(2*a-5*b+4*c-d)*t+3*(-a+3*b-3*c+d)*t*t); }
@@ -874,20 +892,36 @@ class Course {
     this.gates = []; this.pickups = [];
     this.group = new THREE.Group(); scene.add(this.group);
     if (finite) {
+      // one or two warp zones: dead-straight runs of WZ_SEGS long sections, picked by the course code
+      const zr = mulberry32(seed ^ 0x2545f491);
+      this.zones = (zr() < 0.5 ? [21] : [13, 33]).map(a => { a += Math.floor(zr()*3) - 1; return { a, b:a + WZ_SEGS - 1 }; });
+      this.straightPts = new Set();
+      // segs[i] is the spline P[i+1]→P[i+2] (with P[i] and P[i+3] as handles), so these points keep segs a..b dead straight
+      for (const z of this.zones) for (let p = z.a + 1; p <= z.b + 3; p++) this.straightPts.add(p);
       for (let i = 0; i < TT_SEGS + 3; i++) this.addSeg();
       this.finish = this.segs[TT_SEGS-1].end;
-      let n = 0;
-      for (let i = 1; i < TT_SEGS - 1; i += 2, n++) {
-        const type = (n === 4 || n === 8 || n === 12) ? 'split' : (n === 2 || n === 6 || n === 10 || n === 14) ? 'speed' : 'ring';
-        this.addGate(this.segs[i].end, type, 18);
-      }
+      for (const z of this.zones) { z.start = this.segs[z.a].start + 25; z.end = this.segs[z.b].end; }
+      const inZone = s => this.zones.some(z => s > z.start - 60 && s < z.end + 60);
+      const ringS = [];
+      for (let i = 1; i < TT_SEGS - 1; i += 2) { const s = this.segs[i].end; if (!inZone(s)) ringS.push(s); }
+      for (const z of this.zones) ringS.push(z.end + 40);   // a ring right where each straight ends
+      ringS.sort((a, b) => a - b).forEach((s, n) => this.addGate(s, n % 4 === 2 ? 'speed' : 'ring', 18));
+      const rings = this.gates.filter(g => g.type === 'ring');
+      [0.25, 0.5, 0.75].forEach(f => rings[Math.floor(rings.length*f)].type = 'split');
+      for (const z of this.zones) { this.addGate(z.start, 'warp', 20); this.gates[this.gates.length - 1].zone = z; }
+      this.gates.sort((a, b) => a.s - b.s);
       this.gates.filter(g => g.type === 'split').forEach((g, i) => g.split = i);
       this.addGate(this.finish, 'finish', 22);
       this.pickups = this.pickups.filter(p => p.s < this.finish - 40);
     }
   }
+  inWarpZone(seg){ return !!this.zones && this.zones.some(z => seg.k - 1 >= z.a && seg.k - 1 <= z.b); }
   genPoint(){
     const r = this.rng, last = this.P[this.P.length-1];
+    if (this.straightPts && this.straightPts.has(this.P.length)) {   // warp zone: keep heading and height, long sections
+      this.P.push(new V3(last.x - Math.sin(this.heading)*WZ_LEN, this.elev, last.z - Math.cos(this.heading)*WZ_LEN));
+      return;
+    }
     const straight = r() < 0.2;
     const turn = straight ? (r()-0.5)*0.12 : (r()*2-1)*(0.35 + r()*0.6);
     this.heading = clamp(this.heading + turn, this.base - 1.2, this.base + 1.2);
@@ -1014,7 +1048,7 @@ class Course {
         pos.push(_v.x, _v.y, _v.z); }
       if (pos.length) {
         const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos),3));
-        const pts = new THREE.Points(geo, streamMat); pts.userData.own = true; g.add(pts); } }
+        const pts = new THREE.Points(geo, this.inWarpZone(seg) ? warpStreamMat : streamMat); pts.userData.own = true; g.add(pts); } }
     // rings
     for (const gt of this.gates) {
       if (!(gt.s > seg.start && gt.s <= seg.end)) continue;
@@ -1027,6 +1061,14 @@ class Course {
           const c = new THREE.Mesh(chevGeo, gateMats.speed), an = i/6*Math.PI*2;
           c.position.set(Math.cos(an)*0.72, Math.sin(an)*0.72, 0); a.add(c); gt.meshes.push(c);
         }
+      } else if (gt.type === 'warp') {
+        const o = new THREE.Mesh(ringGeo, gateMats.warp); o.position.copy(gt.c); o.quaternion.copy(_q); o.scale.setScalar(gt.R*1.14); g.add(o);
+        for (let i = 0; i < 8; i++) {   // chevrons around the rim pointing down the straight
+          const c = new THREE.Mesh(chevGeo, gateMats.warp), an = i/8*Math.PI*2;
+          c.position.set(Math.cos(an)*0.8, Math.sin(an)*0.8, 0); c.scale.setScalar(1.4); a.add(c); gt.meshes.push(c);
+        }
+        const ban = new THREE.Sprite(warpBannerMat); ban.position.copy(gt.c).addScaledVector(gt.up, gt.R + 7); ban.scale.set(30, 7.5, 1); g.add(ban);
+        gt.fx.push(o);
       } else if (gt.type === 'finish') {
         const d = new THREE.Mesh(discGeo, finishDiscMat); d.position.copy(gt.c); d.quaternion.copy(_q); d.scale.setScalar(gt.R*0.97); g.add(d);
         const o = new THREE.Mesh(ringGeo, gateMats.finish); o.position.copy(gt.c); o.quaternion.copy(_q); o.scale.setScalar(gt.R*1.16); g.add(o);
@@ -1558,7 +1600,7 @@ function updateGuide(T, ng){
   if (!ng || game.mode === 'explore' || game.hudHidden || game.warp) return;
   const s0 = ship.s + 6, len = ng.s - s0;
   if (len < 8) return;
-  const base = ng.type === 'finish' ? guideC.setRGB(1, 0.8, 0.42) : guideC.copy(accent2C).lerp(_whiteC, 0.2);
+  const base = ng.type === 'finish' ? guideC.setRGB(1, 0.8, 0.42) : ng.type === 'warp' ? guideC.set(WARP_GREEN) : guideC.copy(accent2C).lerp(_whiteC, 0.2);
   for (let i = 0; i < GUIDE_N; i++) {
     const sd = guideSeed[i], d = (sd.u*len + T*62*sd.w) % len;   // each particle streams forward and wraps back to your nose
     const F = course.frame(s0 + d, guideF), a = sd.a + d*0.04, j = i*3;
@@ -1684,7 +1726,7 @@ const game = {
   paused:false, autopilot:false, camMode:0, shake:0, kick:0, raceT:0, penalty:0, cd:0,
   trialCode:'', splits:[], rec:[], recT:0, best:null, hudHidden:false, muted:false, misses:0, projTick:0,
   runCoins:0, gatesDone:0, hurt:0, shieldFlash:0,
-  warp:null, warpCd:0, flash:0, lastInput:'key', lastNext:null,
+  warp:null, warpCd:0, warpZone:null, flash:0, lastInput:'key', lastNext:null,
 };
 const playingNow = () => game.state === 'cruise' || game.state === 'racing';
 let course = new Course((Math.random()*1e9)|0, false);
@@ -2095,7 +2137,6 @@ function syncUI(){
   $('progress').hidden = game.mode !== 'trial';
   $('hudBL').hidden = game.mode === 'trial';
   $('bAuto').hidden = game.mode !== 'cruise';
-  $('bWarp').hidden = game.mode === 'trial';
   $('plabels').hidden = game.mode !== 'explore';
   $('tFireSub').hidden = !settings.autoFire;
   $('bAuto').classList.toggle('on', game.autopilot);
@@ -2498,7 +2539,7 @@ function resetShip(s, v){
   Object.assign(ship, { roll:0, yawRate:0, pitchRate:0, v, turn:0, climb:0, boost:1, boostLock:false, overdrive:0, burst:0, shield:ST.shieldMax, stall:0, s, off:0,
     prevV:v, accel:0 });
   ship.fwd.copy(F.fwd); ship.vel.copy(F.fwd).multiplyScalar(v);
-  game.warp = null;
+  game.warp = null; game.warpZone = null;
   trails.forEach(t => t.reset()); cam.snap = true; lock.rk = null;
 }
 function useCourse(c){ course.dispose(); course = c; course.ensure(0, 99); }
@@ -2532,7 +2573,7 @@ function openTrial(code, silent){
   useCourse(new Course(hashStr('v2:' + code), true));
   game.mode = 'trial'; game.state = 'menu'; game.paused = false;
   resetShip(0, 50);
-  game.best = store.get('best2:' + code);
+  game.best = store.get('best4:' + code);
   $('tpCode').textContent = code;
   $('tpLen').textContent = (course.finish/1000).toFixed(2) + ' km';
   $('tpBest').textContent = game.best ? fmt(game.best.time) : 'No run yet';
@@ -2540,9 +2581,9 @@ function openTrial(code, silent){
 }
 function startTrial(){
   if (!course.finite) return;
-  game.best = store.get('best2:' + game.trialCode);
+  game.best = store.get('best4:' + game.trialCode);
   game.mode = 'trial'; game.state = 'countdown'; game.cd = 3.2; game.paused = false;
-  Object.assign(game, { raceT:0, penalty:0, splits:[], rec:[], recT:0, misses:0, runCoins:0, gatesDone:0 });
+  Object.assign(game, { raceT:0, penalty:0, splits:[], rec:[], recT:0, misses:0, runCoins:0, gatesDone:0, warpZone:null, warp:null, warpCd:0 });
   course.resetRun(); course.ensure(0, 99);
   resetShip(0, 0);
   if (game.camMode === 2) game.camMode = 0;
@@ -2596,6 +2637,10 @@ function resolveGate(g, hit){
     ship.boost = Math.min(1, ship.boost + 0.12);
     addCoins(g.type === 'speed' ? 3 : 2);
     if (g.type === 'speed') { ship.burst = Math.max(ship.burst, 75); ship.boost = Math.min(1, ship.boost + 0.2); ship.boostLock = false; game.kick = 1; sfx.speedRing(); }
+    if (g.type === 'warp' && game.state === 'racing' && g.zone) {
+      game.warpZone = { end:g.zone.end, used:false, opened:raceTime() };
+      toast(`WARP ZONE: warp now! (${touchUI ? 'warp button' : keyLabel(binds.warp[0] || binds.warp[1])})`); sfx.powerup();
+    }
   }
   if (game.state !== 'racing') return;
   if (!hit) { game.misses++; game.penalty += 2; toast('Missed gate  +2.00 s', true); sfx.miss(); }
@@ -2613,7 +2658,7 @@ function finishRun(){
   sfx.finish();
   addCoins(20 + (game.misses === 0 ? 20 : 0)); saveProfile();
   const prev = game.best, isBest = !prev || t < prev.time;
-  if (isBest) { game.best = { time:t, splits:game.splits.slice(), ghost:game.rec }; store.set('best2:' + game.trialCode, game.best); }
+  if (isBest) { game.best = { time:t, splits:game.splits.slice(), ghost:game.rec }; store.set('best4:' + game.trialCode, game.best); }
   if (MP.inRoom && MP.racing) {
     const me = MP.players.get(MP.myId); if (me) me.time = t;
     mpPub({ t:'fin', time:t });
@@ -2738,21 +2783,30 @@ function damageShield(x){
 /* ---------- warp drive: spool up, punch through, drop out ---------- */
 const WARP = { charge:0.9, jump:2.6, exit:0.7, cd:6 };
 function startWarp(){
-  if (!playingNow() || game.paused || game.mode === 'trial' || ship.stall > 0) return;
-  if (game.warp) return;
-  if (game.warpCd > 0) { toast(`Warp drive cooling down: ${game.warpCd.toFixed(1)} s`); sfx.denied(); return; }
+  if (!playingNow() || game.paused || ship.stall > 0 || game.warp) return;
+  if (game.mode === 'trial') {   // time trial: only once, and only inside a warp zone (like DRS)
+    const Z = game.warpZone;
+    if (game.state !== 'racing' || !Z || Z.used) { toast('Warp only works after you fly through a green WARP ZONE ring', true); sfx.denied(); return; }
+    Z.used = true;
+  } else if (game.warpCd > 0) { toast(`Warp drive cooling down: ${game.warpCd.toFixed(1)} s`); sfx.denied(); return; }
   if (game.mode === 'explore' && world && world.nearSurface(ship.pos, 1.5)) { toast('Too close to a planet to warp', true); sfx.denied(); return; }
   game.warp = { phase:'charge', t:0, v0:ship.v };
   sfx.warpCharge();
 }
 function updateWarp(dt){
+  const Z = game.warpZone;
+  if (Z && ship.s > Z.end) {   // the straight is over: the zone closes and any warp still running is cut short
+    if (game.warp && game.warp.phase !== 'exit') endWarp('Warp zone over');
+    game.warpZone = null;
+  }
   const W = game.warp; if (!W) { game.warpCd = Math.max(0, game.warpCd - dt); return; }
   W.t += dt;
   if (W.phase === 'charge') {
     if (W.t >= WARP.charge) { W.phase = 'jump'; W.t = 0; game.flash = 1; game.shake = 1; sfx.warpJump(); spawnFlash(_v.copy(ship.pos).addScaledVector(ship.fwd, 30), 60, accent2C); }
   } else if (W.phase === 'jump') {
-    const dur = game.mode === 'explore' ? WARP.jump + 0.8 : WARP.jump;
-    if (W.t >= dur) endWarp();
+    // time trial: warp runs until just before the straight ends, so every moment you wait to trigger it is lost
+    if (game.mode === 'trial' && game.warpZone) { if (ship.s > game.warpZone.end - 260) endWarp(); }
+    else if (W.t >= (game.mode === 'explore' ? WARP.jump + 0.8 : WARP.jump)) endWarp();
   } else if (W.phase === 'exit') {
     if (W.t >= WARP.exit) { game.warp = null; game.warpCd = WARP.cd; }
   }
@@ -2852,7 +2906,7 @@ function physics(dt, inp){
   const W = game.warp, warping = W && W.phase === 'jump';
   if (W && W.phase === 'charge') { boost = false; brake = Math.max(brake, 0.35); }
   if (warping) { turn *= 0.35; climb *= 0.35; boost = false; brake = 0; }
-  const laneWarp = warping && game.mode === 'cruise';   // on a track the warp drive follows the lane for you
+  const laneWarp = warping && game.mode !== 'explore';   // on a track the warp drive follows the lane for you
   if (laneWarp) { const a = autopilotInput(); turn = a.turn; climb = a.climb; }
 
   const sens = auto || laneWarp ? 1 : settings.sens, ag = ST.agility*(laneWarp ? 2.6 : 1);
@@ -3023,7 +3077,7 @@ function drawMap(){
     if (g.s < ship.s - 400 || g.s > ship.s + 1600) continue;
     const x = toX(g.c), y = toY(g.c), isN = g === ng;
     c.beginPath(); c.arc(x, y, isN ? 8 : 5, 0, Math.PI*2);
-    c.fillStyle = g.state === 'hit' ? 'rgba(255,255,255,0.25)' : g.state === 'miss' ? 'rgba(255,90,90,0.6)' : g.type === 'finish' ? '#ffd27a' : g.type === 'speed' ? '#66fff0' : accentCss;
+    c.fillStyle = g.state === 'hit' ? 'rgba(255,255,255,0.25)' : g.state === 'miss' ? 'rgba(255,90,90,0.6)' : g.type === 'finish' ? '#ffd27a' : g.type === 'speed' ? '#66fff0' : g.type === 'warp' ? '#7dff5a' : accentCss;
     c.fill();
     if (isN) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
   }
@@ -3579,7 +3633,13 @@ function tick(now){
   $('shieldFill').style.width = (sf*100).toFixed(1) + '%'; $('shieldFill').classList.toggle('low', sf < 0.3);
   $('boostTrack').classList.toggle('locked', ship.boostLock); $('boostLbl').classList.toggle('locked', ship.boostLock);
   setText('boostLbl', ship.overdrive > 0 ? 'Overdrive' : ship.boostLock ? 'Recharge' : 'Boost');
-  { $('bWarp').classList.toggle('on', !!game.warp); $('bWarp').style.opacity = game.warpCd > 0 ? 0.45 : 1; }
+  { const Z = game.warpZone, trial = game.mode === 'trial', ready = trial && Z && !Z.used;
+    $('bWarp').hidden = trial && !Z;   // in a time trial the warp button only appears inside a warp zone
+    $('bWarp').classList.toggle('on', !!game.warp); $('bWarp').classList.toggle('ready', !!ready);
+    $('bWarp').style.opacity = !trial && game.warpCd > 0 ? 0.45 : 1;
+    $('warpReady').hidden = !(trial && Z && game.state === 'racing');
+    $('warpReady').classList.toggle('used', !!(Z && Z.used));
+    setText('warpReady', Z && Z.used ? 'WARPING' : `WARP READY · ${touchUI ? 'TAP WARP' : keyLabel(binds.warp[0] || binds.warp[1]).toUpperCase()}`); }
   if (game.mode === 'trial') {
     setText('timer', fmt(game.state === 'countdown' ? 0 : game.state === 'finished' ? game.splits[game.splits.length-1] : raceTime()));
     $('progFill').style.width = (clamp(ship.s/course.finish, 0, 1)*100).toFixed(2) + '%';
@@ -3605,10 +3665,10 @@ function tick(now){
     if (behind) { x = -x; y = -y; }
     if (behind || Math.abs(x) > 0.92 || Math.abs(y) > 0.86) { const k = Math.max(Math.abs(x)/0.92, Math.abs(y)/0.86, 1e-3); x /= k; y /= k; edge = true; }
     marker.hidden = false; marker.classList.toggle('edge', edge);
-    marker.classList.toggle('finish', ng.type === 'finish');
+    marker.classList.toggle('finish', ng.type === 'finish'); marker.classList.toggle('warp', ng.type === 'warp');
     marker.style.transform = `translate(${(x*0.5+0.5)*innerWidth}px,${(-y*0.5+0.5)*innerHeight}px) translate(-50%,-50%)`;
     const dm = Math.round(ng.c.distanceTo(ship.pos)) + ' m';
-    setText('markerD', ng.type === 'finish' ? 'FINISH · ' + dm : dm);
+    setText('markerD', ng.type === 'finish' ? 'FINISH · ' + dm : ng.type === 'warp' ? 'WARP ZONE · ' + dm : dm);
   } else marker.hidden = true;
   if (world) world.labels();
   // lock-on reticle
