@@ -92,15 +92,15 @@ body.cockpit #map, body.cockpit #hudBC, body.cockpit #hudBL{display:none}
 #stickKnob{position:absolute;top:50%;left:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4)}
 #stick.on #stickKnob{background:color-mix(in srgb,var(--accent) 45%,transparent);border-color:var(--accent)}
 .stickHint{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;color:var(--mute)}
-#pedals{position:absolute;right:var(--sr);bottom:calc(18px + var(--sb));display:grid;grid-template-columns:auto auto auto;grid-template-areas:"ju fire boost" "jd brake gas";gap:10px;pointer-events:none}
+#pedals{position:absolute;right:var(--sr);bottom:calc(18px + var(--sb));display:grid;grid-template-columns:auto auto;grid-template-areas:"fire boost" "brake gas";gap:10px;pointer-events:none}
 .pad{width:96px;height:84px;border-radius:20px;cursor:pointer;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;touch-action:none;color:var(--ink);pointer-events:auto;padding:0}
 .pad.small{width:64px;font-size:10px;letter-spacing:.06em}
 .pad.fire{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
 .pad.on{background:color-mix(in srgb,var(--accent) 40%,transparent);border-color:var(--accent)}
-#tRoll{grid-area:ju} #tFlip{grid-area:jd} #tFire{grid-area:fire} #tBoost{grid-area:boost} #tBrake{grid-area:brake} #tGas{grid-area:gas} #tClimb{grid-area:climb} #tDive{grid-area:dive}
+#tFire{grid-area:fire} #tBoost{grid-area:boost} #tBrake{grid-area:brake} #tGas{grid-area:gas} #tClimb{grid-area:climb} #tDive{grid-area:dive}
 #tClimb,#tDive{display:none}
 body.trial #tGas{display:none}
-body.tl-split #pedals{grid-template-areas:"ju fire climb" "jd boost dive"}
+body.tl-split #pedals{grid-template-areas:"fire climb" "boost dive"}
 body.tl-split #tGas, body.tl-split #tBrake{display:none}
 body.tl-split #tClimb, body.tl-split #tDive{display:block}
 .free{position:fixed!important;transform:translate(-50%,-50%);right:auto!important;bottom:auto!important;margin:0!important}
@@ -247,7 +247,6 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
 .pad small{display:block;font-size:8.5px;opacity:.6;margin-top:4px;letter-spacing:.08em}
 #marker.finish i{border-color:#ffd27a;box-shadow:0 0 18px #ffd27a;background:rgba(255,210,122,.3);width:20px;height:20px}
 #marker.finish span{color:#ffd27a;font-weight:600}
-#marker.portal i{border-color:#c98bff;box-shadow:0 0 16px #c98bff;border-radius:50%;transform:none}
 #spd{transition:color .3s,text-shadow .3s}
 #spd.up{text-shadow:0 0 24px var(--accent),0 2px 16px rgba(0,0,0,.6)}
 #spd.down{color:#bfe3ff}
@@ -313,8 +312,6 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
 <div id="touch" hidden>
   <div id="stick" class="glass"><span class="stickHint" id="hintUp" style="top:9px">UP</span><span class="stickHint" id="hintDown" style="bottom:9px">DOWN</span><div id="stickKnob"></div></div>
   <div id="pedals">
-    <button class="pad glass small" id="tRoll">Roll<small>DODGE</small></button>
-    <button class="pad glass small" id="tFlip">Flip<small>LOOP</small></button>
     <button class="pad glass fire" id="tFire">Fire<small id="tFireSub">AUTO</small></button>
     <button class="pad glass" id="tBoost">Boost</button>
     <button class="pad glass" id="tBrake">Brake</button>
@@ -437,18 +434,17 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
       <button class="layout" id="tlSplit"><b>Keyboard style</b><span>Stick turns, push up to thrust, pull down to brake. Climb, Dive and Boost on the right.</span></button>
     </div>
     <label class="toggle"><input type="checkbox" id="autoFire"><span>Auto-fire at locked targets</span></label>
-    <p class="tag small">Flick the stick the same way twice to barrel roll. Double-tap Climb or Dive to loop.</p>
     <div class="row"><button class="btn" id="tlEdit">Move buttons</button><button class="btn" id="tlResetPos">Reset positions</button></div>
   </div>
   <div id="ctlKeys" class="ctl-sec">
     <span class="lbl">Keyboard</span>
-    <p class="tag small">Click a key, then press the new one. Backspace clears it, Esc cancels. Each action can have two keys. Double-tap a turn key to barrel roll, double-tap Climb or Dive to loop.</p>
+    <p class="tag small">Click a key, then press the new one. Backspace clears it, Esc cancels. Each action can have two keys.</p>
     <div id="ctlRows"></div>
     <button class="btn" id="ctlReset">Reset keys to defaults</button>
   </div>
   <div class="ctl-sec">
     <span class="lbl">Controller</span>
-    <p class="tag small">Left stick steers and climbs. RT thrust, LT brake, A boost, X fire, LB and RB barrel roll, flick the stick up or down twice to loop, B warp, Y camera, View changes the sky, Start pauses. In menus the D-pad moves, A selects and B goes back.</p>
+    <p class="tag small">Left stick steers and climbs. RT thrust, LT brake, A boost, X fire, B warp, Y camera, View changes the sky, Start pauses. In menus the D-pad moves, A selects and B goes back.</p>
   </div>
   <button class="btn primary" id="ctlDone">Done</button>
 </section>
@@ -581,7 +577,7 @@ const finishPass = new ShaderPass({
     float dash=fract(r*(1.6+rnd) - uTime*(1.3+rnd*1.6+uWarp*5.0)*uLineDir + rnd*17.0);
     float seg=smoothstep(0.0,0.08,dash)*(1.0-smoothstep(0.25+uWarp*0.4,0.55+uWarp*0.4,dash));
     float L=on*thin*seg*smoothstep(0.2-uWarp*0.1,0.62,r);
-    col+=mix(vec3(1.0),uTint,0.5)*L*(uLines*0.42+uWarp*1.4);
+    col+=uTint*L*(uLines*0.2+uWarp*1.4);
     col=mix(col,col*uTint*1.25,uWarp*0.45);
     float vig=smoothstep(0.95-uVig*0.2,0.22-uVig*0.05,length(c*vec2(1.0,0.82))); col*=mix(0.5-uVig*0.15,1.0,vig);
     float g=fract(sin(dot(vUv*uRes+fract(uTime)*91.0,vec2(12.9898,78.233)))*43758.5453); col+=(g-0.5)*0.022;
@@ -723,8 +719,6 @@ const gateMats = {
   hit: new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.35, blending:THREE.AdditiveBlending, depthWrite:false }),
   miss: new THREE.MeshBasicMaterial({ color:new THREE.Color(1,0.15,0.15).multiplyScalar(1.4), transparent:true, opacity:0.5, depthWrite:false }),
   next: new THREE.MeshBasicMaterial({ color:0xffffff }),
-  portal: new THREE.MeshBasicMaterial({ color:new THREE.Color(0.78,0.45,1.0).multiplyScalar(5) }),
-  beam: new THREE.MeshBasicMaterial({ color:new THREE.Color(1.0,0.8,0.42).multiplyScalar(2.2), transparent:true, opacity:0.35, blending:THREE.AdditiveBlending, depthWrite:false }),
 };
 // checkered disc that fills the finish ring
 const finishDiscMat = new THREE.ShaderMaterial({ uniforms:{ uTime:{ value:0 } }, transparent:true, depthWrite:false, side:THREE.DoubleSide,
@@ -736,18 +730,6 @@ const finishDiscMat = new THREE.ShaderMaterial({ uniforms:{ uTime:{ value:0 } },
     vec3 c=mix(vec3(0.03,0.03,0.05),vec3(1.0,0.92,0.7)*1.6,ck);
     float al=(0.16+0.3*ck)*smoothstep(1.0,0.9,r);
     gl_FragColor=vec4(c,al); }` });
-// swirling vortex inside a portal ring
-const portalMat = new THREE.ShaderMaterial({ uniforms:{ uTime:{ value:0 }, uC1:{ value:new THREE.Color(0.55,0.2,1.0) }, uC2:{ value:new THREE.Color(0.2,0.95,1.0) } },
-  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
-  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-  fragmentShader:`uniform float uTime; uniform vec3 uC1,uC2; varying vec2 vUv;
-  void main(){ vec2 p=(vUv-0.5)*2.0; float r=length(p); if(r>1.0) discard;
-    float a=atan(p.y,p.x);
-    float s=sin(a*5.0+r*16.0-uTime*7.0)*0.5+0.5;
-    float s2=sin(a*3.0-r*9.0+uTime*4.0)*0.5+0.5;
-    vec3 c=mix(uC1,uC2,s*s2)*(0.35+1.2*s*s2);
-    c+=vec3(1.0,0.9,1.0)*smoothstep(0.35,0.0,r)*1.3;
-    gl_FragColor=vec4(c*smoothstep(1.0,0.75,r)*0.9,1.0); }` });
 const rockMat = new THREE.MeshStandardMaterial({ color:0x555555, roughness:0.92, metalness:0.08, flatShading:true });
 const shardMat = new THREE.MeshStandardMaterial({ color:0x111111, emissive:0xffffff, emissiveIntensity:2.2, roughness:0.2, metalness:0.5, flatShading:true });
 const boltMat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false });
@@ -765,7 +747,6 @@ const ringGeo = new THREE.TorusGeometry(1, 0.03, 10, 80);
 const ringGeo2 = new THREE.TorusGeometry(0.9, 0.008, 6, 80);
 const chevGeo = new THREE.ConeGeometry(0.06, 0.14, 3); chevGeo.rotateX(-Math.PI/2);
 const discGeo = new THREE.CircleGeometry(1, 64);
-const beamGeo = new THREE.CylinderGeometry(0.9, 0.9, 1400, 10, 1, true);
 const finishBannerMat = (() => {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
   const sq = 16;
@@ -866,7 +847,6 @@ function stats(){
 }
 let ST = stats();
 const BOOST_UNLOCK = 0.3, RAM_SPEED = 140, LOCK_TIME = 0.25, GATE_LEEWAY = 5;
-const MOVE_CD = 0.35, ROLL_T = 0.62, FLIP_T = 0.9;
 const ramPower = v => (v - 110) / 6;
 const hpFor = sc => Math.max(1, Math.round(sc*sc/12));
 const hexStr = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
@@ -898,7 +878,7 @@ class Course {
       this.finish = this.segs[TT_SEGS-1].end;
       let n = 0;
       for (let i = 1; i < TT_SEGS - 1; i += 2, n++) {
-        const type = (n === 4 || n === 8 || n === 12) ? 'split' : (n === 2 || n === 6 || n === 10 || n === 14) ? 'speed' : (n === 5 || n === 11) ? 'portal' : 'ring';
+        const type = (n === 4 || n === 8 || n === 12) ? 'split' : (n === 2 || n === 6 || n === 10 || n === 14) ? 'speed' : 'ring';
         this.addGate(this.segs[i].end, type, 18);
       }
       this.gates.filter(g => g.type === 'split').forEach((g, i) => g.split = i);
@@ -936,7 +916,7 @@ class Course {
     const seg = { k, start:samples[0].d, end:dist, samples, mesh:null, im:null, rocks:[], dead:new Set() };
     this.totalLen = dist;
     this.segs.push(seg);
-    if (!this.finite && k % 2 === 0) this.addGate(seg.end, k % 10 === 0 ? 'speed' : k % 14 === 6 ? 'portal' : 'ring', 16);
+    if (!this.finite && k % 2 === 0) this.addGate(seg.end, k % 10 === 0 ? 'speed' : 'ring', 16);
     this.addPickups(seg);
     return seg;
   }
@@ -1047,19 +1027,10 @@ class Course {
           const c = new THREE.Mesh(chevGeo, gateMats.speed), an = i/6*Math.PI*2;
           c.position.set(Math.cos(an)*0.72, Math.sin(an)*0.72, 0); a.add(c); gt.meshes.push(c);
         }
-      } else if (gt.type === 'portal') {
-        const d = new THREE.Mesh(discGeo, portalMat); d.position.copy(gt.c); d.quaternion.copy(_q); d.scale.setScalar(gt.R*0.97); g.add(d); gt.fx.push(d);
-        for (let i = 0; i < 3; i++) {   // three tilted halo rings so it reads as something other than a gate
-          const h = new THREE.Mesh(ringGeo2, gateMats.portal); h.position.copy(gt.c); h.quaternion.copy(_q); h.scale.setScalar(gt.R*(1.12 + i*0.1));
-          h.userData.spin = (i % 2 ? -1 : 1)*(0.6 + i*0.3); h.userData.tilt = 0.25 + i*0.12; g.add(h); gt.fx.push(h);
-        }
       } else if (gt.type === 'finish') {
         const d = new THREE.Mesh(discGeo, finishDiscMat); d.position.copy(gt.c); d.quaternion.copy(_q); d.scale.setScalar(gt.R*0.97); g.add(d);
         const o = new THREE.Mesh(ringGeo, gateMats.finish); o.position.copy(gt.c); o.quaternion.copy(_q); o.scale.setScalar(gt.R*1.16); g.add(o);
         const ban = new THREE.Sprite(finishBannerMat); ban.position.copy(gt.c).addScaledVector(gt.up, gt.R + 7); ban.scale.set(30, 7.5, 1); g.add(ban);
-        for (const sg of [-1, 1]) {   // two tall light pillars you can spot from far away
-          const p = new THREE.Mesh(beamGeo, gateMats.beam); p.position.copy(gt.c).addScaledVector(gt.right, sg*gt.R*1.16); g.add(p);
-        }
         gt.fx.push(d, o);
       }
       setGateLook(gt);
@@ -1108,7 +1079,6 @@ function setGateLook(g){
   a.material = g.state === 'hit' ? gateMats.hit : g.state === 'miss' ? gateMats.miss
     : g.isNext && (g.type === 'ring' || g.type === 'split') ? gateMats.next : (gateMats[g.type] || gateMats.ring);
   b.visible = !done; chev.forEach(c => c.visible = !done);
-  if (g.type === 'portal') g.fx.forEach(m => m.visible = !done);
   if (!g.isNext) b.scale.setScalar(g.R);
 }
 
@@ -1573,31 +1543,33 @@ function updatePickups(T){
 }
 
 /* ---------- guide: a train of small hoops that flows from your nose to the next ring ---------- */
-const GUIDE_N = 16, GUIDE_GAP = 26;
-const guideMat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.9, blending:THREE.AdditiveBlending, depthWrite:false });
-const guideIM = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.05, 6, 40), guideMat, GUIDE_N);
-guideIM.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(GUIDE_N*3), 3);
-guideIM.frustumCulled = false; guideIM.count = 0; scene.add(guideIM);
+/* ---------- guide: a bright stream of particles flowing from your nose into the next ring ---------- */
+const GUIDE_N = 360;
+const guidePos = new Float32Array(GUIDE_N*3), guideCol = new Float32Array(GUIDE_N*3);
+const guideSeed = Array.from({ length:GUIDE_N }, () => ({ u:Math.random(), a:Math.random()*Math.PI*2, r:Math.pow(Math.random(), 2.2)*1.3, w:0.7 + Math.random()*0.6, tw:Math.random()*6 }));
+const guideGeo = new THREE.BufferGeometry();
+guideGeo.setAttribute('position', new THREE.BufferAttribute(guidePos, 3).setUsage(THREE.DynamicDrawUsage));
+guideGeo.setAttribute('color', new THREE.BufferAttribute(guideCol, 3).setUsage(THREE.DynamicDrawUsage));
+const guidePts = new THREE.Points(guideGeo, new THREE.PointsMaterial({ size:1.5, map:glowTex, vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }));
+guidePts.frustumCulled = false; guidePts.visible = false; scene.add(guidePts);
 const guideF = newFrame(), guideC = new THREE.Color();
 function updateGuide(T, ng){
-  guideIM.count = 0;
-  if (!ng || game.mode === 'explore' || game.hudHidden || ship.portal || game.warp) return;
-  const s0 = ship.s + 22, s1 = ng.s - 10;
-  if (s1 <= s0) return;
-  const phase = (T*38) % GUIDE_GAP;
-  let n = 0;
-  const col = ng.type === 'finish' ? _tmpCol.setRGB(1, 0.82, 0.45) : ng.type === 'portal' ? _tmpCol.setRGB(0.75, 0.45, 1) : _tmpCol.copy(accent2C);
-  for (let i = 0; i < GUIDE_N && n < GUIDE_N; i++) {
-    const s = s0 + phase + i*GUIDE_GAP; if (s > s1) break;
-    const F = course.frame(s, guideF), u = (s - s0)/Math.max(1, s1 - s0);
-    basisQuat(F.right, F.up, F.fwd, _q);
-    const r = 2.6 + u*1.6;
-    _m.compose(F.pos, _q, _s.set(r, r, r)); guideIM.setMatrixAt(n, _m);
-    const fadeIn = clamp((s - s0)/30, 0, 1), fadeOut = clamp((s1 - s)/30, 0, 1);
-    guideC.copy(col).multiplyScalar(1.8*fadeIn*fadeOut*(0.55 + 0.45*Math.sin(T*6 - i*0.7)));
-    guideIM.setColorAt(n, guideC); n++;
+  guidePts.visible = false;
+  if (!ng || game.mode === 'explore' || game.hudHidden || game.warp) return;
+  const s0 = ship.s + 6, len = ng.s - s0;
+  if (len < 8) return;
+  const base = ng.type === 'finish' ? guideC.setRGB(1, 0.8, 0.42) : guideC.copy(accent2C).lerp(_whiteC, 0.2);
+  for (let i = 0; i < GUIDE_N; i++) {
+    const sd = guideSeed[i], d = (sd.u*len + T*62*sd.w) % len;   // each particle streams forward and wraps back to your nose
+    const F = course.frame(s0 + d, guideF), a = sd.a + d*0.04, j = i*3;
+    guidePos[j]   = F.pos.x + F.right.x*Math.cos(a)*sd.r + F.up.x*Math.sin(a)*sd.r;
+    guidePos[j+1] = F.pos.y + F.right.y*Math.cos(a)*sd.r + F.up.y*Math.sin(a)*sd.r;
+    guidePos[j+2] = F.pos.z + F.right.z*Math.cos(a)*sd.r + F.up.z*Math.sin(a)*sd.r;
+    const k = 2.2*clamp(d/30, 0, 1)*clamp((len - d)/14, 0, 1)*(0.75 + 0.25*Math.sin(T*5 + sd.tw))*sd.w;
+    guideCol[j] = base.r*k; guideCol[j+1] = base.g*k; guideCol[j+2] = base.b*k;
   }
-  guideIM.count = n; guideIM.instanceMatrix.needsUpdate = true; guideIM.instanceColor.needsUpdate = true;
+  guideGeo.attributes.position.needsUpdate = true; guideGeo.attributes.color.needsUpdate = true;
+  guidePts.visible = true;
 }
 
 /* ---------- warp streaks: long lines that rush past the camera during a warp ---------- */
@@ -1704,8 +1676,7 @@ const ship = {
   yaw:0, pitch:0, roll:0, yawRate:0, pitchRate:0, v:0, turn:0, climb:0,
   boost:1, boostLock:false, wasBoosting:false, overdrive:0, burst:0, pitchKick:0,
   shield:100, stall:0, s:0, off:0, odo:0,
-  move:null, moveCd:0, side:0, vert:0, fx:0, fz:0,   // barrel rolls and loops
-  portal:null, mech:0, brakeFx:0, prevV:0, accel:0,
+  mech:0, brakeFx:0, prevV:0, accel:0,
 };
 const game = {
   state:'menu',           // menu | cruise | countdown | racing | finished
@@ -1794,28 +1765,6 @@ function onKeyPress(code){
   else if (a === 'hud') { game.hudHidden = !game.hudHidden; syncUI(); }
   else if (a === 'warp') startWarp();
   else if (a === 'restart' && game.mode === 'trial' && !game.paused && !MP.racing) startTrial();
-  if (a === 'left' || a === 'right' || a === 'climb' || a === 'dive') doubleTap(a);
-}
-// double-tap a direction: turn keys barrel roll, climb / dive keys loop
-const tapT = {};
-function doubleTap(a){
-  const t = performance.now();
-  if (tapT[a] && t - tapT[a] < 300) {
-    tapT[a] = 0;
-    if (a === 'left' || a === 'right') doRoll(a === 'right' ? 1 : -1);
-    else doFlip((a === 'climb' ? 1 : -1)*(settings.invertY ? -1 : 1));
-  } else tapT[a] = t;
-}
-// the same idea for analogue sticks: flick past 75% twice in the same direction
-function makeFlick(onFlick){
-  const st = { armed:true, last:0, dir:0 };
-  return v => {
-    if (Math.abs(v) < 0.4) { st.armed = true; return; }
-    if (Math.abs(v) > 0.75 && st.armed) {
-      st.armed = false; const d = Math.sign(v), t = performance.now();
-      if (st.dir === d && t - st.last < 340) { st.last = 0; st.dir = 0; onFlick(d); } else { st.last = t; st.dir = d; }
-    }
-  };
 }
 
 /* ================= INPUT: gamepad ================= */
@@ -1855,42 +1804,32 @@ function pollPad(dt){
   pad.turn = dz(gp.axes[0] || 0); pad.climb = -dz(gp.axes[1] || 0);
   pad.gas = bv(7); pad.brake = bv(6); pad.boost = bp(0); pad.fire = bp(2);
   if (Math.abs(pad.turn) + Math.abs(pad.climb) + pad.gas + pad.brake > 0.2 || pad.boost || pad.fire) game.lastInput = 'pad';
-  padFlickX(pad.turn); padFlickY(pad.climb);
-  if (edges[5]) doRoll(1); if (edges[4]) doRoll(-1); if (edges[1]) startWarp();
+  if (edges[1]) startWarp();
   if (edges[3]) cycleCam(); if (edges[8]) cycleEnv(1);
   if (edges[9]) { if (game.paused) resume(); else pause(); }
   if (edges[12]) toggleAuto();
 }
 addEventListener('gamepadconnected', () => initAudio());
-const padFlickX = makeFlick(d => doRoll(d)), padFlickY = makeFlick(d => doFlip(d*(settings.invertY ? -1 : 1)));
 
 /* ================= INPUT: touch ================= */
 let touchUI = isCoarse;
 function setTouchUI(on){ touchUI = on; document.body.classList.toggle('touch', on); syncUI(); }
 addEventListener('touchstart', () => { if (!touchUI) { setTouchUI(true); buildMenu(); } initAudio(); }, { passive:true });
-function bindHold(el, key, onDown){
-  const down = e => { e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){} touch[key] = true; el.classList.add('on'); game.lastInput = 'touch'; if (onDown) onDown(); initAudio(); };
+function bindHold(el, key){
+  const down = e => { e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){} touch[key] = true; el.classList.add('on'); game.lastInput = 'touch'; initAudio(); };
   const up = () => { touch[key] = false; el.classList.remove('on'); };
   el.addEventListener('pointerdown', down);
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
 }
 function bindTap(el, fn){ el.addEventListener('pointerdown', e => { e.preventDefault(); el.classList.add('on'); game.lastInput = 'touch'; fn(); initAudio(); setTimeout(() => el.classList.remove('on'), 160); }); }
-const touchTap = {};
-const tapTwice = (k, fn) => () => { const t = performance.now(); if (touchTap[k] && t - touchTap[k] < 320) { touchTap[k] = 0; fn(); } else touchTap[k] = t; };
 bindHold($('tGas'), 'gas'); bindHold($('tBrake'), 'brake'); bindHold($('tBoost'), 'boost');
-bindHold($('tClimb'), 'climb', tapTwice('c', () => doFlip(settings.invertY ? -1 : 1)));
-bindHold($('tDive'), 'dive', tapTwice('d', () => doFlip(settings.invertY ? 1 : -1)));
+bindHold($('tClimb'), 'climb'); bindHold($('tDive'), 'dive');
 bindHold($('tFire'), 'fire');
-// Roll goes the way the stick is pushed (right if centred). Flip goes up unless the stick is pulled down.
-bindTap($('tRoll'), () => doRoll(touch.x < -0.2 ? -1 : 1));
-bindTap($('tFlip'), () => doFlip((settings.touchLayout !== 'split' && touch.y < -0.3 ? -1 : 1)*(settings.invertY ? -1 : 1)));
-const stickFlickX = makeFlick(d => doRoll(d)), stickFlickY = makeFlick(d => doFlip(d*(settings.invertY ? -1 : 1)));
 { const pd = $('stick'), knob = $('stickKnob'); let pid = null;
   const setFrom = e => { const r = pd.getBoundingClientRect(), R = r.width*0.36;
     let dx = (e.clientX - (r.left + r.width/2)) / R, dy = (e.clientY - (r.top + r.height/2)) / R;
     const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
-    touch.x = dx; touch.y = -dy; knob.style.transform = `translate(${dx*R}px,${dy*R}px)`;
-    stickFlickX(dx); if (settings.touchLayout !== 'split') stickFlickY(-dy); };
+    touch.x = dx; touch.y = -dy; knob.style.transform = `translate(${dx*R}px,${dy*R}px)`; };
   pd.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; try{ pd.setPointerCapture(pid); }catch(_){} pd.classList.add('on'); game.lastInput = 'touch'; setFrom(e); initAudio(); });
   pd.addEventListener('pointermove', e => { if (e.pointerId === pid) setFrom(e); });
   const end = e => { if (e.pointerId !== pid) return; pid = null; touch.x = touch.y = 0; knob.style.transform = ''; pd.classList.remove('on'); };
@@ -1900,7 +1839,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 // movable touch controls
-const TOUCH_IDS = ['stick','tRoll','tFlip','tFire','tBoost','tBrake','tGas','tClimb','tDive'];
+const TOUCH_IDS = ['stick','tFire','tBoost','tBrake','tGas','tClimb','tDive'];
 let editMode = false, editWasPaused = false, drag = null;
 function applyTouchPos(){
   const map = (settings.touchPos || {})[settings.touchLayout] || {};
@@ -1993,8 +1932,19 @@ function initAudio(){
   const ns = ctx.createBufferSource(); ns.buffer = noise; ns.loop = true;
   const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 600; bp.Q.value = 0.7;
   const wind = ctx.createGain(); wind.gain.value = 0; ns.connect(bp); bp.connect(wind); wind.connect(fx);
-  o1.start(); o2.start(); sub.start(); ns.start();
-  audio = { ctx, master, music, fx, rev, dly, noise, lp, o1, o2, sub, eng, wind, bp, seq:{ step:0, next:ctx.currentTime + 0.1 } };
+  // turbine: a starfighter-style whine plus low exhaust rumble that swell while you accelerate
+  const tw1 = ctx.createOscillator(); tw1.type = 'sawtooth'; tw1.frequency.value = 300;
+  const tw2 = ctx.createOscillator(); tw2.type = 'square'; tw2.frequency.value = 451;
+  const twBp = ctx.createBiquadFilter(); twBp.type = 'bandpass'; twBp.frequency.value = 900; twBp.Q.value = 5;
+  const twG = ctx.createGain(); twG.gain.value = 0;
+  const tw2G = ctx.createGain(); tw2G.gain.value = 0.35;
+  tw1.connect(twBp); tw2.connect(tw2G); tw2G.connect(twBp); twBp.connect(twG); twG.connect(fx);
+  const twRev = ctx.createGain(); twRev.gain.value = 0.25; twG.connect(twRev); twRev.connect(rev);
+  const rs = ctx.createBufferSource(); rs.buffer = noise; rs.loop = true;
+  const rLp = ctx.createBiquadFilter(); rLp.type = 'lowpass'; rLp.frequency.value = 160; rLp.Q.value = 0.8;
+  const rumble = ctx.createGain(); rumble.gain.value = 0; rs.connect(rLp); rLp.connect(rumble); rumble.connect(fx);
+  o1.start(); o2.start(); sub.start(); ns.start(); tw1.start(); tw2.start(); rs.start(0, 0.7);
+  audio = { ctx, master, music, fx, rev, dly, noise, lp, o1, o2, sub, eng, wind, bp, tw1, tw2, twBp, twG, rumble, rLp, seq:{ step:0, next:ctx.currentTime + 0.1 } };
   setInterval(musicTick, 25);
 }
 function env(g, t, a, peak, d){ g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
@@ -2030,14 +1980,21 @@ const SFX = {
     tone({ type:'square', f:310, f2:180, t, d:0.25, v:0.06*k, filt:['bandpass',1200], q:3 }); tone({ type:'square', f:327, f2:190, t, d:0.25, v:0.06*k, filt:['bandpass',1200], q:3 });
     noiseHit({ t, d:0.2, v:0.22*k, filt:['lowpass',1200] }); },
   breach(){ const t = now(); [0, 0.22, 0.44].forEach(o => { tone({ type:'square', f:880, t:t + o, d:0.1, v:0.05 }); tone({ type:'square', f:660, t:t + o + 0.11, d:0.1, v:0.05 }); }); },
-  boostStart(){ const t = now(); noiseHit({ t, d:0.55, v:0.2, filt:['bandpass',300], f2:3200, q:0.9 }); tone({ type:'sawtooth', f:90, f2:260, t, d:0.5, v:0.05, filt:['lowpass',900] }); },
+  // ignition / spool-up, modelled on a starfighter launch sequence: relay clunk, ignition thump,
+  // crackle, a turbine whine winding up and a rising rush of air. k scales it (boost = 1, throttle-up less)
+  ignite(k = 1){ const t = now();
+    tone({ type:'square', f:2200, t, d:0.03, v:0.025*k, filt:['bandpass',2200], q:3 });
+    noiseHit({ t, d:0.06, v:0.18*k, filt:['bandpass',1600], q:2 });
+    tone({ type:'sine', f:70, f2:34, t:t + 0.04, a:0.01, d:0.7, v:0.45*k });
+    noiseHit({ t:t + 0.04, d:0.5, v:0.22*k, filt:['lowpass',420], q:0.7 });
+    for (let i = 0; i < 5; i++) noiseHit({ t:t + 0.06 + Math.random()*0.45, d:0.03, v:0.07*k, filt:['highpass',3000] });
+    tone({ type:'sawtooth', f:160, f2:1500, t:t + 0.05, a:0.7*k + 0.2, d:0.7, v:0.035*k, filt:['bandpass',1400], q:4, rev:0.35 });
+    tone({ type:'square', f:241, f2:2250, t:t + 0.05, a:0.7*k + 0.2, d:0.6, v:0.012*k, filt:['bandpass',2000], q:5 });
+    noiseHit({ t:t + 0.05, a:0.5*k + 0.1, d:0.8, v:0.2*k, filt:['bandpass',300], f2:3800, q:0.9, rev:0.25 }); },
+  boostStart(){ SFX.ignite(1); },
   boostEmpty(){ const t = now(); tone({ type:'triangle', f:520, f2:140, t, d:0.35, v:0.08 }); noiseHit({ t, d:0.25, v:0.1, filt:['lowpass',500] }); },
   denied(){ const t = now(); tone({ type:'square', f:220, t, d:0.08, v:0.04 }); tone({ type:'square', f:180, t:t + 0.09, d:0.1, v:0.04 }); },
-  roll(){ const t = now(); noiseHit({ t, d:0.5, v:0.22, filt:['bandpass',700], f2:2600, q:1.4, rev:0.15 }); noiseHit({ t:t + 0.22, d:0.35, v:0.14, filt:['bandpass',2600], f2:900, q:1.4 }); },
-  flip(dir){ const t = now(); noiseHit({ t, d:0.8, v:0.22, filt:['bandpass', dir > 0 ? 500 : 2400], f2:dir > 0 ? 3200 : 400, q:1.1, rev:0.25 }); tone({ type:'sine', f:110, f2:50, t, d:0.4, v:0.3 }); },
   clunk(){ const t = now(); tone({ type:'square', f:160, f2:70, t, d:0.12, v:0.12, filt:['lowpass',900] }); noiseHit({ t, d:0.09, v:0.25, filt:['bandpass',1800], q:2 }); tone({ type:'triangle', f:1400, t:t + 0.08, d:0.15, v:0.03, rev:0.3 }); },
-  portal(){ const t = now(); tone({ type:'sawtooth', f:120, f2:1800, t, a:0.05, d:1.1, v:0.07, filt:['lowpass',3000], rev:0.5 }); noiseHit({ t, d:1.3, v:0.2, filt:['bandpass',300], f2:6000, q:0.7, rev:0.4 });
-    [0,5,10,15].forEach((s, i) => tone({ type:'triangle', f:440*Math.pow(2, s/12), t:t + i*0.09, d:0.6, v:0.05, rev:0.6 })); },
   warpCharge(){ const t = now(); tone({ type:'sawtooth', f:60, f2:900, t, a:0.05, d:0.9, v:0.06, filt:['lowpass',1600], q:4 }); tone({ type:'sine', f:220, f2:1760, t, a:0.05, d:0.9, v:0.05 }); },
   warpJump(){ const t = now(); tone({ type:'sine', f:80, f2:30, t, d:0.9, v:0.6 }); noiseHit({ t, d:1.6, v:0.35, filt:['lowpass',5000], f2:300, q:0.6, rev:0.5 }); },
   warpExit(){ const t = now(); noiseHit({ t, d:0.7, v:0.28, filt:['bandpass',4000], f2:200, q:0.7, rev:0.4 }); tone({ type:'triangle', f:880, f2:220, t, d:0.5, v:0.06, rev:0.5 }); },
@@ -2106,6 +2063,14 @@ function updateAudio(boosting){
   a.wind.gain.setTargetAtTime(vol*(0.008 + f*f*0.12), t, 0.15);
   a.bp.frequency.setTargetAtTime(380 + v*9 + (game.warp ? 1800 : 0), t, 0.15);
   a.fx.gain.setTargetAtTime(settings.sfxVol, t, 0.05);
+  // turbine whine and rumble follow how hard you're accelerating, not just how fast you're going
+  const push = clamp(Math.max(0, ship.accel)*1.2 + (boosting ? 0.6 : 0), 0, 1.3);
+  a.twG.gain.setTargetAtTime(vol*(0.004 + push*0.03), t, push > 0.1 ? 0.12 : 0.4);
+  a.tw1.frequency.setTargetAtTime(240 + v*3.2 + push*260, t, 0.25);
+  a.tw2.frequency.setTargetAtTime((240 + v*3.2 + push*260)*1.503, t, 0.25);
+  a.twBp.frequency.setTargetAtTime(700 + v*6 + push*900, t, 0.25);
+  a.rumble.gain.setTargetAtTime(vol*push*0.2, t, push > 0.1 ? 0.1 : 0.35);
+  a.rLp.frequency.setTargetAtTime(120 + push*140, t, 0.2);
 }
 
 /* ================= UI ================= */
@@ -2146,9 +2111,9 @@ function buildMenu(){
     b.onclick = () => switchEnv(i); wrap.appendChild(b); });
   $('keysHint').innerHTML = touchUI
     ? (settings.touchLayout === 'split'
-        ? '<span>Stick turns, push up to thrust, pull down to brake. Climb, Dive, Fire, Roll, Flip and Boost on the right. Locked rocks are shot for you.</span>'
-        : '<span>Left stick turns and climbs. Flick it twice to roll or loop. Locked rocks are shot for you.</span>')
-    : [['thrust','brake','thrust / brake'], ['left','right','turn (tap twice to roll)'], ['climb','dive','climb / dive (tap twice to loop)'], ['boost',null,'boost'], ['fire',null,'fire'], ['warp',null,'warp'], ['camera',null,'camera']]
+        ? '<span>Stick turns, push up to thrust, pull down to brake. Climb, Dive, Fire and Boost on the right. Locked rocks are shot for you.</span>'
+        : '<span>Left stick turns and climbs. Fire, Boost, Thrust and Brake on the right. Locked rocks are shot for you.</span>')
+    : [['thrust','brake','thrust / brake'], ['left','right','turn'], ['climb','dive','climb / dive'], ['boost',null,'boost'], ['fire',null,'fire'], ['warp',null,'warp'], ['camera',null,'camera']]
         .map(([a, b, t]) => `<span><kbd>${keyLabel(binds[a][0] || binds[a][1])}</kbd>${b ? `<kbd>${keyLabel(binds[b][0] || binds[b][1])}</kbd>` : ''} ${t}</span>`).join('');
 }
 function cycleEnv(d){ switchEnv((envIndex + d + ENVS.length) % ENVS.length); }
@@ -2416,7 +2381,7 @@ function mpTick(dt){
     if (MP.sendT <= 0) {
       MP.sendT = 0.1;
       const r = x => Math.round(x*100)/100;
-      mpPub({ t:'st', p:[r(ship.pos.x), r(ship.pos.y), r(ship.pos.z), r(ship.yaw), r(ship.pitch), r(ship.roll)], v:[r(ship.vel.x), r(ship.vel.y), r(ship.vel.z)], f:[r(ship.fx), r(ship.fz)], g:game.gatesDone });
+      mpPub({ t:'st', p:[r(ship.pos.x), r(ship.pos.y), r(ship.pos.z), r(ship.yaw), r(ship.pitch), r(ship.roll)], v:[r(ship.vel.x), r(ship.vel.y), r(ship.vel.z)], g:game.gatesDone });
       const me = MP.players.get(MP.myId); if (me) me.gates = game.gatesDone;
     }
   }
@@ -2471,23 +2436,21 @@ function mpRemoteState(id, d){
     h.flames.forEach(f => f.scale.set(1, 1, 0.9));
     const label = nameSprite(p.name, p.color); label.position.y = 3.6*(CLASSES[p.cls] || CLASSES.striker).scale; root.add(label);
     root.position.set(d.p[0], d.p[1], d.p[2]); scene.add(root);
-    r = { root, hull:h.hullG, cls:p.cls, tp:new V3(d.p[0], d.p[1], d.p[2]), tq:new THREE.Quaternion(), vel:new V3(), seen:0, fx:0, fz:0 }; MP.remotes.set(id, r);
+    r = { root, hull:h.hullG, cls:p.cls, tp:new V3(d.p[0], d.p[1], d.p[2]), tq:new THREE.Quaternion(), vel:new V3(), seen:0 }; MP.remotes.set(id, r);
   }
   r.tp.set(d.p[0], d.p[1], d.p[2]); if (Array.isArray(d.v)) r.vel.set(d.v[0], d.v[1], d.v[2]);
-  if (Array.isArray(d.f)) { r.fx = +d.f[0] || 0; r.fz = +d.f[1] || 0; }
   _e.set(d.p[4], d.p[3], d.p[5], 'YXZ'); r.tq.setFromEuler(_e); r.seen = uTime.value;
 }
 function updateRemotes(dt){
   for (const r of MP.remotes.values()) {
     r.tp.addScaledVector(r.vel, dt);
     r.root.position.lerp(r.tp, damp(10, dt)); r.root.quaternion.slerp(r.tq, damp(10, dt));
-    r.hull.rotation.set(r.fx, 0, r.fz);
     r.root.visible = MP.racing && uTime.value - r.seen < 3;
   }
 }
 // optional ship-to-ship bumping; each player resolves their own side, so heavier ships shove lighter ones further
 function collideRemotes(){
-  if (!MP.racing || !MP.collide || ship.portal) return;
+  if (!MP.racing || !MP.collide) return;
   for (const [id, r] of MP.remotes) {
     if (!r.root.visible) continue;
     const C = CLASSES[r.cls] || CLASSES.striker, min = ST.R + C.R;
@@ -2498,7 +2461,7 @@ function collideRemotes(){
     const into = -_v3.subVectors(ship.vel, r.vel).dot(_v);
     if (into > 0) {
       const share = 2*C.mass/(C.mass + ST.mass);
-      ship.vel.addScaledVector(_v, into*share*0.9); ship.side += _v.dot(ship.right)*into*share*0.6;
+      ship.vel.addScaledVector(_v, into*share*1.1);
       if (into > 4) { damageShield(into*0.25*ST.armor); game.shake = Math.min(1, game.shake + into/50); sfx.bump(into); }
       _v2.copy(ship.pos).addScaledVector(_v, -ST.R); spawnSparks(_v2, 20, 12, _whiteC, 0.5);
     }
@@ -2533,7 +2496,7 @@ function resetShip(s, v){
   ship.pos.copy(F.pos);
   ship.yaw = Math.atan2(-F.fwd.x, -F.fwd.z); ship.pitch = Math.asin(clamp(F.fwd.y, -1, 1));
   Object.assign(ship, { roll:0, yawRate:0, pitchRate:0, v, turn:0, climb:0, boost:1, boostLock:false, overdrive:0, burst:0, shield:ST.shieldMax, stall:0, s, off:0,
-    move:null, moveCd:0, side:0, vert:0, fx:0, fz:0, portal:null, prevV:v, accel:0 });
+    prevV:v, accel:0 });
   ship.fwd.copy(F.fwd); ship.vel.copy(F.fwd).multiplyScalar(v);
   game.warp = null;
   trails.forEach(t => t.reset()); cam.snap = true; lock.rk = null;
@@ -2569,7 +2532,7 @@ function openTrial(code, silent){
   useCourse(new Course(hashStr('v2:' + code), true));
   game.mode = 'trial'; game.state = 'menu'; game.paused = false;
   resetShip(0, 50);
-  game.best = store.get('best3:' + code);
+  game.best = store.get('best2:' + code);
   $('tpCode').textContent = code;
   $('tpLen').textContent = (course.finish/1000).toFixed(2) + ' km';
   $('tpBest').textContent = game.best ? fmt(game.best.time) : 'No run yet';
@@ -2577,7 +2540,7 @@ function openTrial(code, silent){
 }
 function startTrial(){
   if (!course.finite) return;
-  game.best = store.get('best3:' + game.trialCode);
+  game.best = store.get('best2:' + game.trialCode);
   game.mode = 'trial'; game.state = 'countdown'; game.cd = 3.2; game.paused = false;
   Object.assign(game, { raceT:0, penalty:0, splits:[], rec:[], recT:0, misses:0, runCoins:0, gatesDone:0 });
   course.resetRun(); course.ensure(0, 99);
@@ -2612,7 +2575,6 @@ function addCoins(n){
 
 /* ================= GATES ================= */
 function updateGates(){
-  if (ship.portal) return;
   for (const g of course.gates) {
     if (g.state) continue;
     if (g.s > ship.s + 700) break;
@@ -2634,7 +2596,6 @@ function resolveGate(g, hit){
     ship.boost = Math.min(1, ship.boost + 0.12);
     addCoins(g.type === 'speed' ? 3 : 2);
     if (g.type === 'speed') { ship.burst = Math.max(ship.burst, 75); ship.boost = Math.min(1, ship.boost + 0.2); ship.boostLock = false; game.kick = 1; sfx.speedRing(); }
-    if (g.type === 'portal') enterPortal(g);
   }
   if (game.state !== 'racing') return;
   if (!hit) { game.misses++; game.penalty += 2; toast('Missed gate  +2.00 s', true); sfx.miss(); }
@@ -2652,7 +2613,7 @@ function finishRun(){
   sfx.finish();
   addCoins(20 + (game.misses === 0 ? 20 : 0)); saveProfile();
   const prev = game.best, isBest = !prev || t < prev.time;
-  if (isBest) { game.best = { time:t, splits:game.splits.slice(), ghost:game.rec }; store.set('best3:' + game.trialCode, game.best); }
+  if (isBest) { game.best = { time:t, splits:game.splits.slice(), ghost:game.rec }; store.set('best2:' + game.trialCode, game.best); }
   if (MP.inRoom && MP.racing) {
     const me = MP.players.get(MP.myId); if (me) me.time = t;
     mpPub({ t:'fin', time:t });
@@ -2774,79 +2735,14 @@ function damageShield(x){
     toast('Hull breach! Shields rebooting', true); sfx.breach(); game.shake = 1;
   }
 }
-/* ---------- manoeuvres: barrel rolls (sideways dodge) and loops (vertical dodge) ---------- */
-const canMove = () => playingNow() && !game.paused && ship.stall <= 0 && !ship.move && ship.moveCd <= 0 && !ship.portal && !(game.warp && game.warp.phase !== 'charge') && game.state !== 'countdown';
-function doRoll(dir){
-  if (!canMove()) return;
-  ship.move = { type:'roll', dir, t:0, dur:ROLL_T/Math.sqrt(ST.agility) };
-  ship.side += dir*34*Math.sqrt(ST.agility);
-  game.shake = Math.min(1, game.shake + 0.12); sfx.roll();
-}
-function doFlip(dir){
-  if (!canMove()) return;
-  ship.move = { type:'flip', dir, t:0, dur:FLIP_T/Math.sqrt(ST.agility) };
-  ship.vert += dir*32*Math.sqrt(ST.agility);
-  game.shake = Math.min(1, game.shake + 0.15); game.kick = Math.max(game.kick, 0.2); sfx.flip(dir);
-}
-const easeIO = p => p < 0.5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3)/2;
-function updateMove(dt){
-  ship.moveCd = Math.max(0, ship.moveCd - dt);
-  const m = ship.move;
-  if (m) {
-    m.t += dt; const p = Math.min(1, m.t/m.dur), e = easeIO(p);
-    if (m.type === 'roll') { ship.fz = -m.dir*Math.PI*2*e; ship.fx = 0; }
-    else { ship.fx = m.dir*Math.PI*2*e; ship.fz = 0; }
-    if (p >= 1) { ship.move = null; ship.moveCd = MOVE_CD; ship.fx = ship.fz = 0; }
-  } else if (!ship.portal) { ship.fx = 0; ship.fz = 0; }
-}
-
-/* ---------- portals: fly through one and the ship corkscrews straight to the next ring ---------- */
-function enterPortal(g){
-  const i = course.gates.indexOf(g), g2 = course.gates.slice(i + 1).find(x => !x.state);
-  if (!g2) return;
-  const B = g2.c.clone().addScaledVector(g2.f, -48);
-  const L = ship.pos.distanceTo(B);
-  ship.portal = { t:0, dur:clamp(L/260, 1.2, 1.9), A:ship.pos.clone(), B, fA:ship.fwd.clone(), fB:g2.f.clone(), up:g.up.clone(), L, dir:Math.random() < 0.5 ? -1 : 1, prev:ship.pos.clone() };
-  ship.move = null; game.flash = 0.9; game.kick = 1; game.shake = Math.min(1, game.shake + 0.4);
-  spawnFlash(g.c, g.R*3, _tmpCol.setRGB(0.7, 0.4, 1));
-  sfx.portal();
-}
-const _h0 = new V3(), _h1 = new V3();
-function hermite(o, A, B, tA, tB, t){
-  const t2 = t*t, t3 = t2*t;
-  return o.copy(A).multiplyScalar(2*t3 - 3*t2 + 1).addScaledVector(tA, t3 - 2*t2 + t).addScaledVector(B, -2*t3 + 3*t2).addScaledVector(tB, t3 - t2);
-}
-function updatePortal(dt){
-  const P = ship.portal; P.t += dt;
-  const p = Math.min(1, P.t/P.dur), e = easeIO(p);
-  _h0.copy(P.fA).multiplyScalar(P.L); _h1.copy(P.fB).multiplyScalar(P.L);
-  hermite(ship.pos, P.A, P.B, _h0, _h1, e).addScaledVector(P.up, Math.sin(Math.PI*p)*26);
-  // face along the curve so the chase camera swings with it
-  _v.subVectors(ship.pos, P.prev); if (_v.lengthSq() > 1e-4) { _v.normalize(); ship.yaw = Math.atan2(-_v.x, -_v.z); ship.pitch = Math.asin(clamp(_v.y, -0.99, 0.99)); ship.fwd.copy(_v); }
-  P.prev.copy(ship.pos);
-  ship.fx = Math.PI*2*e;                 // a full loop...
-  ship.fz = -P.dir*Math.PI*4*e;          // ...wrapped in two barrel rolls
-  ship.yawRate = 0; ship.pitchRate = 0;
-  if (p >= 1) {
-    ship.portal = null; ship.fx = ship.fz = 0;
-    ship.fwd.copy(P.fB); ship.yaw = Math.atan2(-P.fB.x, -P.fB.z); ship.pitch = Math.asin(clamp(P.fB.y, -0.99, 0.99));
-    ship.v = Math.max(ship.v, ST.vmax); ship.burst = Math.max(ship.burst, 40);
-    ship.vel.copy(P.fB).multiplyScalar(ship.v + ship.burst);
-    game.flash = 0.6; game.kick = Math.max(game.kick, 0.6);
-    spawnFlash(_v.copy(ship.pos).addScaledVector(P.fB, 8), 30, _tmpCol.setRGB(0.6, 0.5, 1));
-    cam.snap = true;
-  }
-}
-
 /* ---------- warp drive: spool up, punch through, drop out ---------- */
 const WARP = { charge:0.9, jump:2.6, exit:0.7, cd:6 };
 function startWarp(){
-  if (!playingNow() || game.paused || game.mode === 'trial' || ship.stall > 0 || ship.portal) return;
+  if (!playingNow() || game.paused || game.mode === 'trial' || ship.stall > 0) return;
   if (game.warp) return;
   if (game.warpCd > 0) { toast(`Warp drive cooling down: ${game.warpCd.toFixed(1)} s`); sfx.denied(); return; }
   if (game.mode === 'explore' && world && world.nearSurface(ship.pos, 1.5)) { toast('Too close to a planet to warp', true); sfx.denied(); return; }
   game.warp = { phase:'charge', t:0, v0:ship.v };
-  ship.move = null;
   sfx.warpCharge();
 }
 function updateWarp(dt){
@@ -2942,8 +2838,7 @@ function collide(rk){
 function physics(dt, inp){
   const st = game.state;
   let turn = inp.turn, climb = inp.climb, gas = inp.gas, brake = inp.brake, boost = inp.boost;
-  updateMove(dt); updateWarp(dt);
-  if (ship.portal) { updatePortal(dt); ship.odo += ship.v*dt; ship.boost = Math.min(1, ship.boost + dt*ST.boostRegen); finishProjection(st); return false; }
+  updateWarp(dt);
   const userSteer = Math.abs(turn) > 0.05 || Math.abs(climb) > 0.05;
   const cruiseAuto = st === 'cruise' && game.mode === 'cruise' && game.autopilot;
   const auto = st === 'menu' || st === 'finished' || (cruiseAuto && !userSteer);
@@ -2980,6 +2875,9 @@ function physics(dt, inp){
   } else ship.boost = Math.min(1, ship.boost + dt*ST.boostRegen);
   if (ship.boostLock && ship.boost >= BOOST_UNLOCK && ship.stall <= 0) ship.boostLock = false;
   if (boosting && !ship.wasBoosting) sfx.boostStart();
+  // opening the throttle from a crawl spools the engine up too (this also fires at GO in a time trial)
+  else if (gas > 0.5 && !ship.wasGas && ship.v < ST.vmax*0.7 && playingNow() && !auto) sfx.ignite(0.55);
+  ship.wasGas = gas > 0.5;
   if (boost && !canBoost && !ship.wasDenied && playingNow()) sfx.denied();
   ship.wasDenied = boost && !canBoost; ship.wasBoosting = boosting;
 
@@ -3004,9 +2902,7 @@ function physics(dt, inp){
   ship.vel.lerp(_v.copy(ship.fwd).multiplyScalar(ship.v + ship.burst), damp(warping ? 8 : 3.5, dt));
   if (st === 'countdown') ship.vel.set(0, 0, 0);
   ship.pitchKick += (-ship.brakeFx*0.07 - ship.pitchKick) * damp(5, dt);
-  // roll / loop dodges push the ship sideways or up and down, then settle
-  ship.side *= Math.exp(-3.6*dt); ship.vert *= Math.exp(-3.2*dt);
-  ship.pos.addScaledVector(ship.vel, dt).addScaledVector(ship.right, ship.side*dt).addScaledVector(ship.upNR, ship.vert*dt);
+  ship.pos.addScaledVector(ship.vel, dt);
   ship.odo += ship.vel.length()*dt;
 
   if (st !== 'menu' && !warping) rocksNear(collide);
@@ -3050,10 +2946,10 @@ function updateCamera(dt, boosting){
   if (mode === 0) {
     const up = ship.upNR;
     // pull back as you accelerate, tuck in as you brake
-    const want = 12*ST.scale + Math.max(0, acc)*2.2 + Math.min(0, acc)*1.8 + (wj > 0 ? wj*3 : 0) + (ship.portal ? 6 : 0);
-    cam.dist += (want - cam.dist)*damp(ship.portal ? 3 : 5, dt);
-    _v.copy(ship.fwd).multiplyScalar(-cam.dist).addScaledVector(up, 3.6*ST.scale + (ship.portal ? 3 : 0));
-    if (cam.snap) { cam.off.copy(_v); cam.up.copy(up); } else cam.off.lerp(_v, damp(ship.portal ? 4 : 7, dt));
+    const want = 12*ST.scale + Math.max(0, acc)*2.2 + Math.min(0, acc)*1.8 + (wj > 0 ? wj*3 : 0);
+    cam.dist += (want - cam.dist)*damp(5, dt);
+    _v.copy(ship.fwd).multiplyScalar(-cam.dist).addScaledVector(up, 3.6*ST.scale);
+    if (cam.snap) { cam.off.copy(_v); cam.up.copy(up); } else cam.off.lerp(_v, damp(7, dt));
     cam.up.lerp(up, damp(5, dt)).normalize();
     camera.position.copy(ship.pos).add(cam.off);
     camera.up.copy(cam.up);
@@ -3061,8 +2957,7 @@ function updateCamera(dt, boosting){
     fov = 64 + sp*26 + (boosting ? 9 : 0) + acc*7;
   } else if (mode === 1) {
     camera.position.copy(EYE).applyMatrix4(shipRoot.matrixWorld);
-    _e.set(ship.fx, 0, ship.fz); _q.setFromEuler(_e);
-    camera.quaternion.copy(shipRoot.quaternion).multiply(_q);   // rolls and loops spin the cockpit view too
+    camera.quaternion.copy(shipRoot.quaternion);
     camera.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
     fov = 74 + sp*16 + (boosting ? 7 : 0) + acc*5;
   } else if (mode === 3) {
@@ -3128,7 +3023,7 @@ function drawMap(){
     if (g.s < ship.s - 400 || g.s > ship.s + 1600) continue;
     const x = toX(g.c), y = toY(g.c), isN = g === ng;
     c.beginPath(); c.arc(x, y, isN ? 8 : 5, 0, Math.PI*2);
-    c.fillStyle = g.state === 'hit' ? 'rgba(255,255,255,0.25)' : g.state === 'miss' ? 'rgba(255,90,90,0.6)' : g.type === 'finish' ? '#ffd27a' : g.type === 'speed' ? '#66fff0' : g.type === 'portal' ? '#c98bff' : accentCss;
+    c.fillStyle = g.state === 'hit' ? 'rgba(255,255,255,0.25)' : g.state === 'miss' ? 'rgba(255,90,90,0.6)' : g.type === 'finish' ? '#ffd27a' : g.type === 'speed' ? '#66fff0' : accentCss;
     c.fill();
     if (isN) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
   }
@@ -3422,13 +3317,12 @@ class OpenSpace {
       if (dist < 950) d.mesh.lookAt(ship.pos); else if (d.vel.lengthSq() > 1) d.mesh.lookAt(_v3.copy(d.c).add(d.vel));
       d.mesh.rotateY(Math.PI);
     }
-    // drone fire: a barrel roll or loop makes you dodge it
-    const dodging = ship.move != null;
+    // drone fire
     for (const b of this.bolts) {
       if (!b.alive) continue;
       b.life -= dt; if (b.life <= 0) { b.alive = false; b.m.visible = false; continue; }
       b.prev.copy(b.pos); b.pos.addScaledVector(b.vel, dt);
-      if (!dodging && playing && segHit(b.prev, b.pos, ship.pos, ST.R + 0.6)) {
+      if (playing && segHit(b.prev, b.pos, ship.pos, ST.R + 0.6)) {
         b.alive = false; b.m.visible = false; damageShield(7*ST.armor); spawnSparks(b.pos, 18, 10, _tmpCol.setRGB(3, 0.6, 0.4), 0.5); continue;
       }
       b.m.position.copy(b.pos); b.m.quaternion.setFromUnitVectors(_bb.set(0, 0, 1), _v.copy(b.vel).normalize());
@@ -3570,25 +3464,23 @@ function tick(now){
     updateLock(dt);
     // auto-fire on touch screens (when switched on): shoot whatever is locked. Autopilot doesn't shoot, so it can't farm coins.
     const autoFire = touchUI && game.lastInput === 'touch' && settings.autoFire;
-    if ((inp.fire || (autoFire && lock.rk && lock.t >= LOCK_TIME)) && playingNow() && !ship.portal && !(game.warp && game.warp.phase === 'jump')) tryFire();
+    if ((inp.fire || (autoFire && lock.rk && lock.t >= LOCK_TIME)) && playingNow() && !(game.warp && game.warp.phase === 'jump')) tryFire();
     updateBolts(dt);
     if (world) world.update(dt, T);
     // smoothed acceleration drives the speed-up / slow-down effects
     const rawA = (ship.v + ship.burst - ship.prevV)/Math.max(dt, 1e-3); ship.prevV = ship.v + ship.burst;
-    const aN = game.warp || ship.portal ? 0 : clamp(rawA/55, -1, 1);
+    const aN = game.warp ? 0 : clamp(rawA/55, -1, 1);
     ship.accel += (aN - ship.accel)*damp(aN > ship.accel ? 6 : 3, dt);
   }
   course.ensure(ship.s);
   updateSparks(dt); updateDebris(dt); updateFlashes(dt); updateAttach(dt);
   updatePickups(T);
 
-  // ship transform (rolls and loops spin the hull, not the camera rig)
+  // ship transform
   _e.set(ship.pitch + ship.pitchKick, ship.yaw, ship.roll, 'YXZ');
   shipRoot.quaternion.setFromEuler(_e);
   shipRoot.position.copy(ship.pos);
   SHIP.hullG.position.y = Math.sin(T*1.7)*0.05;
-  SHIP.hullG.rotation.set(ship.fx, 0, ship.fz);
-  shieldMesh.rotation.set(ship.fx, 0, ship.fz);
   shipRoot.updateMatrixWorld(true);
   ship.right.set(1,0,0).applyQuaternion(shipRoot.quaternion);
   const warpHot = game.warp && game.warp.phase !== 'exit';
@@ -3609,8 +3501,8 @@ function tick(now){
   game.shieldFlash = Math.max(0, game.shieldFlash - dt*2.5);
   const wch = game.warp && game.warp.phase === 'charge' ? game.warp.t/WARP.charge : game.warp && game.warp.phase === 'jump' ? 0.5 : 0;
   const reentry = world ? world.heat : 0;
-  shieldMat.uniforms.uI.value = game.shieldFlash*1.3 + (ship.overdrive > 0 ? 0.35 : 0) + (ship.stall > 0 ? 0.5 + 0.4*Math.sin(T*20) : 0) + wch*0.9 + reentry*0.9 + (ship.portal ? 0.6 : 0);
-  shieldMat.uniforms.uColor.value.set(ship.stall > 0 ? 0xff4050 : reentry > 0.2 ? 0xff7a2a : (wch || ship.portal) ? 0xb59cff : ship.overdrive > 0 ? 0xffa53a : 0x5ae6ff);
+  shieldMat.uniforms.uI.value = game.shieldFlash*1.3 + (ship.overdrive > 0 ? 0.35 : 0) + (ship.stall > 0 ? 0.5 + 0.4*Math.sin(T*20) : 0) + wch*0.9 + reentry*0.9;
+  shieldMat.uniforms.uColor.value.set(ship.stall > 0 ? 0xff4050 : reentry > 0.2 ? 0xff7a2a : wch ? 0xb59cff : ship.overdrive > 0 ? 0xffa53a : 0x5ae6ff);
   shieldMesh.visible = cam.mode !== 1;
   game.hurt = Math.max(0, game.hurt - dt*1.6); $('hurt').style.opacity = game.hurt.toFixed(3);
   game.kick = Math.max(0, game.kick - dt*1.5);
@@ -3654,15 +3546,15 @@ function tick(now){
     const wj = W ? (W.phase === 'jump' ? Math.min(1, W.t*2.5) : W.phase === 'exit' ? Math.max(0, 1 - W.t/WARP.exit) : 0) : 0;
     const wc = W && W.phase === 'charge' ? W.t/WARP.charge : 0;
     const up = live ? Math.max(0, ship.accel) : 0, down = live ? Math.max(0, -ship.accel) : 0;
-    const port = ship.portal ? Math.sin(Math.PI*Math.min(1, ship.portal.t/ship.portal.dur)) : 0;
-    U.uAberr.value = 0.002 + clamp(ship.v/ST.vboost, 0, 1)*0.008 + (boosting ? 0.01 : 0) + game.kick*0.01 + up*0.006 + wj*0.03 + port*0.02;
-    const linesUp = up*0.9 + (boosting ? 0.45 : 0) + port*1.2 + wc*0.6;
+    U.uAberr.value = 0.002 + clamp(ship.v/ST.vboost, 0, 1)*0.008 + (boosting ? 0.01 : 0) + game.kick*0.01 + up*0.006 + wj*0.03;
+    // boost / brake streaks are kept faint and tinted to the sky so they don't read as white scratches
+    const linesUp = up*0.6 + (boosting ? 0.3 : 0) + wc*0.6;
     U.uLineDir.value = down > 0.25 && linesUp < down ? -1 : 1;
-    U.uLines.value = Math.max(linesUp, down*0.7);
-    U.uBlur.value = (boosting ? 0.02 : 0) + up*0.025 + wj*0.13 + port*0.08;
-    U.uWarp.value = Math.max(wj, port*0.8);
+    U.uLines.value = Math.max(linesUp, down*0.45);
+    U.uBlur.value = (boosting ? 0.02 : 0) + up*0.025 + wj*0.13;
+    U.uWarp.value = wj;
     U.uVig.value = down*0.9 + wc*0.6;
-    U.uTint.value.copy(accent2C).lerp(_whiteC, 0.35);
+    U.uTint.value.copy(accent2C).lerp(_whiteC, 0.12);
     game.flash = Math.max(0, game.flash - dt*2.4); U.uFlash.value = game.flash*game.flash*0.85;
     warpLines.visible = wj > 0.01 || wc > 0.5;
     warpLines.material.uniforms.uI.value = Math.max(wj, (wc - 0.5)*0.6);
@@ -3687,9 +3579,7 @@ function tick(now){
   $('shieldFill').style.width = (sf*100).toFixed(1) + '%'; $('shieldFill').classList.toggle('low', sf < 0.3);
   $('boostTrack').classList.toggle('locked', ship.boostLock); $('boostLbl').classList.toggle('locked', ship.boostLock);
   setText('boostLbl', ship.overdrive > 0 ? 'Overdrive' : ship.boostLock ? 'Recharge' : 'Boost');
-  { const ready = !ship.move && ship.moveCd <= 0 && !ship.portal;
-    $('tRoll').classList.toggle('cool', !ready); $('tFlip').classList.toggle('cool', !ready);
-    $('bWarp').classList.toggle('on', !!game.warp); $('bWarp').style.opacity = game.warpCd > 0 ? 0.45 : 1; }
+  { $('bWarp').classList.toggle('on', !!game.warp); $('bWarp').style.opacity = game.warpCd > 0 ? 0.45 : 1; }
   if (game.mode === 'trial') {
     setText('timer', fmt(game.state === 'countdown' ? 0 : game.state === 'finished' ? game.splits[game.splits.length-1] : raceTime()));
     $('progFill').style.width = (clamp(ship.s/course.finish, 0, 1)*100).toFixed(2) + '%';
@@ -3705,9 +3595,7 @@ function tick(now){
   }
   if (ngAll && ngAll.meshes.length) { const k = 1 + 0.07*Math.sin(T*6); ngAll.meshes[1].scale.setScalar(ngAll.R*k); }
   gateMats.next.color.copy(accentC).lerp(_whiteC, 0.3).multiplyScalar(6 + 2*Math.sin(T*6));
-  portalMat.uniforms.uTime.value = T; finishDiscMat.uniforms.uTime.value = T;
-  for (const g of course.gates) if (g.type === 'portal' && g.fx.length && !g.state && Math.abs(g.s - ship.s) < 1500)
-    for (let i = 1; i < g.fx.length; i++) { const h = g.fx[i]; basisQuat(g.right, g.up, g.f, h.quaternion); _q.setFromAxisAngle(_v.set(1, 0, 0), h.userData.tilt); h.quaternion.multiply(_q); _q.setFromAxisAngle(_v.set(0, 0, 1), T*h.userData.spin); h.quaternion.multiply(_q); }
+  finishDiscMat.uniforms.uTime.value = T;
   updateGuide(T, playing && game.state !== 'finished' ? ngAll : null);
   if (ng && ng.c.distanceTo(ship.pos) < 1800) {
     _v.copy(ng.c).applyMatrix4(camera.matrixWorldInverse);
@@ -3717,10 +3605,10 @@ function tick(now){
     if (behind) { x = -x; y = -y; }
     if (behind || Math.abs(x) > 0.92 || Math.abs(y) > 0.86) { const k = Math.max(Math.abs(x)/0.92, Math.abs(y)/0.86, 1e-3); x /= k; y /= k; edge = true; }
     marker.hidden = false; marker.classList.toggle('edge', edge);
-    marker.classList.toggle('finish', ng.type === 'finish'); marker.classList.toggle('portal', ng.type === 'portal');
+    marker.classList.toggle('finish', ng.type === 'finish');
     marker.style.transform = `translate(${(x*0.5+0.5)*innerWidth}px,${(-y*0.5+0.5)*innerHeight}px) translate(-50%,-50%)`;
     const dm = Math.round(ng.c.distanceTo(ship.pos)) + ' m';
-    setText('markerD', ng.type === 'finish' ? 'FINISH · ' + dm : ng.type === 'portal' ? 'PORTAL · ' + dm : dm);
+    setText('markerD', ng.type === 'finish' ? 'FINISH · ' + dm : dm);
   } else marker.hidden = true;
   if (world) world.labels();
   // lock-on reticle
@@ -3760,5 +3648,5 @@ applyTouchPos();
 showPanel('menu');
 requestAnimationFrame(tick);
 window.__starlane = { THREE, renderer, scene, camera, composer, game, ship, cam, profile, settings, MP, lock, get course(){ return course; }, get ST(){ return ST; },
-  get world(){ return world; }, get SHIP(){ return SHIP; }, doRoll, doFlip, startWarp, startExplore, openTrial, startTrial };
+  get world(){ return world; }, get SHIP(){ return SHIP; }, startWarp, startExplore, openTrial, startTrial };
 </script>

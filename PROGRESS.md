@@ -1,13 +1,14 @@
 # Starlane big update: progress (branch feature/big-update)
 
 ## Done and tested in the browser
-- Jump removed; Roll/Flip touch pads, double-tap rolls and loops (keyboard, pad, stick flick)
-- Guide hoops to the next ring, next ring pulses
-- Finish gate: checkered disc, FINISH banner, light pillars, gold marker, final-stretch toast
-- Portals (corkscrew + loop to the next ring)
+- Jump removed. Barrel rolls, loops and portals were added, then removed again at your request
+- A stream of particles flows from the ship into the next ring (the guide hoops were removed); next ring pulses
+- Finish gate: checkered disc, FINISH banner, gold marker, final-stretch toast (light pillars removed)
 - Autopilot: faster (~480 km/h average), 12/12 gates hit; no auto-fire (stops coin farming)
 - Warp drive (Space/Q, B on controller, HUD button)
-- Speed lines, zoom blur and stronger FOV on acceleration; inward lines and vignette on braking
+- Faint sky-tinted speed lines, zoom blur and stronger FOV on acceleration; inward lines and vignette on braking
+- Acceleration sound: ignition and turbine spool-up on boost and throttle-up, plus a whine and rumble that follow acceleration
+  (built in code, modelled on an Epidemic Sound clip, so there's no licensed file in the repo)
 - Ship classes (Striker / Wraith / Bulwark), 8 upgrades x 12 tiers, parts bolt on in the hangar
 - Explore mode: 5 planets, atmospheres (sky hazes to the planet's colour), stations, drones that fight back,
   "coming soon" cards for landing, docking and shooting stations, labels hidden behind planets
