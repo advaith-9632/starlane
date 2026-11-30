@@ -25,7 +25,7 @@ Fly freely in 3D through open space. The route is marked by glowing rings, a dri
 - **Portals** (purple, swirling) throw the ship into a loop-and-corkscrew and drop you just in front of the next ring.
 - **Asteroids** have health based on their size. Your guns lock on to the rock in front of you automatically; small ones also break if you ram them at boost speed, at a cost to your shield.
 - **Shield**: crashing drains it. At zero you get a hull breach and stall for a moment.
-- **Pickups**: coins, shield cells (green) and overdrive (orange, unlimited boost for 5 seconds).
+- **Pickups**: Lane Chips (the currency: gold hex tokens with a glowing core), shield cells (green) and overdrive (orange, unlimited boost for 5 seconds).
 - **Boost** locks out when you run it dry and comes back once it refills to 30%. While boosting, the engine petals flare open and the dorsal vanes lift.
 - **Barrel rolls and loops**: double-tap a turn key to roll sideways out of the way, double-tap climb or dive to loop up or down. Drone shots miss you mid-roll.
 - **Warp drive** (Cruise and Explore): spools up, punches you forward at warp speed for a few seconds, then drops out. On a track it follows the lane for you.
@@ -53,9 +53,6 @@ There are nine skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Crim
 **Controller** (Xbox / PlayStation layout): left stick steers and climbs (flick it twice to roll or loop), RT thrust, LT brake, A boost, X fire, LB / RB barrel roll, B warp, Y camera, View sky, Start pause. The D-pad and A / B work in menus.
 
 **iPad / touch**: two layouts (*Flight stick* or *Keyboard style*), and every button can be dragged to a new spot with *Move buttons*. When you fly with touch, your guns fire on their own at whatever is locked (turn this off under *Controls and sound*). Roll and Flip buttons replace the old jump buttons, and flicking the stick twice does the same.
-
-**Previewing coin designs**: open the game with `?coins` on the end of the address to see the four currency options side by side, or `?coin=shard` (or `chip`, `ion`, `nova`) to try one in game.
-
 Steering sensitivity, music and effects volume are in the same settings panel.
 
 ## Running it locally

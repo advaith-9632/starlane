@@ -252,7 +252,8 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
 #spd.up{text-shadow:0 0 24px var(--accent),0 2px 16px rgba(0,0,0,.6)}
 #spd.down{color:#bfe3ff}
 #soon{position:fixed;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);width:min(430px,calc(100vw - 32px));box-sizing:border-box;padding:18px 20px 16px;border-radius:18px;
-  background:var(--glass-strong);border:1px solid var(--faint);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:8px;z-index:6;animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+  background:var(--glass-strong);border:1px solid var(--faint);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:8px;z-index:6;animation:soonIn .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes soonIn{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 #soon h3{font-family:var(--f-display);font-weight:700;font-size:21px;margin:0;letter-spacing:-.01em}
 #soon p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
 #soon .btn{align-self:flex-start;flex:0 0 auto;padding:9px 15px;margin-top:4px}
@@ -270,12 +271,6 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
 .hg-row .tier{font-family:var(--f-mono);font-size:10.5px;color:var(--mute);grid-column:1}
 .pips.many i{width:13px}
 .pips.many i:nth-child(3n){margin-right:4px}
-#coinLab{position:fixed;inset:0;pointer-events:none;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;padding:0 2vw 9vh;z-index:4}
-#coinLab div{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
-#coinLab b{font-family:var(--f-display);font-size:22px}
-#coinLab span{color:var(--mute);font-size:13px;max-width:24ch;line-height:1.45}
-#coinLab em{font-family:var(--f-mono);font-style:normal;font-size:11px;letter-spacing:.16em;color:var(--accent)}
-#coinLabTitle{position:fixed;top:calc(28px + var(--st));left:0;right:0;text-align:center;font-family:var(--f-display);font-weight:800;font-size:34px;z-index:4;pointer-events:none}
 </style>
 
 <canvas id="c" tabindex="0"></canvas>
@@ -314,8 +309,6 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
 <div id="countdown"></div>
 <div id="toast" class="glass"></div>
 <div id="soon" hidden role="dialog" aria-live="polite"><span class="eyebrow">Coming soon</span><h3 id="soonT">Not yet, pilot</h3><p id="soonP"></p><button class="btn" id="soonOk">Keep flying</button></div>
-<div id="coinLabTitle" hidden>Pick a currency</div>
-<div id="coinLab" hidden></div>
 
 <div id="touch" hidden>
   <div id="stick" class="glass"><span class="stickHint" id="hintUp" style="top:9px">UP</span><span class="stickHint" id="hintDown" style="bottom:9px">DOWN</span><div id="stickKnob"></div></div>
@@ -1548,47 +1541,19 @@ class Trail {
 const trails = [new Trail(8), new Trail(8)];
 
 /* ---------- pickups: coins, shield cells, overdrive ---------- */
-// Currency designs. Preview them all with ?coins in the URL, or try one in game with ?coin=shard
-const COIN_STYLES = {
-  disc:  { name:'Classic', desc:'The original gold coin.' },
-  shard: { name:'Flux', desc:'A hex crystal of compressed lane-light. Cool cyan, catches the bloom.' },
-  chip:  { name:'Lane Chip', desc:'A machined hex token with a glowing core. Feels like racing currency.' },
-  ion:   { name:'Ion', desc:'A spinning ring around a hot core, like a tiny gate.' },
-  nova:  { name:'Nova', desc:'A four-point star of pure energy. Bright and arcade-y.' },
-};
-function coinLook(style){
-  if (style === 'shard') {
-    const g = new THREE.LatheGeometry([new THREE.Vector2(0, -1.5), new THREE.Vector2(0.62, -0.55), new THREE.Vector2(0.62, 0.55), new THREE.Vector2(0, 1.5)], 6);
-    return { geo:g, mat:new THREE.MeshStandardMaterial({ color:0x7ff8ff, emissive:0x19c8ff, emissiveIntensity:1.5, metalness:0.2, roughness:0.12, flatShading:true }), scale:1.15 };
-  }
-  if (style === 'chip') {
-    const s = new THREE.Shape();
-    for (let i = 0; i < 6; i++) { const a = i/6*Math.PI*2 + Math.PI/6; i ? s.lineTo(Math.cos(a), Math.sin(a)) : s.moveTo(Math.cos(a), Math.sin(a)); }
-    s.closePath(); const h = new THREE.Path(); h.absarc(0, 0, 0.4, 0, Math.PI*2, true); s.holes.push(h);
-    const g = new THREE.ExtrudeGeometry(s, { depth:0.22, bevelEnabled:true, bevelThickness:0.08, bevelSize:0.08, bevelSegments:2, curveSegments:20 }); g.translate(0, 0, -0.11);
-    return { geo:g, mat:new THREE.MeshStandardMaterial({ color:0xd9b25a, metalness:0.95, roughness:0.22, emissive:0x6b4510, emissiveIntensity:0.6 }), scale:1.35,
-      core:{ geo:new THREE.SphereGeometry(0.3, 16, 12), mat:new THREE.MeshBasicMaterial({ color:new THREE.Color(0.35, 1, 0.95).multiplyScalar(3.5) }) } };
-  }
-  if (style === 'ion') {
-    return { geo:new THREE.TorusGeometry(1, 0.15, 12, 40), mat:new THREE.MeshStandardMaterial({ color:0xf1e6ff, metalness:0.9, roughness:0.18, emissive:0x8a5cff, emissiveIntensity:1.1 }), scale:1.25,
-      core:{ geo:new THREE.SphereGeometry(0.4, 18, 14), mat:new THREE.MeshBasicMaterial({ color:new THREE.Color(1, 0.75, 1).multiplyScalar(3.2) }) } };
-  }
-  if (style === 'nova') {
-    const s = new THREE.Shape();
-    for (let i = 0; i < 8; i++) { const a = i/8*Math.PI*2 + Math.PI/2, r = i % 2 ? 0.36 : 1.35; i ? s.lineTo(Math.cos(a)*r, Math.sin(a)*r) : s.moveTo(Math.cos(a)*r, Math.sin(a)*r); }
-    s.closePath();
-    const g = new THREE.ExtrudeGeometry(s, { depth:0.18, bevelEnabled:true, bevelThickness:0.12, bevelSize:0.1, bevelSegments:2 }); g.translate(0, 0, -0.09);
-    return { geo:g, mat:new THREE.MeshStandardMaterial({ color:0xffd6f0, emissive:0xff4fae, emissiveIntensity:1.6, metalness:0.5, roughness:0.25 }), scale:1.2 };
-  }
-  const g = new THREE.CylinderGeometry(1, 1, 0.22, 24); g.rotateX(Math.PI/2);
-  return { geo:g, mat:new THREE.MeshStandardMaterial({ color:0xffcf5a, metalness:0.9, roughness:0.25, emissive:0xffa21f, emissiveIntensity:0.9 }), scale:1.5 };
+// Currency: the Lane Chip, a machined hex token with a glowing core
+function coinLook(){
+  const s = new THREE.Shape();
+  for (let i = 0; i < 6; i++) { const a = i/6*Math.PI*2 + Math.PI/6; i ? s.lineTo(Math.cos(a), Math.sin(a)) : s.moveTo(Math.cos(a), Math.sin(a)); }
+  s.closePath(); const h = new THREE.Path(); h.absarc(0, 0, 0.4, 0, Math.PI*2, true); s.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(s, { depth:0.22, bevelEnabled:true, bevelThickness:0.08, bevelSize:0.08, bevelSegments:2, curveSegments:20 }); g.translate(0, 0, -0.11);
+  return { geo:g, mat:new THREE.MeshStandardMaterial({ color:0xd9b25a, metalness:0.95, roughness:0.22, emissive:0x6b4510, emissiveIntensity:0.6 }), scale:1.35,
+    core:{ geo:new THREE.SphereGeometry(0.3, 16, 12), mat:new THREE.MeshBasicMaterial({ color:new THREE.Color(0.35, 1, 0.95).multiplyScalar(3.5) }) } };
 }
-const URLQ = new URLSearchParams(location.search);
-const COIN_STYLE = COIN_STYLES[URLQ.get('coin')] ? URLQ.get('coin') : 'disc';
-const COIN = coinLook(COIN_STYLE);
+const COIN = coinLook();
 const pickMeshes = {
   coin: new THREE.InstancedMesh(COIN.geo, COIN.mat, 160),
-  ...(COIN.core ? { coinCore: new THREE.InstancedMesh(COIN.core.geo, COIN.core.mat, 160) } : {}),
+  coinCore: new THREE.InstancedMesh(COIN.core.geo, COIN.core.mat, 160),
   shield: new THREE.InstancedMesh(new THREE.OctahedronGeometry(1.5, 0), new THREE.MeshBasicMaterial({ color:new THREE.Color(0.3,1,0.75).multiplyScalar(3) }), 24),
   overdrive: new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.4, 0), new THREE.MeshBasicMaterial({ color:new THREE.Color(1,0.5,0.15).multiplyScalar(3.2) }), 24),
 };
@@ -3076,9 +3041,9 @@ function insideRock(p, pad){
   return false;
 }
 function updateCamera(dt, boosting){
-  const mode = coinLab ? 4 : !ui.hangar.hidden ? 3 : game.state === 'menu' ? 2 : game.camMode;
+  const mode = !ui.hangar.hidden ? 3 : game.state === 'menu' ? 2 : game.camMode;
   const sp = Math.min(1, ship.v / ST.vboost);
-  if (mode !== cam.mode) { cam.mode = mode; cam.snap = true; CP.g.visible = mode === 1; if (SHIP) SHIP.hullG.visible = mode !== 1 && mode !== 4; camera.near = mode === 1 ? 0.04 : 0.3; }
+  if (mode !== cam.mode) { cam.mode = mode; cam.snap = true; CP.g.visible = mode === 1; if (SHIP) SHIP.hullG.visible = mode !== 1; camera.near = mode === 1 ? 0.04 : 0.3; }
   const W = game.warp, wj = W ? (W.phase === 'jump' ? 1 : W.phase === 'charge' ? -W.t/WARP.charge : 1 - W.t/WARP.exit) : 0;
   const acc = ship.accel;   // smoothed, -1 (hard braking) .. 1 (hard acceleration)
   let fov;
@@ -3100,8 +3065,6 @@ function updateCamera(dt, boosting){
     camera.quaternion.copy(shipRoot.quaternion).multiply(_q);   // rolls and loops spin the cockpit view too
     camera.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
     fov = 74 + sp*16 + (boosting ? 7 : 0) + acc*5;
-  } else if (mode === 4) {
-    camera.position.set(0, 1.2, 15); camera.up.set(0, 1, 0); camera.lookAt(0, 0.4, 0); fov = 40;
   } else if (mode === 3) {
     const a = uTime.value*0.35, k = ST.scale;
     camera.position.copy(ship.pos).add(_v.set(Math.sin(a)*14*k, (3.4 + Math.sin(a*0.7)*1.4)*k, Math.cos(a)*14*k));
@@ -3135,7 +3098,6 @@ function updateCamera(dt, boosting){
 
 /* ================= MINIMAP + DASH SCREEN ================= */
 function nextGate(){ for (const g of course.gates) if (!g.state && g.s > ship.s - 60) return g; return null; }
-let coinLab = false;
 function hexA(h, a){ const n = parseInt(h.slice(1), 16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
 function drawMap(){
   const c = mapCtx, W = 256, C = W/2, R = 124, sc = R/1000;
@@ -3568,22 +3530,6 @@ function startExplore(){
   toast(`Free roam. ${touchUI ? 'Tap the warp button' : 'Press ' + keyLabel(binds.warp[0] || binds.warp[1]) + ''} to warp between planets`);
 }
 
-/* ---------- coin lab: ?coins shows every currency design side by side ---------- */
-const labCoins = [];
-function setupCoinLab(){
-  coinLab = true;
-  const ids = ['shard', 'chip', 'ion', 'nova'];
-  ids.forEach((id, i) => {
-    const L = coinLook(id), g = new THREE.Group(); g.position.set(-4.8 + i*3.2, 0.5, 0);
-    g.add(new THREE.Mesh(L.geo, L.mat)); if (L.core) g.add(new THREE.Mesh(L.core.geo, L.core.mat));
-    g.scale.setScalar(L.scale*0.85); scene.add(g); labCoins.push(g);
-  });
-  $('coinLab').innerHTML = ids.map((id, i) => `<div><em>Option ${'ABCD'[i]}</em><b>${COIN_STYLES[id].name}</b><span>${COIN_STYLES[id].desc}</span></div>`).join('');
-  $('coinLab').hidden = false; $('coinLabTitle').hidden = false;
-  showPanel(null); ui.hud.classList.add('off');
-  ambMesh.visible = false;
-}
-function updateCoinLab(T){ labCoins.forEach((g, i) => { g.rotation.y = T*1.4 + i*0.6; g.position.y = 0.5 + Math.sin(T*2 + i)*0.12; }); }
 
 /* ================= MAIN LOOP ================= */
 const hudCache = {};
@@ -3776,7 +3722,7 @@ function tick(now){
     const dm = Math.round(ng.c.distanceTo(ship.pos)) + ' m';
     setText('markerD', ng.type === 'finish' ? 'FINISH · ' + dm : ng.type === 'portal' ? 'PORTAL · ' + dm : dm);
   } else marker.hidden = true;
-  if (world) world.labels(); else if (coinLab) updateCoinLab(T);
+  if (world) world.labels();
   // lock-on reticle
   if (lock.rk && playing && !game.hudHidden && !game.paused) {
     _v.copy(lock.rk.c).project(camera);
@@ -3812,7 +3758,6 @@ course.ensure(0, 99);
 resetShip(20, 60);
 applyTouchPos();
 showPanel('menu');
-if (URLQ.has('coins')) setupCoinLab();
 requestAnimationFrame(tick);
 window.__starlane = { THREE, renderer, scene, camera, composer, game, ship, cam, profile, settings, MP, lock, get course(){ return course; }, get ST(){ return ST; },
   get world(){ return world; }, get SHIP(){ return SHIP; }, doRoll, doFlip, startWarp, startExplore, openTrial, startTrial };
