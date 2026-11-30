@@ -252,9 +252,7 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
 #warpReady{font-family:var(--f-mono);font-size:13px;font-weight:600;letter-spacing:.16em;color:#7dff5a;text-shadow:0 0 14px rgba(125,255,90,.8);animation:blink .5s ease-in-out infinite}
 #warpReady.used{animation:none;opacity:.7}
 #bWarp.ready{border-color:#7dff5a;background:rgba(125,255,90,.25);box-shadow:0 0 18px rgba(125,255,90,.6)}
-#spd{transition:color .3s,text-shadow .3s}
-#spd.up{text-shadow:0 0 24px var(--accent),0 2px 16px rgba(0,0,0,.6)}
-#spd.down{color:#bfe3ff}
+#spd{transform-origin:100% 85%;will-change:transform}
 #soon{position:fixed;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);width:min(430px,calc(100vw - 32px));box-sizing:border-box;padding:18px 20px 16px;border-radius:18px;
   background:var(--glass-strong);border:1px solid var(--faint);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:8px;z-index:6;animation:soonIn .4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes soonIn{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
@@ -3619,8 +3617,15 @@ function tick(now){
     warpRing.visible = wc > 0;
     if (wc > 0) { warpRing.position.copy(ship.pos).addScaledVector(ship.fwd, 14 + wc*10); basisQuat(ship.right, ship.upNR, ship.fwd, warpRing.quaternion);
       warpRing.scale.setScalar(1 + wc*wc*7); warpRing.material.color.copy(accent2C).lerp(_whiteC, wc*0.6).multiplyScalar(2 + wc*4); }
-    setText('spd', String(Math.round((ship.v + ship.burst)*3.6)));
-    const spd = $('spd'); spd.classList.toggle('up', live && (up > 0.25 || boosting || wj > 0)); spd.classList.toggle('down', live && down > 0.3);
+    const kmh = (ship.v + ship.burst)*3.6;
+    setText('spd', String(Math.round(kmh)));
+    // speedometer: grows, reddens and glows with speed; above 700 km/h it starts to shake, harder the faster you go
+    { const el = $('spd'), t = clamp(kmh/900, 0, 1), tw = clamp((kmh - 900)/1500, 0, 1), heat = Math.min(1, t*t*0.85 + tw*0.15);
+      const sk = clamp((kmh - 700)/1600, 0, 1), amp = kmh > 700 ? 0.6 + sk*5 : 0;
+      const dx = (Math.random() - 0.5)*2*amp, dy = (Math.random() - 0.5)*2*amp, rot = (Math.random() - 0.5)*sk*3;
+      el.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${(1 + t*0.16 + tw*0.12).toFixed(3)})`;
+      el.style.color = `rgb(${Math.round(243 + 12*heat)},${Math.round(241 - 180*heat)},${Math.round(251 - 190*heat)})`;
+      el.style.textShadow = `0 0 ${(4 + t*22 + tw*18).toFixed(1)}px rgba(255,${Math.round(90 - 50*heat)},${Math.round(70 - 40*heat)},${(t*0.75 + tw*0.25).toFixed(2)}), 0 2px 16px rgba(0,0,0,.6)`; }
   }
   updateAudio(boosting);
 
