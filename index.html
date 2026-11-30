@@ -3619,10 +3619,10 @@ function tick(now){
       warpRing.scale.setScalar(1 + wc*wc*7); warpRing.material.color.copy(accent2C).lerp(_whiteC, wc*0.6).multiplyScalar(2 + wc*4); }
     const kmh = (ship.v + ship.burst)*3.6;
     setText('spd', String(Math.round(kmh)));
-    // speedometer: grows, reddens and glows with speed; above 700 km/h it starts to shake, harder the faster you go
+    // speedometer: grows, reddens and glows with speed; above 600 km/h it starts to shake, harder the faster you go
     { const el = $('spd'), t = clamp(kmh/900, 0, 1), tw = clamp((kmh - 900)/1500, 0, 1), heat = Math.min(1, t*t*0.85 + tw*0.15);
-      const sk = clamp((kmh - 700)/1600, 0, 1), amp = kmh > 700 ? 0.6 + sk*5 : 0;
-      const dx = (Math.random() - 0.5)*2*amp, dy = (Math.random() - 0.5)*2*amp, rot = (Math.random() - 0.5)*sk*3;
+      const sk = clamp((kmh - 600)/1500, 0, 1), amp = kmh > 600 ? 1.2 + sk*8 : 0;
+      const dx = (Math.random() - 0.5)*2*amp, dy = (Math.random() - 0.5)*2*amp, rot = (Math.random() - 0.5)*(0.8 + sk*5)*(kmh > 600 ? 1 : 0);
       el.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${(1 + t*0.16 + tw*0.12).toFixed(3)})`;
       el.style.color = `rgb(${Math.round(243 + 12*heat)},${Math.round(241 - 180*heat)},${Math.round(251 - 190*heat)})`;
       el.style.textShadow = `0 0 ${(4 + t*22 + tw*18).toFixed(1)}px rgba(255,${Math.round(90 - 50*heat)},${Math.round(70 - 40*heat)},${(t*0.75 + tw*0.25).toFixed(2)}), 0 2px 16px rgba(0,0,0,.6)`; }
