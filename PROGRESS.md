@@ -10,6 +10,7 @@
 - Faint sky-tinted speed lines, zoom blur and stronger FOV on acceleration; inward lines and vignette on braking
 - Engine sounds: recorded accelerate / decelerate clips in sfx/ (Epidemic Sound), driven by acceleration and braking;
   the built-in engine hum, wind and synthesised ignition are removed
+- Warp sounds: charge-up clip on pressing warp, warp-drive clip stretched to the warp's length (synthesised warp sounds removed)
 - Music: slower, darker cinematic score (76 bpm, i–bVI–iv–V, string pads, cello pulse, booms and toms)
 - Ship classes (Striker / Wraith / Bulwark), 8 upgrades x 12 tiers, parts bolt on in the hangar
 - Explore mode: 5 planets, atmospheres (sky hazes to the planet's colour), stations, drones that fight back,
