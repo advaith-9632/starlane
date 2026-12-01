@@ -127,3 +127,14 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
 - Loops: inside a loop (from 90 m before) boost gives no push and speed eases to LOOP_SPEED (630 km/h). Tested in Cruise: entered at 1300 km/h,
   settled to ~630, stayed on the lane.
 - Time Trial: at most one loop per course (the seeded stream still draws the old roll, so loop positions don't shift).
+
+## Dec 2026: warp as one curve, no boost flash, more skies, Sovereign v4
+- Track warp: planWarp() builds one cubic curve from the ship to the lane ~2 km on (Trial: warp straight end - 40 m; never inside a loop,
+  so it passes under). warpRail() follows it by distance with orientation from the curve tangent (no per-frame track frames, so no spinning).
+  Jump ends WARP_EXIT (260 m) before the end, the exit ends exactly on the lane, then game.postWarp gives 1.6 s of fading lane steering.
+  partRocks() shoves rocks out of the path (instance matrices moved) instead of smashing them; background rocks in the way fade out.
+  Explore warp unchanged. Tested: started 40 m off the lane 900 m before a loop, ended 1.9 m from the lane, 3.7 m off 2.5 s later.
+- Boost ignition: no white flash sprite, softer trim-coloured sparks.
+- Skies: Verdant Rift, Solar Forge, Deep Abyss; staff-only Singularity and Synthwave (staff:true, hidden from the picker and E-cycle for others,
+  reset to sky 0 by enforceExclusive).
+- Sovereign v4 after the user's second reference: arrowhead racer (faceted lathe spine, forward-swept prong blades, intakes, dark insets, canted fins).

@@ -197,6 +197,7 @@ h2{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1.05;
 #envChips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{display:flex;align-items:center;gap:7px;padding:7px 11px 7px 8px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--faint);cursor:pointer;font-size:12.5px;font-weight:600}
 .chip i{width:14px;height:14px;border-radius:50%;display:block}
+.chip small.dev{font-family:var(--f-mono);font-size:9px;color:#ffd27a;letter-spacing:.1em;font-weight:800}
 .chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .keys{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-size:12px;line-height:1.6}
 kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 6px;border-radius:5px;border:1px solid var(--faint);background:rgba(255,255,255,.05);color:var(--ink)}
@@ -723,6 +724,37 @@ const ENVS = [
     fog:0x082624, fogD:0.00064, accent:0xff7b54, accent2:0x3ee0d0, rock:0x4c6a66, rockN:16, shards:true,
     planet:{dir:[0.5,0.28,-0.82], r:760, c1:0x0c5a5a, c2:0xffb48a, atmo:0x7ff5e6, bands:9, ring:false},
     exposure:1.0, bloom:0.9 },
+  { name:'Verdant Rift', sub:'Green-gold gas round a jade ringed world',
+    bg:0x030a04, neb1:0x2c6a1a, neb2:0xd8ff6a, nebAmt:0.9, stars:0.9, band:[-0.4,1,0.3],
+    sun:0xf4ffd8, sunDir:[0.45,0.3,-0.84], sunSize:1.2, sunI:2.7,
+    fog:0x0d2010, fogD:0.00062, accent:0xb6ff4a, accent2:0x4affc0, rock:0x4a5a3a, rockN:14, shards:true,
+    planet:{dir:[-0.6,0.22,-0.77], r:800, c1:0x123f26, c2:0x8fe0a0, atmo:0x9dffb0, bands:12, ring:true, ringColor:0xd6f7a0, ringTilt:-0.35},
+    exposure:1.0, bloom:0.9 },
+  { name:'Solar Forge', sub:'Racing in the glare of a white-hot star',
+    bg:0x0e0602, neb1:0x8c3406, neb2:0xffe08a, nebAmt:0.7, stars:0.4, band:[0.1,1,0.1],
+    sun:0xfff0c8, sunDir:[0.05,0.12,-0.99], sunSize:6.0, sunI:3.0,
+    fog:0x2a1404, fogD:0.00066, accent:0xffd04a, accent2:0xff7a2a, rock:0x5a4030, rockN:12, shards:false,
+    planet:{dir:[-0.72,0.3,-0.62], r:420, c1:0x2a1206, c2:0x9a4a1a, atmo:0xffb060, bands:6, ring:false},
+    exposure:0.95, bloom:1.05 },
+  { name:'Deep Abyss', sub:'Near-black space and a world with a glowing ring',
+    bg:0x010208, neb1:0x061a3a, neb2:0x1f7cff, nebAmt:0.45, stars:1.4, band:[0.4,1,-0.2],
+    sun:0xbfd8ff, sunDir:[-0.4,0.5,-0.77], sunSize:0.6, sunI:1.7,
+    fog:0x020814, fogD:0.00058, accent:0x3fa8ff, accent2:0x7af0ff, rock:0x1e2638, rockN:9, shards:true,
+    planet:{dir:[0.55,0.18,-0.81], r:1000, c1:0x02060f, c2:0x0c2a4a, atmo:0x3f8cff, bands:4, ring:true, ringColor:0x5ab8ff, ringTilt:0.2, ringGlow:2.4},
+    exposure:1.0, bloom:0.95 },
+  // staff-only skies
+  { name:'Singularity', sub:'Dev sky: a violet quasar and its blazing disc', staff:true,
+    bg:0x05010a, neb1:0x4a0f7a, neb2:0xff6aff, nebAmt:0.8, stars:1.6, band:[0.3,1,0.4],
+    sun:0xf0d8ff, sunDir:[-0.3,0.42,-0.86], sunSize:0.5, sunI:1.8,
+    fog:0x120420, fogD:0.0006, accent:0xd46aff, accent2:0x7af0ff, rock:0x2e2238, rockN:10, shards:true,
+    planet:{dir:[-0.3,0.4,-0.87], r:1050, c1:0x000000, c2:0x05020a, atmo:0xc070ff, bands:2, ring:true, ringColor:0xe08aff, ringTilt:-0.18, ringGlow:4},
+    exposure:1.05, bloom:1.15 },
+  { name:'Synthwave', sub:'Dev sky: a neon sunset over a magenta giant', staff:true,
+    bg:0x0a0218, neb1:0x7a0f6a, neb2:0x2ad8ff, nebAmt:1.0, stars:1.0, band:[0,1,0],
+    sun:0xff7ad8, sunDir:[0,0.06,-1], sunSize:5.0, sunI:2.8,
+    fog:0x1e0630, fogD:0.00064, accent:0xff3fd0, accent2:0x2af0ff, rock:0x3a1f4a, rockN:12, shards:true,
+    planet:{dir:[0.62,0.32,-0.71], r:700, c1:0x5a0a5a, c2:0xff8ae8, atmo:0xff5ae0, bands:20, ring:true, ringColor:0x5af0ff, ringTilt:0.3, ringGlow:2.2},
+    exposure:1.0, bloom:1.1 },
 ];
 
 /* ================= RENDERER ================= */
@@ -1053,7 +1085,7 @@ const CLASSES = {
   // staff-only: Phantom for every developer, Sovereign for the admin alone
   phantom:   { name:'Phantom', tier:'Developer', staff:'developer', cost:0, desc:'Developer-only stealth interceptor: a faceted hull with glowing seams. Fast and sharp, and its boost vanes splay out of the tail in an X.',
     agility:1.25, speed:1.1, acc:1.2, boostAcc:1.15, shield:1.0, armor:1.1, R:2.1, scale:0.95, mass:0.9, crush:false, bars:[5,4,3,2] },
-  sovereign: { name:'Sovereign', tier:'Admin', staff:'admin', cost:0, desc:'The admin flagship: a twin-hull racer, its cockpit pod slung between two long armoured pontoons. Fastest, most agile and toughest ship in the fleet, with the strongest shields, and it rams through rocks. Four lances slide out of the pontoon tails and fan into an X to boost.',
+  sovereign: { name:'Sovereign', tier:'Admin', staff:'admin', cost:0, desc:'The admin flagship: an arrowhead anti-grav racer, its cockpit spine flanked by two blades that sweep forward into sharp prongs. Fastest, most agile and toughest ship in the fleet, with the strongest shields, and it rams through rocks. Four lances slide out of the tail and fan into an X to boost.',
     agility:1.5, speed:1.14, acc:1.3, boostAcc:1.3, shield:1.45, armor:0.6, R:2.3, scale:1, mass:1.9, crush:true, bars:[5,5,5,5] },
 };
 const CRUSH_R = 22;   // heavy ships smash through any rock smaller than this
@@ -2045,43 +2077,36 @@ function rigPhase(g, B){
   }
   return { nozzles, trail:[nozzles[0].anchor, nozzles[1].anchor], pose(dE){ for (const h of vanes) h.rotation.x = -0.8*dE; } };
 }
-// Sovereign (admin only): a twin-hull racer. A rounded cockpit pod sits between two long, slab-sided pontoons with
-// chamfered noses, joined to them by two pairs of arms; an engine behind the pod and one at each pontoon's tail.
-function pontoonGeo(len, w, h){   // nose toward -z, tail at z = 0
-  const p = new THREE.Shape(), n = len*0.2;   // drawn side-on: u runs tail to nose, v is up
-  p.moveTo(0, -h*0.4); p.lineTo(0, h*0.5); p.lineTo(len - n, h*0.5); p.lineTo(len, -h*0.05); p.lineTo(len - n*0.45, -h*0.5); p.lineTo(0.25, -h*0.5); p.lineTo(0, -h*0.4);
-  const g = new THREE.ExtrudeGeometry(p, { depth:w, bevelEnabled:true, bevelThickness:0.05, bevelSize:0.05, bevelSegments:2 });
-  g.translate(0, 0, -w/2); g.rotateY(Math.PI/2); return g;
-}
+// Sovereign (admin only): an arrowhead anti-grav racer. A long, faceted cockpit spine runs down the middle with two
+// broad blades either side that sweep forward into sharp prongs past the nose, raised intakes on each blade, dark
+// inset panels with glowing edges, and two canted tail fins.
 function bodySovereign(g, hull){
-  const X = 1.2, PL = 5.0, PW = 0.6, PH = 0.56, tail = 1.0;
+  const prof = [[0, -3.3], [0.2, -2.8], [0.38, -1.8], [0.48, -0.4], [0.5, 0.9], [0.45, 1.7], [0.4, 1.95]].map(([r, z]) => new THREE.Vector2(r, z));
+  const lg = new THREE.LatheGeometry(prof, 8); lg.rotateX(Math.PI/2);
+  const spine = addMesh(g, lg, hull, 0, 0.08, 0); spine.scale.set(1, 0.62, 1); spine.rotation.z = Math.PI/8;
+  const canopy = addMesh(g, new THREE.SphereGeometry(1, 28, 16), glassMat, 0, 0.36, -1.0); canopy.scale.set(0.27, 0.19, 1.25);
+  addMesh(g, new THREE.BoxGeometry(0.1, 0.05, 1.4), darkMat, 0, 0.36, 0.9);                         // spine panel
+  addMesh(g, new THREE.BoxGeometry(0.02, 0.02, 1.2), shipGlow, 0, 0.4, 0.9);
+  const blade = [[0.5, 0.2], [0.62, 3.9], [0.98, 3.45], [1.95, -1.3], [1.8, -1.95], [0.55, -1.95]];
+  const inset = [[0.7, 0.45], [0.74, 3.05], [0.94, 2.8], [1.72, -1.2], [1.62, -1.72], [0.7, -1.72]];
   for (const sgn of [-1, 1]) {
-    const x = sgn*X, out = sgn*(PW/2 + 0.055);
-    addMesh(g, pontoonGeo(PL, PW, PH), hull, x, 0, tail);
-    addMesh(g, new THREE.BoxGeometry(0.03, 0.2, 1.1), darkMat, x + out, -0.02, 0.1);                  // side intake
-    addMesh(g, new THREE.BoxGeometry(0.035, 0.03, 0.75), darkMat, x + out, -0.17, -1.5);              // vent
-    addMesh(g, new THREE.BoxGeometry(0.025, 0.045, 3.4), shipGlow, x + out, 0.12, -1.3);               // racing stripes
-    addMesh(g, new THREE.BoxGeometry(0.025, 0.03, 1.6), shipGlow, x - out, 0.12, -0.4);
-    addMesh(g, new THREE.BoxGeometry(PW*0.62, 0.025, 1.3), darkMat, x, PH/2 + 0.055, 0.0);          // top hatch
-    addMesh(g, new THREE.BoxGeometry(PW*0.4, 0.025, 0.5), metalMat, x, PH/2 + 0.06, -2.1);
-    addMesh(g, new THREE.BoxGeometry(PW + 0.1, PH*0.85, 0.1), darkMat, x, 0, tail + 0.04);          // tail cap
-    for (let k = -1; k <= 1; k++) { const st = addMesh(g, new THREE.BoxGeometry(0.06, PH*0.8, 0.02), metalMat, x + k*0.18, 0, tail + 0.1); st.rotation.z = 0.55; }   // hazard stripes
-    addMesh(g, new THREE.BoxGeometry(PW*0.7, 0.04, 0.05), shipGlow, x, -PH*0.3, -3.55);               // nose light
+    const p = sidePivot(g, sgn, 0, -0.06, 0);
+    addMesh(p, panelGeo(blade, 0.3, 0.05), hull);
+    addMesh(p, panelGeo(inset, 0.04, 0.015), darkMat, 0, 0.17, 0);
+    p.add(bar(new V3(0.98, 0.13, -3.45), new V3(1.95, 0.13, 1.3), 0.03, shipGlow));                  // outer edge
+    p.add(bar(new V3(0.66, 0.2, -3.6), new V3(0.6, 0.2, -0.6), 0.022, shipGlow));                    // inner edge of the prong
+    // raised intake with dark vent slats
+    const intake = addMesh(p, new THREE.BoxGeometry(0.5, 0.26, 1.15), metalMat, 1.12, 0.3, -0.5); intake.rotation.y = 0.18;
+    for (let k = 0; k < 3; k++) { const v = addMesh(p, new THREE.BoxGeometry(0.4, 0.035, 0.05), darkMat, 1.03 + 0.0*k, 0.24 + k*0.07, -1.06 + 0.1*0.18); v.rotation.y = 0.18; }
+    // canted tail fin
+    const fp = new THREE.Group(); fp.position.set(0.58, 0.3, 1.3); fp.rotation.z = -0.32; p.add(fp);
+    const fg = new THREE.BoxGeometry(0.06, 0.95, 0.85); fg.translate(0, 0.47, 0);
+    const fin = addMesh(fp, fg, darkMat); fin.rotation.x = -0.35;
+    addMesh(fp, new THREE.BoxGeometry(0.08, 0.05, 0.5), shipGlow, 0, 0.9, 0.35);
   }
-  // cockpit pod and its nose
-  const pod = addMesh(g, new THREE.SphereGeometry(1, 32, 18), hull, 0, 0.15, -0.25); pod.scale.set(0.5, 0.4, 1.3);
-  const canopy = addMesh(g, new THREE.SphereGeometry(1, 28, 16), glassMat, 0, 0.4, -0.6); canopy.scale.set(0.32, 0.2, 0.72);
-  const nose = addMesh(g, new THREE.SphereGeometry(1, 20, 12), darkMat, 0, 0.1, -1.35); nose.scale.set(0.3, 0.24, 0.35);
-  addMesh(g, new THREE.SphereGeometry(0.09, 12, 8), shipGlow, 0, 0.1, -1.66);
-  addMesh(g, new THREE.BoxGeometry(0.02, 0.02, 1.6), shipGlow, 0, 0.56, 0.0);
-  // two pairs of arms from the pod out to the pontoons, with a block where each meets the pod
-  for (const sgn of [-1, 1]) for (const z of [-0.85, 0.55]) {
-    g.add(bar(new V3(sgn*0.42, 0.2, z), new V3(sgn*(X - PW/2), 0.08, z + 0.15), 0.1, darkMat));
-    addMesh(g, new THREE.BoxGeometry(0.24, 0.3, 0.42), metalMat, sgn*0.45, 0.18, z);
-  }
-  return { ENG:[[-X, 0], [X, 0], [0, 0.15]], bw:X + PW/2 + 0.05, rootY:-0.05, top:0.55, h:0.8, sw:1.6, pw:1.4, noseZ:-4.0, gun:[X, -0.36, -2.9], vaneY:0.5, rig:[0.15, 0.55, 0.4], arm:3.0 };
+  return { ENG:[[-0.55, 0.05], [0.55, 0.05]], bw:2.0, rootY:-0.12, top:0.5, h:0.7, sw:1.3, pw:1.3, noseZ:-3.9, gun:[0.8, -0.12, -2.8], vaneY:0.45, rig:[0.1, 0.5, 0.32], arm:3.0 };
 }
-// Sovereign boost: four lances slide out of the pontoon tails and fan into an X, each firing from its tip
+// Sovereign boost: four lances slide out of the tail and fan into an X, each firing from its tip
 function rigLances(g, B){
   const arms = [], nozzles = [], X = Math.abs(B.ENG[0][0]);
   const lance = new THREE.CylinderGeometry(0.05, 0.1, 1.5, 10); lance.rotateX(Math.PI/2); lance.translate(0, 0, 0.75);
@@ -2493,7 +2518,7 @@ function applyEnv(i){
   document.documentElement.style.setProperty('--accent', accentCss);
   document.documentElement.style.setProperty('--accent2', accent2Css);
   $('envName').textContent = e.name; $('envSub').textContent = e.sub;
-  document.querySelectorAll('.chip').forEach((c, j) => c.classList.toggle('on', j === i));
+  document.querySelectorAll('#envChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.i === i));
   applyTrim();
 }
 function applyTrim(){
@@ -2909,7 +2934,7 @@ const SFX = {
 const sfx = new Proxy(SFX, { get:(o, k) => (...args) => { if (audio && !game.muted && audio.ctx.state === 'running') { try { o[k](...args); } catch (e) {} } } });
 // music: a slow cinematic score in the key of each sky. i – bVI – iv – V keeps it minor and unresolved;
 // each chord lasts two bars. Layers (pulse, booms, toms) come in with the action.
-const ROOTS = [57, 52, 50, 55, 53, 54, 59, 48, 56];
+const ROOTS = [57, 52, 50, 55, 53, 54, 59, 48, 56, 51, 58, 49, 60, 47];
 const PROG = [[0,3,7], [-4,0,3], [-7,-4,0], [-5,-1,2]];
 function musicTick(){
   if (!audio) return; const a = audio, ctx = a.ctx, seq = a.seq;
@@ -3062,8 +3087,9 @@ function syncUI(){
 function updateCoins(){ const t = '◈ ' + profile.coins; $('coinHud').textContent = t; $('menuCoins').textContent = t; $('hgCoins').textContent = t; }
 function buildMenu(){
   const wrap = $('envChips'); wrap.innerHTML = '';
-  ENVS.forEach((e, i) => { const b = document.createElement('button'); b.className = 'chip' + (i === envIndex ? ' on' : '');
-    b.innerHTML = `<i style="background:linear-gradient(135deg,${hex(e.neb1)},${hex(e.accent)})"></i>${e.name}`;
+  ENVS.forEach((e, i) => { if (!allowed(e)) return;   // staff skies only show for staff
+    const b = document.createElement('button'); b.className = 'chip' + (i === envIndex ? ' on' : ''); b.dataset.i = i;
+    b.innerHTML = `<i style="background:linear-gradient(135deg,${hex(e.neb1)},${hex(e.accent)})"></i>${e.name}${e.staff ? ' <small class="dev">DEV</small>' : ''}`;
     b.onclick = () => switchEnv(i); wrap.appendChild(b); });
   $('keysHint').innerHTML = touchUI
     ? (settings.touchLayout === 'split'
@@ -3073,7 +3099,7 @@ function buildMenu(){
         .map(([a, b, t]) => `<span><kbd>${keyLabel(binds[a][0] || binds[a][1])}</kbd>${b ? `<kbd>${keyLabel(binds[b][0] || binds[b][1])}</kbd>` : ''} ${t}</span>`).join('')
       + (settings.mouseFly ? '<span><kbd>Click</kbd> steer with the mouse</span>' : '');
 }
-function cycleEnv(d){ switchEnv((envIndex + d + ENVS.length) % ENVS.length); }
+function cycleEnv(d){ let i = envIndex; do i = (i + d + ENVS.length) % ENVS.length; while (!allowed(ENVS[i]) && i !== envIndex); switchEnv(i); }
 function cycleCam(){ game.camMode = (game.camMode + 1) % 3; cam.cine = null; cam.snap = true; toast(['Chase camera','Cockpit','Cinematic camera'][game.camMode]); syncUI(); }
 function toggleAuto(){ if (game.mode !== 'cruise') return; game.autopilot = !game.autopilot; toast(game.autopilot ? 'Autopilot on' : 'Autopilot off'); syncUI(); }
 function toggleSound(){ game.muted = !game.muted; store.set('muted', game.muted); if (audio) audio.master.gain.value = game.muted ? 0 : 0.9; syncUI(); }
@@ -3310,6 +3336,7 @@ const REFUND = { white:100, cross:350, scythe:500 };   // old shop prices of ite
 const allowed = o => !o || !o.staff || (o.staff === 'admin' ? social.role === 'admin' : isStaff());
 function enforceExclusive(){   // nobody keeps or wears an item their role doesn't allow
   if (acct.user && !social.roleKnown) return;
+  buildMenu(); if (!allowed(ENVS[envIndex])) switchEnv(0);   // staff skies
   let changed = false;
   if (!allowed(CLASSES[profile.cls])) { profile.cls = 'striker'; changed = true; }
   if (!allowed(HULL_SHAPES[profile.hull])) { profile.hull = 'dart'; changed = true; }
@@ -4117,17 +4144,22 @@ function updateWarp(dt){
     if (game.warp && game.warp.phase !== 'exit') endWarp('Warp zone over');
     game.warpZone = null;
   }
+  game.postWarp = Math.max(0, (game.postWarp || 0) - dt);
   const W = game.warp; if (!W) { game.warpCd = Math.max(0, game.warpCd - dt); return; }
   W.t += dt;
   if (W.phase === 'charge') {
     if (W.t >= WARP.charge) { W.phase = 'jump'; W.t = 0; game.flash = 1; game.shake = 1; warpAudio.drive(); spawnFlash(_v.copy(ship.pos).addScaledVector(ship.fwd, 30), 60, accent2C); }
   } else if (W.phase === 'jump') {
-    // time trial: warp runs until just before the straight ends, so every moment you wait to trigger it is lost
-    if (game.mode === 'trial' && game.warpZone) { if (ship.s > game.warpZone.end - 260) endWarp(); }
+    // on a track the warp is one planned curve (see planWarp): it drops out a set distance before the end of it
+    if (W.rail) { if (W.rail.d >= W.rail.len - WARP_EXIT) endWarp(); }
     else if (W.t >= (game.mode === 'explore' ? WARP.jump + 0.8 : WARP.jump)) endWarp();
   } else if (W.phase === 'exit') {
-    if (W.t >= WARP.exit && !(W.rail && W.rail.chord)) {
-      if (W.rail) { setShipDir(_railF, _railU); ship.vel.copy(ship.fwd).multiplyScalar(ship.v + ship.burst); }   // leave lined up with the lane
+    if (W.rail ? W.rail.d >= W.rail.len - 0.01 : W.t >= WARP.exit) {
+      if (W.rail) {   // leave exactly on the lane, pointing down it
+        const R = W.rail; ship.pos.copy(R.pts[R.pts.length - 1]); setShipDir(R.fwd1, R.up1); ship.s = R.s1; ship.off = 0;
+        ship.vel.copy(ship.fwd).multiplyScalar(ship.v + ship.burst);
+        game.postWarp = 1.6;   // the lane keeps you on line for a moment after you drop out
+      }
       game.warp = null; game.warpCd = WARP.cd;
     }
   }
@@ -4242,6 +4274,11 @@ function physics(dt, inp){
   else if (!auto && playingNow() && game.mode !== 'explore' && course.loopMarks.some(m => ship.s > m.s - 40 && ship.s < m.end + 30)) {
     const a = autopilotInput(); climb = clamp(climb + a.climb*0.7, -1, 1); turn = clamp(turn + a.turn*0.45, -1, 1);
   }
+  // just out of a warp: the lane steers you along it, fading out as you take over
+  else if (!auto && game.postWarp > 0 && game.mode !== 'explore') {
+    const a = autopilotInput(), k = Math.min(1, game.postWarp/0.8);
+    climb = clamp(climb + a.climb*k, -1, 1); turn = clamp(turn + a.turn*k, -1, 1);
+  }
 
   const sens = auto || laneWarp ? 1 : settings.sens, ag = ST.agility*(laneWarp ? 2.6 : 1);
   ship.turn += (turn - ship.turn) * damp(auto ? 9 : 12, dt);
@@ -4312,7 +4349,7 @@ function physics(dt, inp){
 
   if (W && W.phase !== 'charge') ship.warpShield = 1.2;   // warp shielding lasts a moment after you drop out
   else ship.warpShield = Math.max(0, (ship.warpShield || 0) - dt);
-  if (st !== 'menu' && (warping || ship.warpShield > 0)) rocksNear(smashRock);
+  if (st !== 'menu' && (warping || ship.warpShield > 0)) { if (game.mode === 'explore') rocksNear(smashRock); else partRocks(dt); }
   else if (st !== 'menu') rocksNear(collide);
   collideRemotes();
   if (game.mode === 'explore' && world) world.collideShip(dt);
@@ -4330,46 +4367,75 @@ function physics(dt, inp){
   if (!onRail) finishProjection(st);
   return boosting;
 }
-// Warp on a track runs on rails: the drive carries you along the lane by distance, not by steering, so it can't
-// overshoot a bend. Loops are skipped: from a little before a loop to a little after it, you fly a straight chord
-// under it. When the warp ends you're on the lane, pointing down it.
-const LOOP_SKIP = 220, _railA = newFrame(), _railB = newFrame(), _railQ = new THREE.Quaternion(), _railP = new V3(), _railF = new V3(), _railU = new V3();
+// Warp on a track: at the jump the whole trip is planned as one smooth curve, from where you are to a point on the
+// lane about 2 km on (in a Time Trial, the end of the warp straight). Loops are never an end point: it lands past
+// them, so the curve simply passes under. The ship follows the curve by distance, so it can't spin or wander,
+// rocks in the way are shoved aside (partRocks), and when the warp ends you're on the lane, pointing down it.
+const WARP_LEN = 2000, WARP_EXIT = 260, LOOP_SKIP = 220;
+const _railA = newFrame(), _railQ = new THREE.Quaternion(), _railP = new V3(), _railF = new V3(), _railU = new V3();
+function planWarp(){
+  course.ensure(ship.s);
+  let s1 = ship.s + WARP_LEN;
+  if (game.mode === 'trial' && game.warpZone) s1 = game.warpZone.end - 40;
+  for (const L of course.loopMarks) if (s1 > L.s - LOOP_SKIP && s1 < L.end + LOOP_SKIP) s1 = L.end + LOOP_SKIP;
+  if (course.finite) s1 = Math.min(s1, course.finish - 120);
+  s1 = Math.max(s1, ship.s + WARP_EXIT + 150);
+  const E = course.frame(s1, _railA);
+  const P0 = ship.pos.clone(), P3 = E.pos.clone(), chord = Math.max(1, P0.distanceTo(P3));
+  const d0 = ship.fwd.clone().add(_railF.subVectors(P3, P0).normalize()).normalize();
+  const P1 = P0.clone().addScaledVector(d0, chord/3), P2 = P3.clone().addScaledVector(E.fwd, -chord/3);
+  const N = 96, pts = [], cum = [0];
+  for (let i = 0; i <= N; i++) {
+    const u = i/N, a = (1 - u)**3, b = 3*u*(1 - u)**2, c = 3*u*u*(1 - u), d = u**3;
+    pts.push(new V3(a*P0.x + b*P1.x + c*P2.x + d*P3.x, a*P0.y + b*P1.y + c*P2.y + d*P3.y, a*P0.z + b*P1.z + c*P2.z + d*P3.z));
+    if (i) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  }
+  return { pts, cum, len:cum[N], d:0, i:0, s0:ship.s, s1, up0:ship.upNR.clone(), up1:E.up.clone(), fwd1:E.fwd.clone() };
+}
 function warpRail(W, dt){
-  let R = W.rail;
-  if (!R) {
-    const F0 = course.frame(ship.s, _railA);
-    R = W.rail = { s:ship.s, off:new V3().subVectors(ship.pos, F0.pos), chord:null };
-  }
-  let adv = (ship.v + ship.burst)*dt;
-  for (let guard = 0; adv > 1e-4 && guard < 4; guard++) {
-    if (!R.chord) {
-      const L = course.loopMarks.find(m => m.end + LOOP_SKIP > R.s && m.s - LOOP_SKIP < R.s + adv);
-      if (!L) { R.s += adv; adv = 0; break; }
-      const a = Math.max(R.s, L.s - LOOP_SKIP), b = L.end + LOOP_SKIP;
-      adv -= Math.max(0, a - R.s); R.s = a;
-      const P0 = course.frame(a, _railA).pos.clone(), P1 = course.frame(b, _railB).pos.clone();
-      R.chord = { a, b, P0, P1, len:Math.max(1, P0.distanceTo(P1)), d:0 };
-    }
-    const C = R.chord, step = Math.min(adv, C.len - C.d);
-    C.d += step; adv -= step;
-    R.s = C.a + (C.b - C.a)*C.d/C.len;
-    if (C.d >= C.len - 1e-3) { R.s = C.b; R.chord = null; }
-  }
-  course.ensure(R.s);
-  if (R.chord) {   // on the chord under a loop: straight line, up blended between the two ends
-    const C = R.chord, u = C.d/C.len;
-    _railP.copy(C.P0).lerp(C.P1, u); _railF.subVectors(C.P1, C.P0).normalize();
-    _railU.copy(course.frame(C.a, _railA).up).lerp(course.frame(C.b, _railB).up, u).normalize();
-  } else {
-    const Fr = course.frame(R.s, _railA); _railP.copy(Fr.pos); _railF.copy(Fr.fwd); _railU.copy(Fr.up);
-  }
-  R.off.multiplyScalar(Math.exp(-3*dt));   // ease from where you were onto the lane
-  ship.pos.copy(_railP).add(R.off);
+  const R = W.rail || (W.rail = planWarp());
+  R.d = Math.min(R.len, R.d + (ship.v + ship.burst)*dt);
+  const P = R.pts, C = R.cum;
+  while (R.i < P.length - 2 && C[R.i + 1] < R.d) R.i++;
+  const i = R.i, k = clamp((R.d - C[i])/Math.max(1e-6, C[i + 1] - C[i]), 0, 1);
+  _railP.copy(P[i]).lerp(P[i + 1], k);
+  _railF.subVectors(P[Math.min(P.length - 1, i + 2)], P[Math.max(0, i - 1)]).normalize();
+  const u = R.d/R.len, e = u*u*(3 - 2*u);
+  _railU.copy(R.up0).lerp(R.up1, e); if (_railU.lengthSq() < 1e-4) _railU.copy(R.up1); _railU.normalize();
+  ship.pos.copy(_railP);
   _railQ.copy(ship.q); setShipDir(_railF, _railU); const tq = ship.q.clone();
-  ship.q.copy(_railQ).slerp(tq, damp(9, dt)); syncShipAxes();
+  ship.q.copy(_railQ).slerp(tq, damp(8, dt)); syncShipAxes();
   ship.vel.copy(_railF).multiplyScalar(ship.v + ship.burst);
-  ship.s = R.s; ship.off = R.off.length();
+  ship.s = R.s0 + (R.s1 - R.s0)*u; ship.off = 0;
   return true;
+}
+// Warp on a track: rocks ahead are shoved sideways out of the ship's path, as if it tears a hole through space.
+// Small background rocks in the way just fade out.
+const _pm = new THREE.Matrix4(), _pp = new V3(), _pq = new THREE.Quaternion(), _ps = new V3(), _pd = new V3();
+function partRocks(dt){
+  const i0 = course.segIndexAt(ship.s), clear = ST.R + 14;
+  for (let i = Math.max(0, i0 - 1); i < Math.min(course.segs.length, i0 + 9); i++) {
+    const seg = course.segs[i]; let moved = false;
+    for (const rk of seg.rocks) {
+      if (!rk.alive) continue;
+      _pd.subVectors(rk.c, ship.pos); const t = _pd.dot(ship.fwd);
+      if (t < -30 || t > 900) continue;
+      _pd.addScaledVector(ship.fwd, -t);   // sideways from the path
+      const d = _pd.length(), need = rk.r + clear;
+      if (d >= need) continue;
+      if (d < 0.01) _pd.copy(ship.right); else _pd.divideScalar(d);
+      const step = t < 80 ? need - d : (need - d)*Math.min(1, dt*(6 + 1200/Math.max(t, 1)));
+      rk.c.addScaledVector(_pd, step); moved = true;
+      if (seg.im) { seg.im.getMatrixAt(rk.i, _pm); _pm.decompose(_pp, _pq, _ps); _pp.addScaledVector(_pd, step); _pm.compose(_pp, _pq, _ps); seg.im.setMatrixAt(rk.i, _pm); }
+      if (lock.rk === rk) lock.rk = null;
+    }
+    if (moved && seg.im) { seg.im.instanceMatrix.needsUpdate = true; seg.im.computeBoundingSphere(); }
+  }
+  for (const rk of ambWorld) {
+    if (!rk.alive || rk.r <= 0.3) continue;
+    _pd.subVectors(rk.c, ship.pos); const t = _pd.dot(ship.fwd);
+    if (t > -20 && t < 400 && _pd.addScaledVector(ship.fwd, -t).length() < rk.r + clear) { ambBase[rk.i].deadUntil = uTime.value + 40; rk.alive = false; }
+  }
 }
 function finishProjection(st){
   const global = (++game.projTick % 45 === 0) && ship.off > 250;
@@ -4972,8 +5038,8 @@ function tick(now){
     const R = SHIP.boost;
     if (firing && !ship.podLit) {   // ignition
       ship.podLit = true; ship.burst += 14; game.shake = Math.min(1, game.shake + 0.3); game.kick = Math.max(game.kick, 0.55);
-      _tmpCol.copy(trimC).lerp(_whiteC, 0.5).multiplyScalar(3);
-      for (const a of R.flash || R.trail) { a.getWorldPosition(_v); spawnFlash(_v, 7, _tmpCol); spawnSparks(_v, 26, 16, _tmpCol, 0.45); }
+      _tmpCol.copy(trimC).multiplyScalar(1.4);
+      for (const a of R.flash || R.trail) { a.getWorldPosition(_v); spawnSparks(_v, 18, 14, _tmpCol, 0.4); }
     }
     if (!firing) ship.podLit = false;
     ship.podFire += ((firing ? 1 : 0) - ship.podFire)*damp(firing ? 14 : 22, dt);
@@ -5176,7 +5242,7 @@ const _arcA = new V3(), _arcB = new V3(), _coilC = new THREE.Color();
 function updateWarpRig(dt, W, wc){
   if (!SHIP || !SHIP.warp) return;
   const R = SHIP.warp, phase = W ? W.phase : null;
-  const ex = phase === 'exit' ? W.t/WARP.exit : 0;
+  const ex = phase === 'exit' ? Math.min(1, W.t/WARP.exit) : 0;
   const tgt = phase === 'charge' ? WR.OPEN : phase === 'jump' ? WR.FIRE : phase === 'exit' && ex < 0.35 ? WR.FIRE : WR.STOW;
   const k = phase === 'jump' ? 420 : phase === 'charge' ? 160 : 90;
   R.vel += (tgt - R.ang)*k*dt; R.vel *= Math.exp(-dt*(phase === 'jump' ? 16 : 11)); R.ang += R.vel*dt;
