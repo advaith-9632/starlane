@@ -87,6 +87,13 @@
   ghost hulls) and Victory rolls (doTrick). Dev switches in the account panel, reachable from the pause menu.
 - Touch minimap moved below the coin counter.
 
+## Dec 2026: warp under loops, pricier upgrades, new address
+- Lane warp aims past a loop at its exit straight; finishProjection maps progress past the loop's foot onto the exit
+  (game.loopSkip). During a warp and 1.2 s after (ship.warpShield) rocks are smashed (smashRock) and no damage is taken.
+- tierCosts(total): ratio 1.28, Boost tank maxes at 10,000 (others 6,000-11,000). Sun core/halo dimmed ~35%.
+- Moved to starlanegame.pages.dev (starlane.pages.dev was taken). Cloudflare Pages project starlanegame, auto-deploys
+  main. github.io forwards there with #move= carrying guest profile/settings/binds. Supabase + Google branding updated.
+
 ## Left to do
 1. Test on a real iPad, and test the multiplayer collision toggle with two devices.
 2. Push the branch and merge to main (only when asked).

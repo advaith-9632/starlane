@@ -2,6 +2,28 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>Starlane</title>
+<script>
+// Starlane moved to starlanegame.pages.dev. The old GitHub address forwards there, carrying a guest's progress and settings
+// along (browser storage belongs to one address, so it wouldn't move by itself). Signed-in players get theirs from the cloud.
+(function(){
+  var NEW = 'https://starlanegame.pages.dev/';
+  try {
+    if (/github\.io$/.test(location.hostname)) {
+      var g = function(k){ return localStorage.getItem('starlane:' + k); }, meta = JSON.parse(g('cloud') || 'null'), pack = { st:g('settings'), b:g('binds') };
+      if (!(meta && meta.uid)) pack.p = g('profile');
+      location.replace(NEW + '#move=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(pack))))));
+      return;
+    }
+    var m = /[#&]move=([^&]+)/.exec(location.hash);
+    if (m) {
+      var pack = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+      var put = function(k, v){ if (v && !localStorage.getItem('starlane:' + k)) localStorage.setItem('starlane:' + k, v); };   // never overwrite
+      put('profile', pack.p); put('settings', pack.st); put('binds', pack.b);
+      history.replaceState(null, '', location.pathname);
+    }
+  } catch (e) { if (/github\.io$/.test(location.hostname)) location.replace(NEW); }
+})();
+</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="A chill space flight game. Fly freely through rings and asteroid fields across five skies, on desktop or iPad.">
 <meta name="theme-color" content="#07060f">
@@ -842,7 +864,7 @@ const skyMat = new THREE.ShaderMaterial({
     st+=starLayer(d,60.0,0.02*uStars,0.08)*5.0*(0.5+band);
     col+=st*(1.0-dust*0.85);
     float sd=max(dot(d,normalize(uSunDir)),0.0);
-    col+=uSun*(pow(sd,2600.0/uSunSize)*40.0 + pow(sd,90.0/uSunSize)*0.9 + pow(sd,8.0)*0.22 + pow(sd,2.0)*0.05);
+    col+=uSun*(pow(sd,2600.0/uSunSize)*26.0 + pow(sd,90.0/uSunSize)*0.62 + pow(sd,8.0)*0.16 + pow(sd,2.0)*0.045);
     col=mix(col,uHaze*(0.55+0.45*max(d.y,0.0))+uSun*pow(sd,6.0)*0.6*uHazeAmt,uHazeAmt);
     gl_FragColor=vec4(col,1.0);
   }`
@@ -1000,16 +1022,17 @@ const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
 /* ================= PROFILE: coins, upgrades, weapons, paint (saved on this device) ================= */
 // Every upgrade has 12 tiers. Each tier is a small step, and each one bolts a new part onto the hull.
 const UP_TIERS = 12;
-const tierCosts = base => Array.from({ length:UP_TIERS }, (_, i) => Math.round(base*Math.pow(1.24, i)/10)*10);
+// each upgrade line costs `total` coins to max: early tiers stay cheap, the last few are the real grind
+const tierCosts = total => { const r = 1.28, b = total*(r - 1)/(Math.pow(r, UP_TIERS) - 1); return Array.from({ length:UP_TIERS }, (_, i) => Math.round(b*Math.pow(r, i)/10)*10); };
 const UPGRADES = [
-  { id:'engine',   name:'Engine',       desc:'Higher top speed and quicker acceleration.',         part:'Nozzle collars, then heat-sink fins', costs:tierCosts(90) },
-  { id:'power',    name:'Boost power',  desc:'Boost pushes harder and reaches a much higher top speed (up to 1500 km/h fully upgraded).', part:'Injector pods, then charge coils',    costs:tierCosts(110) },
-  { id:'tank',     name:'Boost tank',   desc:'Boost lasts a little longer and refills a little faster.', part:'Saddle tanks and a dorsal tank', costs:tierCosts(100) },
-  { id:'shield',   name:'Shield',       desc:'Take more hits before a hull breach.',               part:'Emitter masts and nodes',             costs:tierCosts(90) },
-  { id:'armor',    name:'Hull plating', desc:'Rocks and drone fire do less damage.',               part:'Armour plates',                       costs:tierCosts(80) },
-  { id:'handling', name:'Thrusters',    desc:'Turns and climbs faster.',                           part:'Canards and RCS blocks',              costs:tierCosts(90) },
-  { id:'guns',     name:'Gun feed',     desc:'Faster reload and harder-hitting shots.',            part:'Barrel shrouds and ammo drums',       costs:tierCosts(80) },
-  { id:'magnet',   name:'Coin magnet',  desc:'Pulls in coins from further away.',                  part:'Magnet coils on the spine',           costs:tierCosts(60) },
+  { id:'engine',   name:'Engine',       desc:'Higher top speed and quicker acceleration.',         part:'Nozzle collars, then heat-sink fins', costs:tierCosts(9000) },
+  { id:'power',    name:'Boost power',  desc:'Boost pushes harder and reaches a much higher top speed (up to 1500 km/h fully upgraded).', part:'Injector pods, then charge coils',    costs:tierCosts(11000) },
+  { id:'tank',     name:'Boost tank',   desc:'Boost lasts a little longer and refills a little faster.', part:'Saddle tanks and a dorsal tank', costs:tierCosts(10000) },
+  { id:'shield',   name:'Shield',       desc:'Take more hits before a hull breach.',               part:'Emitter masts and nodes',             costs:tierCosts(9000) },
+  { id:'armor',    name:'Hull plating', desc:'Rocks and drone fire do less damage.',               part:'Armour plates',                       costs:tierCosts(8000) },
+  { id:'handling', name:'Thrusters',    desc:'Turns and climbs faster.',                           part:'Canards and RCS blocks',              costs:tierCosts(9000) },
+  { id:'guns',     name:'Gun feed',     desc:'Faster reload and harder-hitting shots.',            part:'Barrel shrouds and ammo drums',       costs:tierCosts(8000) },
+  { id:'magnet',   name:'Coin magnet',  desc:'Pulls in coins from further away.',                  part:'Magnet coils on the spine',           costs:tierCosts(6000) },
 ];
 const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 // Ship classes change the handling, not just the look. Striker is the original feel.
@@ -3747,7 +3770,7 @@ function resetShip(s, v){
   Object.assign(ship, { roll:0, yawRate:0, pitchRate:0, v, turn:0, climb:0, boost:1, boostLock:false, overdrive:0, surge:0, burst:0, shield:ST.shieldMax, stall:0, s, off:0,
     prevV:v, accel:0, podDeploy:0, podFire:0, podLit:false });
   ship.fwd.copy(F.fwd); ship.vel.copy(F.fwd).multiplyScalar(v);
-  game.warp = null; game.warpZone = null;
+  game.warp = null; game.warpZone = null; game.loopSkip = null; ship.warpShield = 0;
   trails.forEach(t => t.reset()); cam.snap = true; lock.rk = null;
 }
 function useCourse(c){ course.dispose(); course = c; course.ensure(0, 99); }
@@ -3985,7 +4008,7 @@ function destroyRock(rk){
   if (lock.rk === rk) lock.rk = null;
 }
 function damageShield(x){
-  if (dev.god) return;
+  if (dev.god || ship.warpShield > 0) return;
   if (ship.stall > 0 || game.state === 'countdown' || game.state === 'menu' || game.state === 'finished') return;
   ship.shield -= x; game.shieldFlash = 1; game.hurt = Math.min(1, game.hurt + 0.25 + x/80);
   sfx.shieldHit(x);
@@ -4087,6 +4110,10 @@ function autopilotInput(){
   const boost = straight && danger < 0.05 && !ship.boostLock && (ship.boost > 0.2 || ship.overdrive > 0);
   return { turn:clamp(-dy*3.4, -1, 1), climb:clamp(dp*3.4, -1, 1), boost };
 }
+function smashRock(rk){   // warp: anything in the way breaks apart and you take no damage
+  const d = _v.subVectors(ship.pos, rk.c).length();
+  if (d < rk.r + ST.R + 3) { destroyRock(rk); game.shake = Math.min(1, game.shake + 0.12); }
+}
 function collide(rk){
   const d = _v.subVectors(ship.pos, rk.c).length(), min = rk.r + ST.R;
   if (d >= min || d < 1e-4) return;
@@ -4126,7 +4153,16 @@ function physics(dt, inp){
   if (W && W.phase === 'charge') { boost = false; brake = Math.max(brake, 0.35); }
   if (warping) { turn *= 0.35; climb *= 0.35; boost = false; brake = 0; }
   const laneWarp = warping && game.mode !== 'explore';   // on a track the warp drive follows the lane for you
-  if (laneWarp) { const a = autopilotInput(); turn = a.turn; climb = a.climb; }
+  if (laneWarp) {
+    const L = course.loopMarks.find(m => ship.s > m.s - 300 && ship.s < m.end + 40);
+    if (L) {   // a loop ahead: aim past it, onto the straight that leaves the loop, and fly under it
+      if (game.loopSkip !== L) game.loopSkip = L;
+      const T = course.frame(L.end + 180, tmpA).pos;
+      _v2.subVectors(T, ship.pos).normalize();
+      const lz = Math.max(_v2.dot(ship.fwd), -0.2);
+      turn = clamp(Math.atan2(_v2.dot(ship.right), lz)*3.4, -1, 1); climb = clamp(Math.atan2(_v2.dot(ship.upNR), lz)*3.4, -1, 1);
+    } else { const a = autopilotInput(); turn = a.turn; climb = a.climb; }
+  }
   // loop assist: inside a loop the lane nudges your climb and turn, so holding up is enough to get round cleanly
   else if (!auto && playingNow() && game.mode !== 'explore' && course.loopMarks.some(m => ship.s > m.s - 40 && ship.s < m.end + 30)) {
     const a = autopilotInput(); climb = clamp(climb + a.climb*0.7, -1, 1); turn = clamp(turn + a.turn*0.45, -1, 1);
@@ -4192,7 +4228,10 @@ function physics(dt, inp){
   ship.pos.addScaledVector(ship.vel, dt);
   ship.odo += ship.vel.length()*dt;
 
-  if (st !== 'menu' && !warping) rocksNear(collide);
+  if (W && W.phase !== 'charge') ship.warpShield = 1.2;   // warp shielding lasts a moment after you drop out
+  else ship.warpShield = Math.max(0, (ship.warpShield || 0) - dt);
+  if (st !== 'menu' && (warping || ship.warpShield > 0)) rocksNear(smashRock);
+  else if (st !== 'menu') rocksNear(collide);
   collideRemotes();
   if (game.mode === 'explore' && world) world.collideShip(dt);
   if (playingNow()) {
@@ -4210,6 +4249,17 @@ function physics(dt, inp){
   return boosting;
 }
 function finishProjection(st){
+  // skipping a loop during a warp: once past the loop's foot, you're on its exit straight
+  const L = game.loopSkip;
+  if (L) {
+    const E = course.frame(L.s, tmpA), p = _v.subVectors(ship.pos, E.pos).dot(E.fwd);
+    if (p > -5) {
+      ship.s = L.end + Math.max(0, p); ship.off = 0;
+      if (ship.s > L.end + 120 || !game.warp) game.loopSkip = null;
+      return;
+    }
+    if (!game.warp) game.loopSkip = null;
+  }
   const global = (++game.projTick % 45 === 0) && ship.off > 250;
   const pr = course.project(ship.pos, ship.s, global);
   ship.s = pr.s; ship.off = pr.d;
@@ -4945,7 +4995,7 @@ function tick(now){
     $('warpReady').classList.toggle('used', !!(Z && Z.used));
     setText('warpReady', Z && Z.used ? 'WARPING' : `WARP READY · ${touchUI ? 'TAP WARP' : keyLabel(binds.warp[0] || binds.warp[1]).toUpperCase()}`); }
   { // loop warning: counts down to the loop, then reminds you to keep pulling up inside it
-    const L = playingNow() && game.mode !== 'explore' ? course.loopMarks.find(m => m.end > ship.s && m.s - 520 < ship.s) : null;
+    const L = playingNow() && game.mode !== 'explore' && !game.warp ? course.loopMarks.find(m => m.end > ship.s && m.s - 520 < ship.s) : null;
     $('loopWarn').hidden = !L || game.hudHidden;
     if (L) { const inside = ship.s >= L.s - 10; $('loopWarn').classList.toggle('in', inside);
       setText('loopWarn', inside ? '↻ LOOP · KEEP PULLING UP' : `↻ LOOP IN ${Math.max(0, Math.round((L.s - ship.s)/10)*10)} M · GET READY TO PULL UP`);

@@ -94,6 +94,8 @@ The Supabase address and publishable key are in `index.html` (`CLOUD`). That key
 
 Sign-in goes through Google's normal page and back (a redirect), because Google's in-page button fails silently in browsers that block its popup. The catch is that Google's page names the Supabase address rather than "Starlane"; a Supabase custom domain (paid add-on) would fix that.
 
+**Where it lives.** The game is served by Cloudflare Pages at https://starlanegame.pages.dev/ (project `starlanegame`, linked to this repo, so every push to `main` deploys; no build step). The old GitHub Pages address still builds, but a tiny script at the top of `index.html` forwards it to the new address and carries a guest's save and settings across in the link (it never overwrites a save that's already there). Supabase's Site URL and redirect list, and the Google sign-in screen's homepage, privacy link and authorised domains, all point at the new address.
+
 ## Running it locally
 
 It's a single `index.html` with no build step. Three.js loads from a CDN, so you need to be online.
