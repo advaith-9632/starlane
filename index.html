@@ -945,11 +945,11 @@ const UPGRADES = [
 const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 // Ship classes change the handling, not just the look. Striker is the original feel.
 const CLASSES = {
-  striker: { name:'Striker', tier:'Medium', cost:0,   desc:'The original. Balanced speed, handling and shields.',
+  striker: { name:'Striker', tier:'Medium', cost:0,   desc:'The original fighter. Balanced speed, handling and shields. Boost pods swing out beside the engines.',
     agility:1,    speed:1,    acc:1,    boostAcc:1,   shield:1,   armor:1,   R:2.3, scale:1,    mass:1,   crush:false, bars:[3,3,3,2] },
-  wraith:  { name:'Wraith',  tier:'Light',  cost:600, desc:'Slim and very agile. Thin shields, and rocks hurt a lot more.',
+  wraith:  { name:'Wraith',  tier:'Light',  cost:600, desc:'A slim needle with one big engine. Very agile, but thin shields, and rocks hurt a lot more. A ring booster slides out behind the engine and spins up.',
     agility:1.38, speed:1.04, acc:1.14, boostAcc:1,   shield:0.62, armor:1.6, R:1.75, scale:0.86, mass:0.65, crush:false, bars:[4,5,1,1] },
-  bulwark: { name:'Bulwark', tier:'Heavy',  cost:900, desc:'Big and heavy: slow to get up to speed, slow to turn and lower top speed, but it ploughs straight through asteroids. Engine and boost upgrades help a lot.',
+  bulwark: { name:'Bulwark', tier:'Heavy',  cost:900, desc:'Big and heavy: slow to get up to speed, slow to turn and lower top speed, but it ploughs straight through asteroids. Engine and boost upgrades help a lot. Roof doors open and a four-tube rocket rack rises out to boost.',
     agility:0.66, speed:0.88, acc:0.55, boostAcc:0.6, shield:1.3, armor:0.75, R:3.1, scale:1.28, mass:1.9,  crush:true,  bars:[1,1,4,4] },
 };
 const CRUSH_R = 22;   // heavy ships smash through any rock smaller than this
@@ -973,6 +973,17 @@ const HULL_SHAPES = {
   dart:   { name:'Dart',   cost:0,   pts:[[0,3.4],[0.22,2.9],[0.42,2.2],[0.6,1.2],[0.78,0.2],[2.3,-1.35],[2.36,-1.9],[0.95,-1.7],[0.72,-2.1]], fin:[2.28,1.62] },
   manta:  { name:'Manta',  cost:300, pts:[[0,3.0],[0.35,2.6],[0.75,1.9],[1.2,1.0],[1.7,0.3],[2.9,-0.9],[3.0,-1.5],[2.4,-1.75],[1.0,-1.6],[0.72,-2.1]], fin:[2.9,1.3] },
   needle: { name:'Needle', cost:300, pts:[[0,4.2],[0.18,3.6],[0.34,2.6],[0.5,1.4],[0.6,0.2],[1.75,-1.55],[1.8,-2.0],[0.85,-1.8],[0.68,-2.15]], fin:[1.76,1.78] },
+  // the newer shapes are built from separate parts rather than one outline; pts is only a rough top view
+  cross:  { name:'Cross', cost:350, kind:'cross', fin:[2,0.5], pts:[[0,3],[0.6,1.2],[2.3,0.5],[2.3,-0.3],[0.8,-1.4],[0.6,-2.1]],
+    icon:'<path d="M0,-3.1 L0.5,-1.2 L2.25,-0.4 L2.25,0.4 L0.55,0.9 L0.45,2 L-0.45,2 L-0.55,0.9 L-2.25,0.4 L-2.25,-0.4 L-0.5,-1.2Z"/><rect x="2.12" y="-0.9" width="0.28" height="1.6" rx="0.12"/><rect x="-2.4" y="-0.9" width="0.28" height="1.6" rx="0.12"/>' },
+  halo:   { name:'Halo', cost:400, kind:'halo', fin:[2,0.5], pts:[[0,3],[0.6,1.4],[0.9,0.2],[2.4,-0.6],[2.4,-1.4],[0.7,-1.9]],
+    icon:'<path d="M0,-3.2 L0.5,-1.4 L0.55,2 L-0.55,2 L-0.5,-1.4Z"/><rect x="-2.3" y="0.55" width="4.6" height="0.95" rx="0.3"/><path d="M0.4,-1.2 L1.2,-1.0 L1.2,-0.8 L0.4,-0.7Z M-0.4,-1.2 L-1.2,-1.0 L-1.2,-0.8 L-0.4,-0.7Z"/>' },
+  twin:   { name:'Twin hull', cost:450, kind:'twin', fin:[2,0.5], pts:[[0,3],[0.6,1],[1.9,0.7],[2.3,0.4],[2.3,-1.6],[1.9,-1.9],[0.7,-1.6]],
+    icon:'<path d="M0,-3.1 L0.45,-1.2 L0.5,2 L-0.5,2 L-0.45,-1.2Z"/><rect x="1.65" y="-1.8" width="0.6" height="3.7" rx="0.3"/><rect x="-2.25" y="-1.8" width="0.6" height="3.7" rx="0.3"/><rect x="-1.7" y="-0.6" width="3.4" height="1.1"/><rect x="-2" y="1.35" width="4" height="0.25"/>' },
+  raptor: { name:'Raptor', cost:400, kind:'raptor', fin:[2,0.5], pts:[[0,3.4],[0.6,1.5],[0.7,-0.3],[2.4,0.4],[2.6,0.1],[0.9,-1.8],[0.7,-2.1]],
+    icon:'<path d="M0,-3.4 L0.5,-1.6 L0.6,0.1 L2.35,-0.95 L2.6,-0.75 L0.95,1.45 L0.6,2.1 L-0.6,2.1 L-0.95,1.45 L-2.6,-0.75 L-2.35,-0.95 L-0.6,0.1 L-0.5,-1.6Z M0.5,-1.8 L1.25,-1.6 L1.25,-1.45 L0.5,-1.3Z M-0.5,-1.8 L-1.25,-1.6 L-1.25,-1.45 L-0.5,-1.3Z"/>' },
+  scythe: { name:'Scythe', cost:500, kind:'scythe', fin:[2,0.5], pts:[[0,3.2],[0.6,1],[1.6,0.1],[3,1.5],[3.1,1.2],[1.4,-0.8],[0.6,-1.6]],
+    icon:'<path d="M0,-3.2 L0.5,-1 L0.6,-0.2 C1.6,-0.4 2.6,-0.2 3.05,-1.55 L3.15,-1.25 C2.7,0.25 1.5,0.85 0.6,1 L0.5,2 L-0.5,2 L-0.6,1 C-1.5,0.85 -2.7,0.25 -3.15,-1.25 L-3.05,-1.55 C-2.6,-0.2 -1.6,-0.4 -0.6,-0.2 L-0.5,-1Z"/>' },
 };
 const HULLS = Object.entries(HULL_SHAPES).map(([id, h]) => ({ id, name:h.name, cost:h.cost }));
 const PROFILE0 = () => ({ coins:0, up:{}, owned:['blaster','pearl','graphite','sky','dart','striker'], weapon:'blaster', paint:'pearl', trim:'sky', hull:'dart', cls:'striker', name:'' });
@@ -1499,38 +1510,278 @@ function upgradeParts(cat, k, G){
   return out;
 }
 
+/* ---------- ship design ----------
+   The class sets the body (fuselage, engines, boost rig). The shape sets the wings. Every ship also carries the warp rig. */
+const WING_CLASS = { striker:{ span:1, thick:1, W:1, L:1, depth:0.26 }, wraith:{ span:1.08, thick:0.6, W:0.86, L:1.06, depth:0.14 }, bulwark:{ span:0.95, thick:1.35, W:1.12, L:0.95, depth:0.34 } };
+function panelGeo(pts, thick, bevel = 0.05){   // a flat wing panel from a top-view outline ([x, forward])
+  const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
+  return extrudeFlat(s, thick, bevel);
+}
+function extrudeFlat(shape, thick, bevel = 0.05){
+  const g = new THREE.ExtrudeGeometry(shape, { depth:thick, bevelEnabled:true, bevelThickness:bevel, bevelSize:bevel*0.8, bevelSegments:2, curveSegments:18 });
+  g.translate(0, 0, -thick/2); g.rotateX(-Math.PI/2); return g;
+}
+// a group on one side of the ship; the left one is mirrored so one outline serves both
+function sidePivot(parent, sgn, x, y, z){ const p = new THREE.Group(); p.position.set(x, y, z); if (sgn < 0) p.scale.x = -1; parent.add(p); return p; }
+const addMesh = (parent, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+
+// ---- bodies ----
+function bodyStriker(g, hull){
+  const spine = addMesh(g, new THREE.SphereGeometry(1, 32, 18), hull, 0, 0.2, -0.15); spine.scale.set(0.62, 0.42, 2.5);
+  const canopy = addMesh(g, new THREE.SphereGeometry(1, 28, 18), glassMat, 0, 0.5, -0.85); canopy.scale.set(0.4, 0.3, 1.0);
+  for (const sgn of [-1, 1]) {
+    addMesh(g, new THREE.BoxGeometry(0.22, 0.26, 0.95), darkMat, sgn*0.58, 0.14, -0.55);             // side intakes
+    addMesh(g, new THREE.BoxGeometry(0.16, 0.03, 0.04), shipGlow, sgn*0.58, 0.14, -1.04);
+    addMesh(g, new THREE.BoxGeometry(0.05, 0.04, 2.4), shipGlow, sgn*0.66, 0.33, -0.3);               // glow stripes
+  }
+  addMesh(g, new THREE.BoxGeometry(0.08, 0.12, 1.6), hull, 0, 0.6, 0.35);                              // dorsal ridge
+  return { ENG:[[-0.62, 0.16], [0.62, 0.16]], bw:0.6, rootY:0.05, top:0.62, h:1, sw:1, pw:1, noseZ:-2.65, gun:[0.52, 0.02, -1.55], vaneY:0.56, rig:[0.2, 0.64, 0.44], arm:3.0 };
+}
+function bodyWraith(g, hull){
+  const prof = [[0, -3.4], [0.1, -3.0], [0.22, -2.2], [0.31, -1.1], [0.36, 0.2], [0.34, 1.2], [0.27, 1.9], [0.2, 2.1]].map(([r, z]) => new THREE.Vector2(r, z));
+  const lg = new THREE.LatheGeometry(prof, 24); lg.rotateX(Math.PI/2);
+  const fus = addMesh(g, lg, hull, 0, 0.02, 0); fus.scale.y = 0.82;
+  const canopy = addMesh(g, new THREE.SphereGeometry(1, 24, 14), glassMat, 0, 0.24, -1.4); canopy.scale.set(0.2, 0.16, 0.65);
+  const spike = addMesh(g, new THREE.CylinderGeometry(0.012, 0.05, 1.3, 8), metalMat, 0, 0.02, -4.0); spike.rotation.x = -Math.PI/2;
+  addMesh(g, new THREE.BoxGeometry(0.04, 0.24, 1.7), hull, 0, 0.34, 0.55);                              // dorsal fin
+  addMesh(g, new THREE.BoxGeometry(0.02, 0.02, 1.5), shipGlow, 0, 0.47, 0.55);
+  for (const sgn of [-1, 1]) {
+    addMesh(g, new THREE.BoxGeometry(0.13, 0.15, 0.75), darkMat, sgn*0.33, 0.0, -0.35);              // intake scoops
+    addMesh(g, new THREE.BoxGeometry(0.02, 0.02, 2.6), shipGlow, sgn*0.3, 0.12, -0.9);
+  }
+  return { ENG:[[0, 0.02]], bw:0.34, rootY:-0.02, top:0.3, h:0.55, sw:0.6, pw:0.72, noseZ:-3.4, gun:[0.36, -0.08, -1.4], vaneY:0.26, rig:[0.02, 0.4, 0.33], arm:3.1 };
+}
+function bodyBulwark(g, hull){
+  const w = 1.2, h = 0.6, c = 0.26, s = new THREE.Shape();
+  [[-w + c, -h], [w - c, -h], [w, -h + c], [w, h - c], [w - c, h], [-w + c, h], [-w, h - c], [-w, -h + c]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y));
+  const bg = new THREE.ExtrudeGeometry(s, { depth:3.6, bevelEnabled:true, bevelThickness:0.06, bevelSize:0.05, bevelSegments:2 }); bg.translate(0, 0, -2.0);
+  addMesh(g, bg, hull, 0, 0.25, 0);                                                                     // armoured box hull, z -2.0 .. 1.6
+  const ram = addMesh(g, new THREE.ConeGeometry(1.0, 1.7, 4), darkMat, 0, 0.12, -2.75);                  // ram prow
+  ram.rotation.set(-Math.PI/2, Math.PI/4, 0); ram.scale.set(1.15, 1, 0.55);
+  addMesh(g, new THREE.BoxGeometry(1.6, 0.05, 0.06), shipGlow, 0, 0.12, -2.08);
+  addMesh(g, new THREE.BoxGeometry(1.0, 0.42, 0.95), hull, 0, 1.06, -0.95);                             // bridge
+  addMesh(g, new THREE.BoxGeometry(0.86, 0.13, 0.05), glassMat, 0, 1.1, -1.43);
+  addMesh(g, new THREE.BoxGeometry(0.86, 0.02, 0.02), shipGlow, 0, 1.0, -1.45);
+  for (const z of [-1.75, 1.45]) addMesh(g, new THREE.BoxGeometry(2.3, 0.07, 0.18), metalMat, 0, 0.87, z);   // armour ribs
+  for (const sgn of [-1, 1]) {
+    addMesh(g, new THREE.BoxGeometry(0.26, 0.5, 2.6), metalMat, sgn*1.32, 0.2, -0.2);                 // side armour
+    addMesh(g, new THREE.BoxGeometry(0.02, 0.04, 2.3), shipGlow, sgn*1.46, 0.3, -0.2);
+  }
+  return { ENG:[[-0.58, 0.62], [-0.58, -0.12], [0.58, -0.12], [0.58, 0.62]], bw:1.2, rootY:-0.05, top:0.87, h:1.45, sw:1.9, pw:1.5, noseZ:-3.6, gun:[0.62, -0.45, -1.9], vaneY:null, rig:[0.25, 1.28, 0.66], arm:3.4 };
+}
+
+// ---- wings (the Shape option) ----
+function buildWings(H, clsId, B, hull, g){
+  const C = WING_CLASS[clsId] || WING_CLASS.striker, fins = [];
+  const fin = (grp, sgn, amp = 0.32) => { grp.userData.sgn = sgn; grp.userData.amp = amp; grp.userData.rz0 = grp.rotation.z; fins.push(grp); };
+  const s = C.span, th = t => t*C.thick;
+  const kind = H.kind || 'plan';
+  if (kind === 'plan') {   // the original one-piece flying-wing outlines (Dart, Manta, Needle)
+    const P = H.pts.map(([x, y]) => [x*C.W, y*C.L]), sh = new THREE.Shape();
+    sh.moveTo(P[0][0], P[0][1]);
+    for (let i = 1; i < P.length; i++) sh.lineTo(P[i][0], P[i][1]);
+    for (let i = P.length - 1; i >= 1; i--) sh.lineTo(-P[i][0], P[i][1]);
+    const pg = new THREE.ExtrudeGeometry(sh, { depth:C.depth, bevelEnabled:true, bevelThickness:0.12, bevelSize:0.1, bevelSegments:3 });
+    pg.translate(0, 0, -C.depth/2); pg.rotateX(-Math.PI/2);
+    addMesh(g, pg, hull, 0, B.rootY - 0.05, 0);
+    const fh = clsId === 'wraith' ? 0.95 : clsId === 'bulwark' ? 0.6 : 0.75;
+    const finGeo = new THREE.BoxGeometry(0.07, fh, 0.9); finGeo.translate(0, fh/2, 0);
+    for (const sgn of [-1, 1]) {
+      const fp = new THREE.Group(); fp.position.set(sgn*H.fin[0]*C.W, B.rootY, H.fin[1]*C.L); g.add(fp);
+      const f = addMesh(fp, finGeo, darkMat); f.rotation.x = clsId === 'wraith' ? -0.45 : -0.25;
+      addMesh(fp, new THREE.BoxGeometry(0.1, 0.06, 0.5), shipGlow, 0, 0.03, -0.1);
+      fin(fp, sgn);
+      if (H === HULL_SHAPES.needle) addMesh(g, new THREE.BoxGeometry(0.7, 0.05, 0.35), darkMat, sgn*0.62*C.W, B.rootY + 0.07, -2.2);
+    }
+  } else if (kind === 'cross') {   // four wings in an X that split further apart when you boost
+    const span = 1.9*s, geo = panelGeo([[0, 0.85], [span, 0.2], [span, -0.3], [0, -0.95]], th(0.07), 0.035);
+    const pod = new THREE.CylinderGeometry(0.1, 0.12, 1.4, 10); pod.rotateX(Math.PI/2);
+    for (const sgn of [-1, 1]) for (const up of [1, -1]) {
+      const p = sidePivot(g, sgn, sgn*B.bw*0.9, B.rootY + 0.1, 0.45); p.rotation.z = sgn*up*0.3;
+      addMesh(p, geo, hull); addMesh(p, pod, darkMat, span, 0, 0.05);
+      addMesh(p, new THREE.SphereGeometry(0.07, 10, 8), shipGlow, span, 0, -0.68);
+      addMesh(p, new THREE.BoxGeometry(span*0.75, 0.015, 0.05), shipGlow, span*0.45, up*0.05, 0.55);
+      fin(p, sgn*up, 0.22);
+    }
+  } else if (kind === 'halo') {   // a ring wing round the tail on four struts, plus canards
+    const R = (B.bw + 1.15)*s, ring = new THREE.Group(); ring.position.set(0, B.rootY + 0.15, 1.0); g.add(ring);
+    const band = addMesh(ring, new THREE.TorusGeometry(R, 0.05 + 0.05*C.thick, 10, 64), hull); band.scale.z = 5;
+    addMesh(ring, new THREE.TorusGeometry(R, 0.025, 6, 64), shipGlow, 0, 0, -0.46);
+    for (let i = 0; i < 4; i++) { const a = Math.PI/4 + i*Math.PI/2;
+      ring.add(bar(new V3(Math.cos(a)*B.bw*0.8, Math.sin(a)*B.bw*0.6, 0), new V3(Math.cos(a)*R, Math.sin(a)*R, 0), 0.05, darkMat)); }
+    fin(ring, 1, 0.5);   // the ring turns on its mount when you boost
+    const cg = panelGeo([[0, 0.3], [0.85, 0.05], [0.85, -0.15], [0, -0.4]], 0.05, 0.03);
+    for (const sgn of [-1, 1]) addMesh(sidePivot(g, sgn, sgn*B.bw*0.9, B.rootY + 0.08, -1.3), cg, darkMat);
+  } else if (kind === 'twin') {   // two outrigger hulls joined by the wing and a tail bar
+    const X = (B.bw + 1.35)*s, hg = new THREE.CapsuleGeometry(0.3, 3.0, 6, 16); hg.rotateX(Math.PI/2);
+    for (const sgn of [-1, 1]) {
+      const side = addMesh(g, hg, hull, sgn*X, B.rootY + 0.05, 0.1); side.scale.y = 0.85;
+      addMesh(g, new THREE.SphereGeometry(0.08, 10, 8), shipGlow, sgn*X, B.rootY + 0.05, -1.78);
+      addMesh(g, new THREE.TorusGeometry(0.22, 0.04, 6, 20), shipGlow, sgn*X, B.rootY + 0.05, 1.84);
+      addMesh(sidePivot(g, sgn, sgn*B.bw*0.9, B.rootY, 0.1), panelGeo([[0, 0.75], [X - B.bw*0.9, 0.55], [X - B.bw*0.9, -0.6], [0, -0.45]], th(0.07), 0.035), hull);
+      const fg = new THREE.Group(); fg.position.set(sgn*X, B.rootY + 0.3, 0.9); g.add(fg);
+      const f = addMesh(fg, (() => { const b = new THREE.BoxGeometry(0.06, 0.65, 0.8); b.translate(0, 0.32, 0); return b; })(), darkMat); f.rotation.x = -0.3;
+      addMesh(fg, new THREE.BoxGeometry(0.08, 0.04, 0.45), shipGlow, 0, 0.02, -0.12);
+      fin(fg, sgn, 0.35);
+    }
+    addMesh(g, new THREE.BoxGeometry(2*X, 0.06, 0.3), darkMat, 0, B.rootY + 0.05, 1.55);
+  } else if (kind === 'raptor') {   // forward-swept wings, canards and twin canted tails
+    const wg = panelGeo([[0, 0.2], [2.15*s, 1.15], [2.4*s, 0.95], [2.3*s, 0.7], [0, -1.05]], th(0.08), 0.04);
+    const cg = panelGeo([[0, 0.25], [0.7, 0.05], [0.7, -0.12], [0, -0.32]], 0.05, 0.03);
+    const tg = new THREE.BoxGeometry(0.06, 0.85, 0.75); tg.translate(0, 0.42, 0);
+    for (const sgn of [-1, 1]) {
+      const p = sidePivot(g, sgn, sgn*B.bw*0.9, B.rootY, 0.75); addMesh(p, wg, hull);
+      addMesh(p, new THREE.BoxGeometry(0.3, 0.03, 0.06), shipGlow, 2.2*s, 0.04, -1.08);
+      addMesh(sidePivot(g, sgn, sgn*B.bw*0.95, B.rootY + 0.1, -1.5), cg, darkMat);
+      const tl = new THREE.Group(); tl.position.set(sgn*(B.bw*0.7 + 0.1), B.rootY + 0.2, 1.45); tl.rotation.z = -sgn*0.38; g.add(tl);
+      addMesh(tl, tg, darkMat); addMesh(tl, new THREE.BoxGeometry(0.08, 0.04, 0.4), shipGlow, 0, 0.84, 0.1);
+      fin(tl, -sgn, 0.25);
+    }
+  } else if (kind === 'scythe') {   // curved crescent blades with glowing leading edges
+    const sh = new THREE.Shape(); sh.moveTo(0, 0.55);
+    sh.bezierCurveTo(1.2*s, 0.75, 2.5*s, 0.35, 3.05*s, 1.55); sh.lineTo(3.15*s, 1.25);
+    sh.bezierCurveTo(2.7*s, -0.25, 1.5*s, -0.85, 0, -0.95); sh.lineTo(0, 0.55);
+    const bg = extrudeFlat(sh, th(0.06), 0.03);
+    const edge = new THREE.TubeGeometry(new THREE.CubicBezierCurve3(new V3(0, 0, -0.55), new V3(1.2*s, 0, -0.75), new V3(2.5*s, 0, -0.35), new V3(3.05*s, 0, -1.55)), 32, 0.028, 5);
+    for (const sgn of [-1, 1]) {
+      const p = sidePivot(g, sgn, sgn*B.bw*0.85, B.rootY + 0.05, 0.35); p.rotation.z = sgn*0.08;
+      addMesh(p, bg, hull); addMesh(p, edge, shipGlow, 0, 0.03, 0);
+      fin(p, sgn, 0.28);   // blades flex up when you boost
+    }
+  }
+  return fins;
+}
+
+// ---- boost rigs: each class has its own ----
+function boostNozzle(parent, z, scale = 1, glowK = 1){   // flame, hot core, glow and an anchor at the end of a booster tube
+  const coreMat = new THREE.MeshBasicMaterial({ color:0x000000 });
+  const core = addMesh(parent, BP.core, coreMat, 0, 0, z - 0.02); core.scale.setScalar(scale);
+  const fo = addMesh(parent, BP.flameO, boostOuterMat, 0, 0, z + 0.08), fi = addMesh(parent, BP.flameI, boostInnerMat, 0, 0, z + 0.08);
+  fo.scale.x = fo.scale.y = fi.scale.x = fi.scale.y = scale; fo.visible = fi.visible = false;
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xffffff, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0 }));
+  glow.position.z = z + 0.3; parent.add(glow);
+  const anchor = new THREE.Object3D(); anchor.position.z = z + 0.4; parent.add(anchor);
+  return { fo, fi, coreMat, glow, anchor, len:scale, glowK };
+}
+// Striker: pods swing out sideways on struts, lock, then light
+function rigPods(g, B){
+  const pods = [], nozzles = [], podX = Math.max(...B.ENG.map(e => Math.abs(e[0]))) + 0.5;
+  for (const sgn of [-1, 1]) {
+    const pg = new THREE.Group();
+    pg.add(new THREE.Mesh(BP.body, darkMat));
+    for (const z of [-0.3, 0.25]) addMesh(pg, BP.band, metalMat, 0, 0, z);
+    addMesh(pg, BP.bell, metalMat, 0, 0, 0.72);
+    const strut = addMesh(pg, BP.strut, metalMat, -sgn*0.3, 0.12, -0.05);
+    nozzles.push(boostNozzle(pg, 0.72));
+    const stowed = new V3(sgn*podX*0.9, 0.08, 0.7), deployed = new V3(sgn*(podX + 0.55), 0.22, 1.5);
+    pg.position.copy(stowed); g.add(pg);
+    pods.push({ g:pg, sgn, stowed, deployed, strut });
+  }
+  return { nozzles, trail:nozzles.map(n => n.anchor), pose(dE, p){
+    for (const P of pods) { P.g.position.lerpVectors(P.stowed, P.deployed, dE); P.g.rotation.z = -P.sgn*0.3*dE; P.strut.scale.x = 0.35 + 0.65*clamp(p, 0, 1); }
+  } };
+}
+// Wraith: a ring round the engine slides back on rails, opens up, spins and fires a ring of exhaust
+const RG = {
+  annO: (() => { const c = new THREE.CylinderGeometry(0.74, 0.62, 2.6, 40, 1, true); c.rotateX(Math.PI/2); c.translate(0, 0, 1.3); return c; })(),
+  annI: (() => { const c = new THREE.CylinderGeometry(0.6, 0.6, 1.3, 32, 1, true); c.rotateX(Math.PI/2); c.translate(0, 0, 0.65); return c; })(),
+};
+function rigHalo(g, B){
+  const [ex, ey] = B.ENG[0], ring = new THREE.Group(); ring.position.set(ex, ey, 2.3); g.add(ring);
+  const spin = new THREE.Group(); ring.add(spin);
+  addMesh(spin, new THREE.TorusGeometry(0.62, 0.075, 10, 44), metalMat);
+  for (let i = 0; i < 6; i++) { const a = i/6*Math.PI*2; const v = addMesh(spin, new THREE.BoxGeometry(0.1, 0.18, 0.26), i % 2 ? darkMat : metalMat, Math.cos(a)*0.62, Math.sin(a)*0.62, 0); v.rotation.z = a; }
+  const coreMat = new THREE.MeshBasicMaterial({ color:0x000000 });
+  addMesh(spin, new THREE.TorusGeometry(0.62, 0.032, 6, 44), coreMat, 0, 0, 0.08);
+  const fo = addMesh(ring, RG.annO, boostOuterMat), fi = addMesh(ring, RG.annI, boostInnerMat); fo.visible = fi.visible = false;
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xffffff, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0 }));
+  glow.position.z = 0.5; ring.add(glow);
+  const aL = new THREE.Object3D(), aR = new THREE.Object3D(); aL.position.set(-0.7, 0, 0.5); aR.position.set(0.7, 0, 0.5); ring.add(aL, aR);
+  const rails = [-1, 1].map(sgn => { const r = addMesh(g, (() => { const b = new THREE.BoxGeometry(0.05, 0.05, 1); b.translate(0, 0, 0.5); return b; })(), metalMat, ex + sgn*0.52, ey, 1.75); return r; });
+  return { nozzles:[{ fo, fi, coreMat, glow, anchor:aR, len:1, glowK:1.1 }], trail:[aL, aR], pose(dE, p, f, dt){
+    ring.position.z = 2.3 + 0.95*dE; ring.scale.setScalar(0.85 + 0.32*clamp(dE, 0, 1.2));
+    spin.rotation.z += dt*(1.5*dE + 16*f);
+    for (const r of rails) r.scale.z = ring.position.z - 1.75;
+  } };
+}
+// Bulwark: roof doors swing open and a four-tube rocket rack rises out of the hull
+function rigRack(g, B){
+  const top = B.top;
+  addMesh(g, new THREE.BoxGeometry(1.15, 0.02, 1.55), darkMat, 0, top + 0.006, 0.5);
+  const doors = [-1, 1].map(sgn => {
+    const pv = new THREE.Group(); pv.position.set(sgn*0.6, top + 0.035, 0.5); g.add(pv);
+    addMesh(pv, new THREE.BoxGeometry(0.6, 0.05, 1.55), metalMat, -sgn*0.3, 0, 0);
+    addMesh(pv, new THREE.BoxGeometry(0.5, 0.012, 0.05), shipGlow, -sgn*0.3, 0.03, -0.7);
+    return { pv, sgn };
+  });
+  const rack = new THREE.Group(); rack.position.set(0, top - 0.45, 0.55); g.add(rack);
+  for (const sgn of [-1, 1]) addMesh(rack, new THREE.BoxGeometry(0.06, 0.6, 1.25), metalMat, sgn*0.47, 0, 0);
+  const tube = new THREE.CylinderGeometry(0.17, 0.2, 1.3, 14); tube.rotateX(Math.PI/2);
+  const bell = new THREE.CylinderGeometry(0.24, 0.17, 0.26, 14, 1, true); bell.rotateX(Math.PI/2);
+  const nozzles = [];
+  for (const [x, y] of [[-0.24, 0.2], [0.24, 0.2], [-0.24, -0.2], [0.24, -0.2]]) {
+    const t = new THREE.Group(); t.position.set(x, y, 0); rack.add(t);
+    addMesh(t, tube, darkMat); addMesh(t, BP.band, metalMat, 0, 0, -0.35).scale.setScalar(0.95);
+    addMesh(t, bell, metalMat, 0, 0, 0.75);
+    nozzles.push(boostNozzle(t, 0.8, 0.85, 0.4));
+  }
+  return { nozzles, trail:[nozzles[0].anchor, nozzles[1].anchor], pose(dE){
+    for (const D of doors) D.pv.rotation.z = -D.sgn*1.95*clamp(dE, 0, 1);
+    rack.position.y = top - 0.45 + 0.95*dE; rack.rotation.x = -0.1*dE;
+  } };
+}
+
+// ---- warp rig: four arms that lie along the hull, swing open like a crown while the drive charges
+// (coils light up in turn and arcs jump between the tips), then snap shut ahead of the nose when it fires ----
+const WR = { STOW:-3.08, OPEN:-1.95, FIRE:-3.32 };
+function buildWarpRig(g, B){
+  const [y0, rx, ry] = B.rig, L = B.arm;   // arms sit on the hull's four 'corners'
+  const rig = new THREE.Group(); rig.position.set(0, y0, 0.95); g.add(rig);
+  const spin = new THREE.Group(); rig.add(spin);
+  const armGeo = new THREE.BoxGeometry(0.09, 0.07, L); armGeo.translate(0, 0, L/2);
+  const railGeo = new THREE.BoxGeometry(0.025, 0.02, L*0.85); railGeo.translate(0, 0.045, L*0.5);
+  const coilGeo = new THREE.TorusGeometry(0.11, 0.03, 6, 16), knuckle = new THREE.CylinderGeometry(0.085, 0.085, 0.24, 12); knuckle.rotateZ(Math.PI/2);
+  const hinges = [], coils = [], tips = [];
+  const railMat = new THREE.MeshBasicMaterial({ color:0x000000 });
+  for (let i = 0; i < 4; i++) {
+    const a = Math.PI/4 + i*Math.PI/2;
+    const piv = new THREE.Group(); piv.position.set(Math.cos(a)*rx, Math.sin(a)*ry, 0); piv.rotation.z = a - Math.PI/2; spin.add(piv);
+    addMesh(piv, knuckle, darkMat); addMesh(piv, new THREE.BoxGeometry(0.2, 0.08, 0.3), metalMat, 0, -0.06, 0);
+    const hinge = new THREE.Group(); hinge.rotation.x = WR.STOW; piv.add(hinge);
+    addMesh(hinge, armGeo, metalMat); addMesh(hinge, railGeo, railMat);
+    for (let j = 0; j < 5; j++) { const m = new THREE.MeshBasicMaterial({ color:0x000000 }); addMesh(hinge, coilGeo, m, 0, 0, L*(0.2 + j*0.15)); coils.push({ m, j }); }
+    const tm = new THREE.MeshBasicMaterial({ color:0x000000 });
+    const tip = addMesh(hinge, new THREE.ConeGeometry(0.09, 0.3, 10), tm, 0, 0, L + 0.12); tip.rotation.x = Math.PI/2;
+    tips.push({ o:tip, m:tm }); hinges.push(hinge);
+  }
+  const arcPos = new Float32Array(4*8*2*3), ag = new THREE.BufferGeometry();
+  ag.setAttribute('position', new THREE.BufferAttribute(arcPos, 3).setUsage(THREE.DynamicDrawUsage));
+  const arcs = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false }));
+  arcs.frustumCulled = false; arcs.visible = false; g.add(arcs);
+  return { spin, hinges, coils, tips, railMat, arcs, arcPos, ang:WR.STOW, vel:0, fired:false, parent:g };
+}
+
 function buildHull(hullId, paint, clsId = 'striker', ups = null){
-  const H = HULL_SHAPES[hullId] || HULL_SHAPES.dart;
-  const light = clsId === 'wraith', heavy = clsId === 'bulwark';
-  const W = light ? 0.78 : heavy ? 1.14 : 1, L = light ? 1.08 : 1, Hh = heavy ? 1.3 : light ? 0.85 : 1;
+  const H = HULL_SHAPES[hullId] || HULL_SHAPES.dart, C = WING_CLASS[clsId] || WING_CLASS.striker;
   const hullG = new THREE.Group();
   const hull = new THREE.MeshStandardMaterial({ color:paint, metalness:0.55, roughness:0.28 });
-  const sh = new THREE.Shape(), P = H.pts.map(([x, y]) => [x*W, y*L]);
-  sh.moveTo(P[0][0], P[0][1]);
-  for (let i = 1; i < P.length; i++) sh.lineTo(P[i][0], P[i][1]);
-  for (let i = P.length - 1; i >= 1; i--) sh.lineTo(-P[i][0], P[i][1]);
-  const pg = new THREE.ExtrudeGeometry(sh, { depth:heavy ? 0.42 : light ? 0.18 : 0.26, bevelEnabled:true, bevelThickness:0.12, bevelSize:0.1, bevelSegments:3 });
-  pg.translate(0, 0, heavy ? -0.21 : light ? -0.09 : -0.13); pg.rotateX(-Math.PI/2);
-  hullG.add(new THREE.Mesh(pg, hull));
-  const SW = light ? 0.7 : heavy ? 1.3 : 1;
-  const spine = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 18), hull); spine.scale.set(0.62*SW, 0.42*Hh, 2.5*L); spine.position.set(0, 0.2, -0.15); hullG.add(spine);
-  const canopy = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), glassMat); canopy.scale.set(0.4*Math.min(SW, 1.1), 0.3*Hh, 1.0); canopy.position.set(0, 0.2 + 0.3*Hh, -0.85*L); hullG.add(canopy);
+  const B = (clsId === 'wraith' ? bodyWraith : clsId === 'bulwark' ? bodyBulwark : bodyStriker)(hullG, hull);
+  const fins = buildWings(H, clsId, B, hull, hullG);
   const engGeo = new THREE.CylinderGeometry(0.36, 0.44, 1.7, 22); engGeo.rotateX(Math.PI/2);
   const rGeo = new THREE.TorusGeometry(0.37, 0.05, 8, 28);
   const coneO = new THREE.ConeGeometry(0.34, 3.2, 16, 1, true); coneO.rotateX(Math.PI/2); coneO.translate(0, 0, 1.6);
   const coneI = new THREE.ConeGeometry(0.17, 1.7, 12, 1, true); coneI.rotateX(Math.PI/2); coneI.translate(0, 0, 0.85);
-  const anchors = [], flames = [], sprites = [], guns = [], petals = [], vanes = [], fins = [], retro = [];
-  const ENG = heavy ? [[-0.86, 0.16], [0, 0.42], [0.86, 0.16]] : light ? [[-0.5, 0.14], [0.5, 0.14]] : [[-0.62, 0.16], [0.62, 0.16]];
+  const anchors = [], flames = [], sprites = [], guns = [], petals = [], vanes = [], retro = [];
+  const ENG = B.ENG;
   ENG.forEach(([sx, sy], ei) => {
-    const e = new THREE.Mesh(engGeo, darkMat); e.position.set(sx, sy, 1.55); hullG.add(e);
-    const rg = new THREE.Mesh(rGeo, shipGlow); rg.position.set(sx, sy, 2.41); hullG.add(rg);
-    const core = new THREE.Mesh(new THREE.CircleGeometry(0.31, 22), shipCore); core.position.set(sx, sy, 2.405); hullG.add(core);
-    const fo = new THREE.Mesh(coneO, flameOuterMat); fo.position.set(sx, sy, 2.42); hullG.add(fo);
-    const fi = new THREE.Mesh(coneI, flameInnerMat); fi.position.set(sx, sy, 2.42); hullG.add(fi);
+    addMesh(hullG, engGeo, darkMat, sx, sy, 1.55);
+    addMesh(hullG, rGeo, shipGlow, sx, sy, 2.41);
+    addMesh(hullG, new THREE.CircleGeometry(0.31, 22), shipCore, sx, sy, 2.405);
+    const fo = addMesh(hullG, coneO, flameOuterMat, sx, sy, 2.42), fi = addMesh(hullG, coneI, flameInnerMat, sx, sy, 2.42);
     flames.push(fo, fi);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xffffff, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
     sp.position.set(sx, sy, 2.7); sp.scale.setScalar(1.2); hullG.add(sp); sprites.push(sp);
-    if (ei === 0 || ei === ENG.length - 1) { const an = new THREE.Object3D(); an.position.set(sx, sy, 2.6); hullG.add(an); anchors.push(an); }
+    if (ei === 0 || ei === ENG.length - 1) { const an = new THREE.Object3D(); an.position.set(sx, sy, 2.6); hullG.add(an); if (!anchors.some(o => o.position.distanceTo(an.position) < 0.01)) anchors.push(an); }
     // afterburner iris: six petals hinged on the nozzle rim that flare open when you boost
     for (let i = 0; i < 6; i++) {
       const a = i/6*Math.PI*2 + Math.PI/6, pv = new THREE.Group();
@@ -1539,66 +1790,28 @@ function buildHull(hullId, paint, clsId = 'striker', ups = null){
       hullG.add(pv); petals.push(flap);
     }
   });
-  // dorsal boost vanes: lift up and show a glowing underside while boosting
-  for (const sgn of [-1, 1]) {
-    const pv = new THREE.Group(); pv.position.set(sgn*0.3*SW, 0.2 + 0.36*Hh, 0.75); hullG.add(pv);
+  if (B.vaneY != null) for (const sgn of [-1, 1]) {   // dorsal vanes lift and glow while boosting
+    const pv = new THREE.Group(); pv.position.set(sgn*0.3*B.sw, B.vaneY, 0.75); hullG.add(pv);
     pv.add(new THREE.Mesh(PG.vane, metalMat)); pv.add(new THREE.Mesh(PG.vaneGlow, shipGlow)); vanes.push(pv);
   }
-  const finGeo = new THREE.BoxGeometry(0.07, light ? 0.95 : heavy ? 0.6 : 0.75, 0.9); finGeo.translate(0, light ? 0.47 : heavy ? 0.3 : 0.37, 0);
   for (const sgn of [-1, 1]) {
-    const fx = sgn*H.fin[0]*W, fz = H.fin[1]*L;
-    const fp = new THREE.Group(); fp.position.set(fx, 0.05, fz); hullG.add(fp);
-    const f = new THREE.Mesh(finGeo, darkMat); f.rotation.x = light ? -0.45 : -0.25; fp.add(f);
-    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.5), shipGlow); tip.position.set(fx*0.02, 0.03, -0.1); fp.add(tip);
-    fp.userData.sgn = sgn; fins.push(fp);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.9, 8), darkMat); barrel.rotation.x = Math.PI/2; barrel.position.set(sgn*0.52, 0.02, -1.55); hullG.add(barrel);
-    const gun = new THREE.Object3D(); gun.position.set(sgn*0.52, 0.02, -2.1); hullG.add(gun); guns.push(gun);
-    if (hullId === 'needle') { const cn = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, 0.35), darkMat); cn.position.set(sgn*0.62*W, 0.12, -2.2); hullG.add(cn); }
+    const [gx, gy, gz] = B.gun;
+    const barrel = addMesh(hullG, new THREE.CylinderGeometry(0.05, 0.065, 0.9, 8), darkMat, sgn*gx, gy, gz); barrel.rotation.x = Math.PI/2;
+    const gun = new THREE.Object3D(); gun.position.set(sgn*gx, gy, gz - 0.55); hullG.add(gun); guns.push(gun);
     // retro thrusters on the nose that flare when you brake
     const rs = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xbfe3ff, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0 }));
-    rs.position.set(sgn*0.42*W, 0.16, -2.35*L); rs.scale.setScalar(0.9); hullG.add(rs); retro.push(rs);
+    rs.position.set(sgn*Math.max(0.3, B.bw*0.7), 0.16, B.noseZ + 0.45); rs.scale.setScalar(0.9); hullG.add(rs); retro.push(rs);
   }
-  if (heavy) {   // ram plough and side armour so it reads as a battering ram
-    const ram = new THREE.Mesh(new THREE.ConeGeometry(1.0, 1.7, 4), darkMat);
-    ram.rotation.set(-Math.PI/2, Math.PI/4, 0); ram.scale.set(1.15, 1, 0.55); ram.position.set(0, 0.12, -P[0][1] - 0.35); hullG.add(ram);
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.06), shipGlow); edge.position.set(0, 0.12, -P[0][1] + 0.2); hullG.add(edge);
-    for (const sgn of [-1, 1]) { const slab = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.42, 2.3), metalMat); slab.position.set(sgn*1.05, 0.2, -0.1); hullG.add(slab); }
-  } else if (light) {   // long nose spike and tail booms
-    const spike = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.07, 1.4, 8), metalMat); spike.rotation.x = -Math.PI/2; spike.position.set(0, 0.16, -P[0][1] - 0.55); hullG.add(spike);
-    for (const sgn of [-1, 1]) { const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.6, 8), darkMat); boom.rotation.x = Math.PI/2; boom.position.set(sgn*1.05, 0.08, 1.4); hullG.add(boom); }
-  }
-  const stripeGeo = new THREE.BoxGeometry(0.05, 0.04, 2.4*L);
-  for (const sx of [-0.66, 0.66]) { const s = new THREE.Mesh(stripeGeo, shipGlow); s.position.set(sx*SW, 0.2 + 0.13*Hh, -0.3); hullG.add(s); }
-  // boost pods: stowed flush against the wing roots, they swing out on struts when you boost,
-  // lock in place, then light their own exhaust
-  const pods = [], podX = Math.max(...ENG.map(e => Math.abs(e[0]))) + 0.5;
-  for (const sgn of [-1, 1]) {
-    const g = new THREE.Group();
-    g.add(new THREE.Mesh(BP.body, darkMat));
-    for (const z of [-0.3, 0.25]) { const b = new THREE.Mesh(BP.band, metalMat); b.position.z = z; g.add(b); }
-    const bell = new THREE.Mesh(BP.bell, metalMat); bell.position.z = 0.72; g.add(bell);
-    const strut = new THREE.Mesh(BP.strut, metalMat); strut.position.set(-sgn*0.3, 0.12, -0.05); g.add(strut);
-    const coreMat = new THREE.MeshBasicMaterial({ color:0x000000 });
-    const core = new THREE.Mesh(BP.core, coreMat); core.position.z = 0.7; g.add(core);
-    const fo = new THREE.Mesh(BP.flameO, boostOuterMat), fi = new THREE.Mesh(BP.flameI, boostInnerMat);
-    fo.position.z = fi.position.z = 0.8; fo.visible = fi.visible = false; g.add(fo, fi);
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xffffff, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0 }));
-    glow.position.z = 1.0; g.add(glow);
-    const anchor = new THREE.Object3D(); anchor.position.z = 1.1; g.add(anchor);
-    // they swing out sideways at wing height (not down) so the chase camera, which sits above and behind, can see them
-    const stowed = new V3(sgn*podX*0.9, 0.08, 0.7), deployed = new V3(sgn*(podX + 0.55), 0.22, 1.5);
-    g.position.copy(stowed); hullG.add(g);
-    pods.push({ g, sgn, stowed, deployed, strut, coreMat, fo, fi, glow, anchor });
-  }
-  // upgrade parts
+  const boost = (clsId === 'wraith' ? rigHalo : clsId === 'bulwark' ? rigRack : rigPods)(hullG, B);
+  const warp = buildWarpRig(hullG, B);
   const parts = [];
   if (ups) {
-    const G = { eng:ENG, w:W, h:Hh, sw:SW, pts:P };
+    const G = { eng:ENG, w:B.pw, h:B.h, sw:B.sw, pts:H.pts.map(([x, y]) => [x*C.span, y]) };
     for (const u of UPGRADES) for (let k = 0; k < (ups[u.id] || 0); k++) for (const m of upgradeParts(u.id, k, G)) { hullG.add(m); parts.push(m); }
   }
   const sc = (CLASSES[clsId] || CLASSES.striker).scale;
   const outer = new THREE.Group(); outer.add(hullG); hullG.scale.setScalar(sc);
-  return { hullG:outer, body:hullG, anchors, flames, sprites, guns, petals, vanes, fins, retro, parts, pods, cls:clsId };
+  return { hullG:outer, body:hullG, anchors, flames, sprites, guns, petals, vanes, fins, retro, parts, boost, warp, cls:clsId };
 }
 
 /* ---------- cockpit: dash, screens, F1-style yoke ---------- */
@@ -1852,9 +2065,6 @@ const warpLines = (() => {
   const l = new THREE.LineSegments(g, m); l.frustumCulled = false; l.visible = false; return l;
 })();
 scene.add(camera); camera.add(warpLines);
-// a ring of light that opens in front of the ship as the warp drive spools up
-const warpRing = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 8, 64), new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false }));
-warpRing.visible = false; warpRing.frustumCulled = false; scene.add(warpRing);
 
 /* ---------- space dust ---------- */
 const DUST_N = 800, DB = new V3(170, 120, 280);
@@ -2832,6 +3042,7 @@ async function submitTime(code, t){
 /* ================= HANGAR ================= */
 let hangarTab = 'ship';
 function shapeSvg(id){
+  if (HULL_SHAPES[id].icon) return `<svg viewBox="-3.3 -4.5 6.6 7" aria-hidden="true"><g fill="currentColor">${HULL_SHAPES[id].icon}</g></svg>`;
   const P = HULL_SHAPES[id].pts, pts = [...P.map(([x, y]) => `${x},${-y}`), ...P.slice(1).reverse().map(([x, y]) => `${-x},${-y}`)].join(' ');
   return `<svg viewBox="-3.3 -4.5 6.6 7" aria-hidden="true"><polygon points="${pts}" fill="currentColor"/></svg>`;
 }
@@ -3645,8 +3856,14 @@ function updateCamera(dt, boosting){
     fov = clamp(2*Math.atan(9/camera.position.distanceTo(ship.pos))*180/Math.PI, 14, 62);
   }
   fov += game.kick*14;
-  if (mode <= 1) fov += wj > 0 ? wj*34 : wj*8;   // warp: inhale while charging, then a huge stretch
-  if (mode >= 2 || cam.snap) cam.fov = fov; else cam.fov += (fov - cam.fov) * damp(4, dt);
+  // warp: the view balloons out while the drive charges, then slams back to normal as it fires
+  let warpFov = 0;
+  if (W && mode <= 1) {
+    if (W.phase === 'charge') { const c = W.t/WARP.charge; warpFov = c*c*(3 - 2*c)*(mode === 1 ? 46 : 60); }
+    else if (W.phase === 'jump') { const k = Math.min(1, W.t/0.4); warpFov = (mode === 1 ? 46 : 60)*Math.pow(1 - k, 3) - 9*Math.sin(k*Math.PI); }
+  }
+  fov = Math.min(fov + warpFov, 150);
+  if (mode >= 2 || cam.snap || warpFov) cam.fov = fov; else cam.fov += (fov - cam.fov) * damp(4, dt);
   cam.snap = false;
   camera.fov = cam.fov;
   game.shake = Math.max(0, game.shake - dt*2.2);
@@ -4161,39 +4378,38 @@ function tick(now){
     else if (ship.podFire < 0.05) ship.podDeploy = Math.max(0, ship.podDeploy - dt*2.6);
     const firing = podOn && ship.podDeploy >= 1;
     const p = ship.podDeploy, c1 = 1.9, dE = p <= 0 ? 0 : 1 + (c1 + 1)*Math.pow(p - 1, 3) + c1*Math.pow(p - 1, 2);   // overshoot, then settle
-    for (const P of SHIP.pods) {
-      P.g.position.lerpVectors(P.stowed, P.deployed, dE);
-      P.g.rotation.z = -P.sgn*0.3*dE;
-      P.strut.scale.x = 0.35 + 0.65*clamp(p, 0, 1);
-    }
+    const R = SHIP.boost;
     if (firing && !ship.podLit) {   // ignition
       ship.podLit = true; ship.burst += 14; game.shake = Math.min(1, game.shake + 0.3); game.kick = Math.max(game.kick, 0.55);
       _tmpCol.copy(trimC).lerp(_whiteC, 0.5).multiplyScalar(3);
-      for (const P of SHIP.pods) { P.anchor.getWorldPosition(_v); spawnFlash(_v, 7, _tmpCol); spawnSparks(_v, 26, 16, _tmpCol, 0.45); }
+      for (const a of R.trail) { a.getWorldPosition(_v); spawnFlash(_v, 7, _tmpCol); spawnSparks(_v, 26, 16, _tmpCol, 0.45); }
     }
     if (!firing) ship.podLit = false;
     ship.podFire += ((firing ? 1 : 0) - ship.podFire)*damp(firing ? 14 : 22, dt);
     const f = ship.podFire, on = f > 0.02;
+    R.pose(dE, p, f, dt);
     boostOuterMat.uniforms.uI.value = f*1.3; boostInnerMat.uniforms.uI.value = f;
-    for (const [i, P] of SHIP.pods.entries()) {
-      P.fo.visible = P.fi.visible = on;
-      P.fo.scale.set(1, 1, (0.55 + 0.45*f)*flick); P.fi.scale.set(1, 1, (0.55 + 0.45*f)*flick);
-      P.coreMat.color.setRGB(0.04, 0.04, 0.05).lerp(_tmpCol.copy(trimC).lerp(_whiteC, 0.6).multiplyScalar(4), f);
-      P.glow.material.opacity = f; P.glow.material.color.copy(trimC).lerp(_whiteC, 0.5); P.glow.scale.setScalar((1.3 + 1.4*f)*flick);
-      const tr = podTrails[i];
-      if (on && cam.mode !== 1) { P.anchor.getWorldPosition(_v); tr.update(_v, ship.right, 0.1 + 0.06*f); } else tr.reset();
-      tr.mat.uniforms.uI.value = f*1.4; tr.mesh.visible = on && cam.mode !== 1;
+    for (const N of R.nozzles) {
+      N.fo.visible = N.fi.visible = on;
+      N.fo.scale.z = N.fi.scale.z = (0.55 + 0.45*f)*flick*N.len;
+      N.coreMat.color.setRGB(0.04, 0.04, 0.05).lerp(_tmpCol.copy(trimC).lerp(_whiteC, 0.6).multiplyScalar(4), f);
+      N.glow.material.opacity = f*Math.min(1, N.glowK + 0.3); N.glow.material.color.copy(trimC).lerp(_whiteC, 0.5); N.glow.scale.setScalar((1.3 + 1.4*f)*flick*N.len*N.glowK);
     }
+    podTrails.forEach((tr, i) => {
+      const a = R.trail[i];
+      if (a && on && cam.mode !== 1) { a.getWorldPosition(_v); tr.update(_v, ship.right, 0.1 + 0.06*f); } else tr.reset();
+      tr.mat.uniforms.uI.value = f*1.4; tr.mesh.visible = !!a && on && cam.mode !== 1;
+    });
   }
   engineLight.intensity = 2 + thr*2 + (surge || warpHot ? 3 : 0) + ship.podFire*5;
   // boost mechanics: iris petals flare, dorsal vanes lift, fins cant outward
   ship.mech += ((hot ? 1 : 0) - ship.mech)*damp(hot ? 9 : 5, dt);
   SHIP.petals.forEach((p, i) => p.rotation.x = -ship.mech*(0.55 + 0.08*Math.sin(T*30 + i)));
   SHIP.vanes.forEach(v => v.rotation.x = -ship.mech*0.95);
-  SHIP.fins.forEach(f => f.rotation.z = f.userData.sgn*ship.mech*0.32);
+  SHIP.fins.forEach(f => f.rotation.z = f.userData.rz0 + f.userData.sgn*ship.mech*f.userData.amp);
   SHIP.retro.forEach(r => { r.material.opacity = ship.brakeFx*(0.8 + Math.random()*0.3); r.scale.setScalar(0.6 + ship.brakeFx*1.3); });
   SHIP.anchors.forEach((a, i) => { a.getWorldPosition(_v); trails[i].update(_v, ship.right, 0.12 + (hot ? 0.1 : 0)); });
-  trails.forEach(t => { t.mat.uniforms.uI.value = clamp((ship.v - 20)/90, 0, 1) * (hot ? 1.2 : 0.55); t.mesh.visible = cam.mode !== 1; });
+  trails.forEach((t, i) => { t.mat.uniforms.uI.value = clamp((ship.v - 20)/90, 0, 1) * (hot ? 1.2 : 0.55); t.mesh.visible = cam.mode !== 1 && i < SHIP.anchors.length; });
   // shield bubble: flashes on hits, glows during overdrive, red while rebooting
   game.shieldFlash = Math.max(0, game.shieldFlash - dt*2.5);
   const wch = game.warp && game.warp.phase === 'charge' ? game.warp.t/WARP.charge : game.warp && game.warp.phase === 'jump' ? 0.5 : 0;
@@ -4262,9 +4478,7 @@ function tick(now){
     warpLines.material.uniforms.uLen.value = 30 + wj*220;
     warpLines.material.uniforms.uColor.value.copy(accent2C).lerp(_whiteC, 0.5);
     // the warp ring opens just ahead of the nose while charging
-    warpRing.visible = wc > 0;
-    if (wc > 0) { warpRing.position.copy(ship.pos).addScaledVector(ship.fwd, 14 + wc*10); basisQuat(ship.right, ship.upNR, ship.fwd, warpRing.quaternion);
-      warpRing.scale.setScalar(1 + wc*wc*7); warpRing.material.color.copy(accent2C).lerp(_whiteC, wc*0.6).multiplyScalar(2 + wc*4); }
+    updateWarpRig(dt, W, wc);
     const kmh = (ship.v + ship.burst)*3.6;
     setText('spd', String(Math.round(kmh)));
     // speedometer: grows, reddens and glows with speed; above 600 km/h it starts to shake, harder the faster you go
@@ -4358,6 +4572,53 @@ function tick(now){
   composer.render(dt);
 }
 
+// warp rig: arms swing open while charging (spring, so they overshoot and settle), coils light one after another,
+// arcs crackle between the tips; when the drive fires the arms snap shut ahead of the nose; they fold away after
+const _arcA = new V3(), _arcB = new V3(), _coilC = new THREE.Color();
+function updateWarpRig(dt, W, wc){
+  if (!SHIP || !SHIP.warp) return;
+  const R = SHIP.warp, phase = W ? W.phase : null;
+  const ex = phase === 'exit' ? W.t/WARP.exit : 0;
+  const tgt = phase === 'charge' ? WR.OPEN : phase === 'jump' ? WR.FIRE : phase === 'exit' && ex < 0.35 ? WR.FIRE : WR.STOW;
+  const k = phase === 'jump' ? 420 : phase === 'charge' ? 160 : 90;
+  R.vel += (tgt - R.ang)*k*dt; R.vel *= Math.exp(-dt*(phase === 'jump' ? 16 : 11)); R.ang += R.vel*dt;
+  for (const h of R.hinges) h.rotation.x = R.ang;
+  const spinV = phase === 'charge' ? 1 + wc*wc*12 : phase === 'jump' ? 16 : phase === 'exit' ? 10*(1 - ex) : 0;
+  if (spinV > 0.05) R.spin.rotation.z += dt*spinV;
+  else { const q = Math.PI, r = R.spin.rotation.z; R.spin.rotation.z += (Math.round(r/q)*q - r)*damp(5, dt); }   // settle back in line with the hull
+  const lvl = phase === 'charge' ? wc : phase === 'jump' ? 1 : phase === 'exit' ? 1 - ex : 0;
+  const hotC = _tmpCol.copy(accent2C).lerp(_whiteC, 0.35);
+  for (const c of R.coils) {
+    const lit = clamp((lvl*1.3 - 0.12 - c.j*0.18)/0.16, 0, 1);
+    c.m.color.setRGB(0.03, 0.03, 0.04).lerp(_coilC.copy(hotC).multiplyScalar(1.5 + 3*lvl + (phase === 'jump' ? Math.sin(uTime.value*40 + c.j)*1.2 : 0)), lit);
+  }
+  R.railMat.color.copy(hotC).multiplyScalar(lvl*2.2);
+  for (const t of R.tips) { t.m.color.copy(hotC).multiplyScalar(0.05 + lvl*5); t.o.scale.setScalar(1 + lvl*0.9); }
+  if (phase === 'jump' && !R.fired) {   // discharge: a flash at every tip
+    R.fired = true; _tmpCol.copy(accent2C).lerp(_whiteC, 0.6).multiplyScalar(3);
+    for (const t of R.tips) { t.o.getWorldPosition(_v); spawnFlash(_v, 6, _tmpCol); spawnSparks(_v, 14, 14, _tmpCol, 0.4); }
+  }
+  if (!W) R.fired = false;
+  // arcs between neighbouring tips in the last part of the charge
+  const arc = phase === 'charge' ? clamp((wc - 0.45)/0.4, 0, 1) : 0;
+  R.arcs.visible = arc > 0.02 && cam.mode !== 1;
+  if (R.arcs.visible) {
+    const P = R.arcPos, segs = 8; let o = 0;
+    for (let i = 0; i < 4; i++) {
+      R.tips[i].o.getWorldPosition(_arcA); R.parent.worldToLocal(_arcA);
+      R.tips[(i + 1) % 4].o.getWorldPosition(_arcB); R.parent.worldToLocal(_arcB);
+      let px = _arcA.x, py = _arcA.y, pz = _arcA.z;
+      for (let j = 1; j <= segs; j++) {
+        const f = j/segs, amp = j === segs ? 0 : 0.28*arc*Math.sin(f*Math.PI);
+        const nx = _arcA.x + (_arcB.x - _arcA.x)*f + (Math.random() - 0.5)*amp, ny = _arcA.y + (_arcB.y - _arcA.y)*f + (Math.random() - 0.5)*amp, nz = _arcA.z + (_arcB.z - _arcA.z)*f + (Math.random() - 0.5)*amp;
+        P[o++] = px; P[o++] = py; P[o++] = pz; P[o++] = nx; P[o++] = ny; P[o++] = nz; px = nx; py = ny; pz = nz;
+      }
+    }
+    R.arcs.geometry.attributes.position.needsUpdate = true;
+    R.arcs.material.color.copy(hotC).multiplyScalar(2 + 2*arc); R.arcs.material.opacity = arc*(0.55 + Math.random()*0.45);
+  }
+}
+
 function rebuildScenery(){ for (const seg of course.segs) if (seg.mesh) course.disposeMesh(seg); course.ensure(ship.s, 99); }
 
 addEventListener('resize', () => {
@@ -4380,5 +4641,5 @@ showPanel('menu');
 requestAnimationFrame(tick);
 bootCloud();
 window.__starlane = { THREE, renderer, scene, camera, composer, game, ship, cam, profile, settings, MP, lock, get course(){ return course; }, get ST(){ return ST; },
-  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, startWarp, startExplore, openTrial, startTrial };
+  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, rebuildShip, get SHIPS(){ return SHIP; }, startWarp, startExplore, openTrial, startTrial };
 </script>

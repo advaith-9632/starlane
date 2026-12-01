@@ -33,6 +33,14 @@ Fly freely in 3D through open space. The route is marked by glowing rings, a dri
 
 There are nine skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Crimson Giant, Ion Storm, Rose Quartz, Event Horizon and Coral Reef. Each has its own music key.
 
+**Ship designs.** The class sets the body and the shape sets the wings, so every combination looks different:
+- Striker: fighter fuselage with side intakes and two engines. Boost pods swing out on struts.
+- Wraith: thin needle with a nose spike and one big engine. Boost is a ring that slides back on rails, spins up and fires a ring of exhaust.
+- Bulwark: armoured box hull with a bridge, ram prow, side armour and four engines. Boost opens two roof doors and raises a four-tube rocket rack.
+- Shapes: Dart, Manta and Needle (one-piece wings), plus Cross (four wings in an X that split apart when boosting), Halo (ring wing that turns when boosting), Twin hull (two outrigger hulls), Raptor (forward-swept wings, canards, twin tails) and Scythe (curved blades with glowing edges).
+
+**Warp drive.** Four arms lie along the hull. While the drive charges they swing open and spin, their coils light one by one and arcs jump between the tips; when it fires they snap shut ahead of the nose with a flash. The view widens hugely during the charge (about 75° to 135°) and slams back to normal as the jump starts.
+
 ## Controls
 
 **Keyboard** (all changeable under *Controls and sound* in the menu):

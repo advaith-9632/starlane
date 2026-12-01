@@ -53,6 +53,13 @@
   friends' times, and that rewriting friendships, inserting them directly, spoofing presence and seeing non-friends' data all fail.
   Not tested: Join into a real room (MQTT doesn't run in the preview), two real people.
 
+## Dec 2026: ship designs, boost rigs, warp rig
+- buildHull split into class bodies (bodyStriker/Wraith/Bulwark), wing builders per shape kind (plan/cross/halo/twin/raptor/scythe),
+  boost rigs (rigPods/rigHalo/rigRack, common nozzle interface) and buildWarpRig (spring-driven arms, coils, tip flashes, arcs).
+- warpRing removed. Warp FOV: smoothstep +60 (cockpit +46) over the charge, cubic snap back in 0.4 s with a small zoom-in dip.
+- Bug found while testing: Color.lerp with a Vector3 gave NaN colours, and bloom spread the NaN to a black screen. Use Color temps.
+- Test flights earned coins on the signed-in account; reset to 0 afterwards.
+
 ## Left to do
 1. Test on a real iPad, and test the multiplayer collision toggle with two devices.
 2. Push the branch and merge to main (only when asked).
