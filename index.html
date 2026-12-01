@@ -2012,7 +2012,11 @@ function initAudio(){
   const clips = ctx.createGain(); clips.gain.value = settings.sfxVol;
   const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 4; lim.ratio.value = 16; lim.attack.value = 0.002; lim.release.value = 0.15;
   clips.connect(lim); lim.connect(master);
-  audio = { ctx, master, music, fx, clips, rev, dly, noise, samples:{}, accV:null, decV:null, seq:{ step:0, next:ctx.currentTime + 0.1 } };
+  // warp clips: their own channel with only a safety limiter near full scale, so doubling them really is louder
+  const warpBus = ctx.createGain(); warpBus.gain.value = settings.sfxVol;
+  const wLim = ctx.createDynamicsCompressor(); wLim.threshold.value = -3; wLim.knee.value = 2; wLim.ratio.value = 20; wLim.attack.value = 0.002; wLim.release.value = 0.12;
+  warpBus.connect(wLim); wLim.connect(master);
+  audio = { ctx, master, music, fx, clips, warpBus, rev, dly, noise, samples:{}, accV:null, decV:null, seq:{ step:0, next:ctx.currentTime + 0.1 } };
   // the only engine sounds: recorded clips for speeding up and slowing down
   for (const [k, url] of [['accel', 'sfx/accelerate.mp3'], ['decel', 'sfx/decelerate.mp3'], ['wcharge', 'sfx/warp-charge.mp3'], ['wdrive', 'sfx/warp-drive.mp3']])
     fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
@@ -2136,12 +2140,12 @@ const warpAudio = {
   play(buf, offset, level){
     const a = audio, src = a.ctx.createBufferSource(), g = a.ctx.createGain(); src.buffer = buf;
     g.gain.value = 0.0001; g.gain.setTargetAtTime(level, a.ctx.currentTime, 0.02);
-    src.connect(g); g.connect(a.clips); src.start(0, offset); return { src, g, level, pos:offset, lastT:a.ctx.currentTime };
+    src.connect(g); g.connect(a.warpBus); src.start(0, offset); return { src, g, level, pos:offset, lastT:a.ctx.currentTime };
   },
   stop(v, fade = 0.15){ if (!v) return; const t = audio.ctx.currentTime; v.g.gain.setTargetAtTime(0.0001, t, fade); try { v.src.stop(t + fade*5); } catch (e) {} },
   charge(){ if (!audio || !audio.samples.wcharge) return; this.stop(this.chg); this.stop(this.drv); this.drv = null;
-    this.chg = this.play(audio.samples.wcharge, WC_OFFSET, 2.2); },
-  drive(){ if (!audio || !audio.samples.wdrive) return; this.stop(this.drv); this.drv = this.play(audio.samples.wdrive, WD_START, 2.6); },
+    this.chg = this.play(audio.samples.wcharge, WC_OFFSET, 4.4); },
+  drive(){ if (!audio || !audio.samples.wdrive) return; this.stop(this.drv); this.drv = this.play(audio.samples.wdrive, WD_START, 5.2); },
   update(t){
     const W = game.warp, mute = game.paused ? 0.0001 : 1;
     if (!W) { if (this.chg || this.drv) { this.stop(this.chg, 0.08); this.stop(this.drv, 0.08); this.chg = this.drv = null; } return; }
@@ -2161,7 +2165,7 @@ const warpAudio = {
 function updateAudio(boosting){
   if (!audio) return; const a = audio, t = a.ctx.currentTime, v = Math.min(ship.v, 240), f = Math.min(1, v / ST.vboost);
   const vol = (game.paused || ship.stall > 0) ? 0 : (game.state === 'menu' ? 0.5 : 1);
-  a.fx.gain.setTargetAtTime(settings.sfxVol, t, 0.05); a.clips.gain.setTargetAtTime(settings.sfxVol, t, 0.05);
+  a.fx.gain.setTargetAtTime(settings.sfxVol, t, 0.05); a.clips.gain.setTargetAtTime(settings.sfxVol, t, 0.05); a.warpBus.gain.setTargetAtTime(settings.sfxVol, t, 0.05);
   warpAudio.update(t);
   // engine clips: the accelerating clip starts with its ignition and keeps roaring (looping its steady middle)
   // while you push; the decelerating spin-down plays while you brake or slow hard. Both fade out when you stop.
