@@ -151,3 +151,5 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
 - Cinematic camera (menu, camera mode 3, finish replay) is now one unbroken follow shot: ~38 m back and ~10 m up, drifting slowly from
   one side through behind to the other (~90 s cycle), offset / heading / look target all smoothed, lifts clear of rocks. No more cuts.
   Measured over 12 s: largest per-50 ms change 0.14 m in offset and 1.2 degrees in angle.
+- Loop speed: LOOP_SPEED raised to 750 km/h, and boost now pushes inside a loop up to that cap (before, no boost inside meant speed sagged
+  to ~550). Tested: entered at 1370 km/h, held 745-756 km/h round the loop on boost, stayed on the lane.

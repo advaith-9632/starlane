@@ -1208,8 +1208,8 @@ function stats(){
   };
 }
 let ST = stats();
-const SPEED_CAP = 1500/3.6;
-const LOOP_SPEED = 630/3.6;   // top speed inside a loop   // 1500 km/h, outside warp
+const SPEED_CAP = 1500/3.6;   // 1500 km/h, outside warp
+const LOOP_SPEED = 750/3.6;   // top speed inside a loop
 const BOOST_UNLOCK = 0.3, RAM_SPEED = 140, LOCK_TIME = 0.25, GATE_LEEWAY = 5;
 const ramPower = v => (v - 110) / 6;
 const hpFor = sc => Math.max(1, Math.round(sc*sc/12));
@@ -4376,9 +4376,9 @@ function physics(dt, inp){
 
   const vmax = (boosting ? ST.vboost : ST.vmax)*(ship.surge > 0 ? 1.18 : 1);
   let a = gas * ST.acc * Math.max(0, 1 - (ship.v/ST.vmax)**2);
-  // loops: no boost push inside, and the ship eases off to a safe speed on the way in (warp skips loops anyway)
+  // loops: boost only pushes you up to LOOP_SPEED inside, and anything faster eases off on the way in (warp skips loops anyway)
   const inLoop = !W && game.mode !== 'explore' && course.loopMarks.some(m => ship.s > m.s - 90 && ship.s < m.end);
-  if (boosting && !inLoop) a += ST.boostAcc;
+  if (boosting && (!inLoop || ship.v < LOOP_SPEED)) a += ST.boostAcc;
   a -= brake*90; a -= ship.v*0.03;
   if (ship.v > vmax) a -= (ship.v - vmax)*1.1;
   if (ship.stall > 0) a -= ship.v*1.2;
