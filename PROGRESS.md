@@ -35,6 +35,15 @@
 - 3-2-1 countdown was invisible when the OS has animations turned off (prefers-reduced-motion): the .01 s pop animation
   ended on its opacity:0 keyframe. Now no animation in that case.
 
+## Dec 2026: Google sign-in and cloud saves
+- New Supabase project "Starlane" (xkifjusmjehfmwizlvvm) and Google Cloud project "Starlane" (starlane-516412), separate from the old dashboard's.
+- `saves` table (one jsonb row per player, RLS own-row only, server-set updated_at), `delete_my_account()` RPC.
+- Redirect sign-in (Google's FedCM button failed silently in the preview pane). Upload 6 s after changes; pull on boot and when the tab
+  regains focus in the menu; newer change wins if both sides changed; pick dialog when guest progress meets an existing save.
+- Tested on localhost: sign-in, upload, fresh-device restore, pick dialog, change from another device, anon can't read/write/delete.
+  Not tested: sign-out and delete account (would sign the user out), real second device, the live site.
+- Payments/cosmetics shop on hold by the user's request.
+
 ## Left to do
 1. Test on a real iPad, and test the multiplayer collision toggle with two devices.
 2. Push the branch and merge to main (only when asked).

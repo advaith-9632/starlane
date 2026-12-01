@@ -187,6 +187,20 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 6px;border-radius:5px
 #coinHud{margin-top:8px;font-size:14px;transition:transform .15s;transform-origin:left center;width:max-content}
 #coinHud.pop{transform:scale(1.3)}
 .menu-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.menu-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#mAccount{display:flex;align-items:center;gap:8px}
+#mAccount img,.who img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+#mAccount .dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
+#mAccount.in .dot{background:var(--good)}
+.who{display:flex;align-items:center;gap:12px}
+.who img{width:44px;height:44px}
+.who b{display:block;font-size:16px}
+.who span{font-size:12.5px;color:var(--mute)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto}
+.gbtn svg{width:18px;height:18px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick .layout b{font-size:14px}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
 .mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mode.small{grid-template-columns:1fr;padding:13px 14px}
 .mode.small .mode-t{font-size:16px}
@@ -366,7 +380,10 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
   </div>
   <div class="envpick"><span class="lbl">Sky</span><div id="envChips"></div></div>
   <div class="keys" id="keysHint"></div>
-  <button class="link" id="mControls">Controls and sound →</button>
+  <div class="menu-foot">
+    <button class="link" id="mControls">Controls and sound →</button>
+    <button class="link" id="mAccount" hidden><i class="dot"></i><span id="mAccountT">Sign in to save progress</span></button>
+  </div>
 </section>
 
 <section id="trialPanel" class="panel" hidden>
@@ -434,6 +451,29 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
   </div>
   <p class="tag small" id="mpStatus"></p>
   <button class="link" id="mpBack">← Back</button>
+</section>
+
+<section id="account" class="panel" hidden>
+  <div><div class="eyebrow">Account</div><h2 id="acTitle">Save your progress</h2></div>
+  <div id="acOut" class="ctl-sec">
+    <p class="tag" style="margin:0">Sign in with Google to keep your coins, ships and upgrades on every device you play on. Without an account they're only saved in this browser.</p>
+    <button class="btn gbtn" id="acRedirect"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+    <p class="tag small">We only get your name, email and profile picture from Google, and only use them for your save. <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p>
+  </div>
+  <div id="acPick" class="ctl-sec" hidden>
+    <p class="tag" style="margin:0">This browser has progress that isn't in your account. Which one do you want to keep? The other one is replaced.</p>
+    <div class="pick">
+      <button class="layout" id="acKeepCloud"><b>Your account</b><span id="acCloudSum"></span></button>
+      <button class="layout" id="acKeepLocal"><b>This browser</b><span id="acLocalSum"></span></button>
+    </div>
+  </div>
+  <div id="acIn" class="ctl-sec" hidden>
+    <div class="who"><img id="acPic" alt="" referrerpolicy="no-referrer"><div><b id="acName"></b><span id="acEmail"></span></div></div>
+    <p class="tag small" id="acSync"></p>
+    <div class="row"><button class="btn" id="acSignOut">Sign out</button><button class="btn danger" id="acDelete">Delete account</button></div>
+  </div>
+  <p class="tag small" id="acStatus"></p>
+  <button class="link" id="acBack">← Back</button>
 </section>
 
 <section id="controls" class="panel" hidden>
@@ -900,16 +940,35 @@ const HULL_SHAPES = {
   needle: { name:'Needle', cost:300, pts:[[0,4.2],[0.18,3.6],[0.34,2.6],[0.5,1.4],[0.6,0.2],[1.75,-1.55],[1.8,-2.0],[0.85,-1.8],[0.68,-2.15]], fin:[1.76,1.78] },
 };
 const HULLS = Object.entries(HULL_SHAPES).map(([id, h]) => ({ id, name:h.name, cost:h.cost }));
-const profile = Object.assign({ coins:0, up:{}, owned:['blaster','pearl','graphite','sky','dart','striker'], weapon:'blaster', paint:'pearl', trim:'sky', hull:'dart', cls:'striker', name:'' }, store.get('profile') || {});
-if ((profile.v || 1) < 2) {   // old saves had 4 tiers; the new scale has 12 smaller ones
-  for (const k of ['tank','power','shield','engine']) if (profile.up[k]) profile.up[k] = Math.min(UP_TIERS, profile.up[k]*2);
-  if (!profile.owned.includes('striker')) profile.owned.push('striker');
-  profile.v = 2;
+const PROFILE0 = () => ({ coins:0, up:{}, owned:['blaster','pearl','graphite','sky','dart','striker'], weapon:'blaster', paint:'pearl', trim:'sky', hull:'dart', cls:'striker', name:'' });
+// Swap the whole save in place (the profile object is shared everywhere), then fix up old or odd saves.
+function setProfile(data){
+  for (const k of Object.keys(profile)) delete profile[k];
+  Object.assign(profile, PROFILE0(), data || {});
+  if (!Array.isArray(profile.owned)) profile.owned = PROFILE0().owned;
+  if (!profile.up || typeof profile.up !== 'object') profile.up = {};
+  if ((profile.v || 1) < 2) {   // old saves had 4 tiers; the new scale has 12 smaller ones
+    for (const k of ['tank','power','shield','engine']) if (profile.up[k]) profile.up[k] = Math.min(UP_TIERS, profile.up[k]*2);
+    if (!profile.owned.includes('striker')) profile.owned.push('striker');
+    profile.v = 2;
+  }
+  profile.up = Object.assign(Object.fromEntries(UPGRADES.map(u => [u.id, 0])), profile.up);
+  if (!CLASSES[profile.cls]) profile.cls = 'striker';
+  profile.coins = Math.max(0, Math.floor(+profile.coins || 0));
 }
-profile.up = Object.assign(Object.fromEntries(UPGRADES.map(u => [u.id, 0])), profile.up);
-if (!CLASSES[profile.cls]) profile.cls = 'striker';
+const profile = {};
+setProfile(store.get('profile'));
 let profileDirty = false;
-const saveProfile = () => { store.set('profile', profile); profileDirty = false; };
+const saveProfile = () => { store.set('profile', profile); profileDirty = false; cloudChanged(); };
+// cloud save state (see ACCOUNT). meta.uid = the account this browser's save belongs to; rev = the cloud save's
+// updated_at we last saw; dirty = local changes not uploaded yet.
+const acct = { sb:null, user:null, busy:false, pushT:0, pullAt:0, pick:null, err:null, status:'',
+  meta:Object.assign({ uid:null, rev:null, dirty:false, changedAt:0 }, store.get('cloud') || {}) };
+function cloudChanged(){
+  if (!acct.user || acct.meta.uid !== acct.user.id) return;
+  acct.meta.dirty = true; acct.meta.changedAt = Date.now(); store.set('cloud', acct.meta);
+  clearTimeout(acct.pushT); acct.pushT = setTimeout(pushSave, 6000);
+}
 const paintHex = () => (PAINTS.find(p => p.id === profile.paint) || PAINTS[0]).c;
 function stats(){
   const u = profile.up, C = CLASSES[profile.cls] || CLASSES.striker;
@@ -1896,7 +1955,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (e.target && e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
-  if (!ui.controls.hidden || !ui.hangar.hidden || !ui.mp.hidden) { if (e.code === 'Escape') panelBack(); return; }
+  if (!ui.controls.hidden || !ui.hangar.hidden || !ui.mp.hidden || !ui.account.hidden) { if (e.code === 'Escape') panelBack(); return; }
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   if (!keys.has(e.code)) onKeyPress(e.code);
   keys.add(e.code); game.lastInput = 'key';
@@ -1919,7 +1978,7 @@ function onKeyPress(code){
 
 /* ================= INPUT: gamepad ================= */
 const pad = { connected:false, turn:0, climb:0, gas:0, brake:0, boost:false, fire:false, prev:{}, navT:0 };
-function openPanel(){ for (const k of ['controls','hangar','mp','trial','results','pause','menu']) if (!ui[k].hidden) return ui[k]; return null; }
+function openPanel(){ for (const k of ['controls','hangar','mp','account','trial','results','pause','menu']) if (!ui[k].hidden) return ui[k]; return null; }
 function focusables(panel){ return [...panel.querySelectorAll('button, input')].filter(el => !el.disabled && el.getClientRects().length); }
 function padNav(panel, dir, horizontal){
   const el = document.activeElement;
@@ -2303,8 +2362,8 @@ function updateAudio(boosting){
 }
 
 /* ================= UI ================= */
-const ui = { menu:$('menu'), trial:$('trialPanel'), results:$('results'), pause:$('pause'), controls:$('controls'), hangar:$('hangar'), mp:$('mp'), hud:$('hud'), touch:$('touch') };
-const PANELS = ['menu','trial','results','pause','controls','hangar','mp'];
+const ui = { account:$('account'), menu:$('menu'), trial:$('trialPanel'), results:$('results'), pause:$('pause'), controls:$('controls'), hangar:$('hangar'), mp:$('mp'), hud:$('hud'), touch:$('touch') };
+const PANELS = ['menu','trial','results','pause','controls','hangar','mp','account'];
 let toastTimer = 0;
 function toast(msg, bad){ const t = $('toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show'); toastTimer = 1.8; }
 function showPanel(p){
@@ -2422,12 +2481,130 @@ $('musVol').oninput = e => { settings.musicVol = +e.target.value; $('musOut').te
 $('sfxVol').oninput = e => { settings.sfxVol = +e.target.value; $('sfxOut').textContent = Math.round(settings.sfxVol*100) + '%'; saveSettings(); initAudio(); };
 function panelBack(){
   if (!ui.controls.hidden) return closeControls();
+  if (!ui.account.hidden) return $('acBack').onclick();
   if (!ui.hangar.hidden) return showPanel('menu');
   if (!ui.mp.hidden) return mpBack();
   if (!ui.trial.hidden) return toMenu();
   if (!ui.pause.hidden) return resume();
   if (!ui.results.hidden) return MP.inRoom ? openMp() : toMenu();
 }
+
+/* ================= ACCOUNT: Google sign-in + cloud save (Supabase) ================= */
+// The key is Supabase's public "publishable" key, meant to sit in the page: row-level security means each signed-in
+// player can only read and write their own save.
+const CLOUD = { url:'https://xkifjusmjehfmwizlvvm.supabase.co', key:'sb_publishable_BurM0xSPk7Lv7Fs63vHdRQ_GitNm3en' };
+const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+const cloudOn = () => !!(CLOUD.url && CLOUD.key);
+const saveMeta = () => store.set('cloud', acct.meta);
+const hasProgress = p => p.coins > 0 || Object.values(p.up || {}).some(v => v > 0) || (p.owned || []).length > PROFILE0().owned.length;
+function saveSummary(p){
+  const ships = (p.owned || []).filter(id => CLASSES[id]).length, lv = Object.values(p.up || {}).reduce((a, b) => a + (+b || 0), 0);
+  return `◈ ${Math.floor(+p.coins || 0)}, ${ships} ship${ships === 1 ? '' : 's'}, ${lv} upgrade level${lv === 1 ? '' : 's'}`;
+}
+function afterProfileSwap(){
+  ST = stats(); rebuildShip(); applyTrim(); updateCoins();
+  if (!ui.hangar.hidden) renderHangar();
+}
+function applyCloud(row){
+  setProfile(row ? row.data : null); store.set('profile', profile);
+  Object.assign(acct.meta, { uid:acct.user.id, rev:row ? row.updated_at : null, dirty:!row, changedAt:0 }); saveMeta();
+  afterProfileSwap();
+  if (!row) pushSave();
+}
+async function pushSave(){
+  clearTimeout(acct.pushT);
+  if (!acct.sb || !acct.user || acct.meta.uid !== acct.user.id || !acct.meta.dirty) return;
+  if (acct.busy) { acct.pushT = setTimeout(pushSave, 1500); return; }
+  acct.busy = true; acct.meta.dirty = false;
+  const { data, error } = await acct.sb.from('saves').upsert({ user_id:acct.user.id, data:JSON.parse(JSON.stringify(profile)) }).select('updated_at').single();
+  acct.busy = false;
+  if (error) { acct.meta.dirty = true; acct.err = error.message; acct.pushT = setTimeout(pushSave, 20000); }
+  else { acct.meta.rev = data.updated_at; acct.err = null; }
+  saveMeta(); renderAccount();
+}
+async function pullSave(){
+  if (!acct.sb || !acct.user || acct.busy) return;
+  acct.pullAt = Date.now();
+  const { data:row, error } = await acct.sb.from('saves').select('data, updated_at').eq('user_id', acct.user.id).maybeSingle();
+  if (error) { acct.err = error.message; renderAccount(); return; }
+  acct.err = null;
+  const m = acct.meta, uid = acct.user.id;
+  if (m.uid === uid) {   // this browser already holds this account's save
+    if (!row) { m.dirty = true; pushSave(); }
+    else if (row.updated_at !== m.rev && game.state === 'menu') {
+      // changed on another device. If this one has unsent changes too, the newer change wins.
+      if (m.dirty && m.changedAt > Date.parse(row.updated_at)) pushSave();
+      else { applyCloud(row); toast('Progress loaded from your account'); }
+    } else if (m.dirty) pushSave();
+  } else if (m.uid) applyCloud(row);   // a different account's save was left here: don't mix them
+  else if (!row) { m.uid = uid; m.dirty = true; saveMeta(); pushSave(); toast('Progress saved to your account'); }   // first sign-in
+  else if (hasProgress(profile) && JSON.stringify(row.data) !== JSON.stringify(profile)) { acct.pick = row; showPanel('account'); }
+  else { applyCloud(row); toast('Progress loaded from your account'); }
+  renderAccount();
+}
+function signedOutReset(){
+  const hadSave = !!acct.meta.uid;   // only wipe a save that belonged to an account, never a guest's
+  acct.user = null; acct.pick = null;
+  Object.assign(acct.meta, { uid:null, rev:null, dirty:false, changedAt:0 }); saveMeta();
+  if (hadSave) { setProfile(null); store.set('profile', profile); afterProfileSwap(); }
+}
+async function bootCloud(){
+  if (!cloudOn()) return;
+  $('mAccount').hidden = false; renderAccount();
+  let createClient;
+  try { ({ createClient } = await import(SUPABASE_JS)); } catch(e) { acct.status = "Couldn't load sign-in. Check your connection."; renderAccount(); return; }
+  acct.sb = createClient(CLOUD.url, CLOUD.key, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'pkce', storageKey:'starlane:auth' } });
+  acct.sb.auth.onAuthStateChange((ev, session) => {
+    const u = session ? session.user : null;
+    if (ev === 'SIGNED_OUT') { const was = acct.user; signedOutReset(); if (was) toast('Signed out'); renderAccount(); return; }
+    if (u && (!acct.user || acct.user.id !== u.id)) {
+      acct.user = u; acct.status = '';
+      if (/[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname);   // back from the Google redirect
+      setTimeout(pullSave, 0);   // supabase-js: don't call it again from inside this callback
+    } else if (u) acct.user = u;
+    renderAccount();
+  });
+  addEventListener('visibilitychange', () => {
+    if (document.hidden) pushSave();
+    else if (acct.user && game.state === 'menu' && Date.now() - acct.pullAt > 15000) pullSave();
+  });
+}
+function renderAccount(){
+  if (!cloudOn()) return;
+  const u = acct.user, md = u ? u.user_metadata || {} : {}, name = md.full_name || md.name || (u && u.email) || '', pic = md.avatar_url || md.picture || '';
+  const link = $('mAccount'); link.classList.toggle('in', !!u);
+  link.querySelector('.dot').hidden = !!(u && pic);
+  let img = link.querySelector('img');
+  if (u && pic) { if (!img) { img = document.createElement('img'); img.alt = ''; img.referrerPolicy = 'no-referrer'; link.prepend(img); } img.src = pic; } else if (img) img.remove();
+  setText('mAccountT', u ? (name.split(' ')[0] || 'Account') + ' →' : 'Sign in to save progress →');
+  $('acPick').hidden = !acct.pick; $('acIn').hidden = !u || !!acct.pick; $('acOut').hidden = !!u;
+  $('acTitle').textContent = acct.pick ? 'Pick a save' : u ? 'Your account' : 'Save your progress';
+  if (acct.pick) { setText('acCloudSum', saveSummary(acct.pick.data)); setText('acLocalSum', saveSummary(profile)); }
+  if (u) {
+    setText('acName', name); setText('acEmail', u.email || ''); $('acPic').src = pic; $('acPic').hidden = !pic;
+    setText('acSync', acct.err ? "Couldn't reach the save server. It will keep trying." : acct.meta.dirty ? 'Saving…' : acct.meta.rev ? 'Coins, ships and upgrades are saved to your account.' : '');
+  }
+  setText('acStatus', acct.status);
+}
+$('mAccount').onclick = () => { showPanel('account'); renderAccount(); };
+$('acBack').onclick = () => { if (acct.pick) { acct.sb.auth.signOut(); } showPanel('menu'); };   // leaving the choice cancels the sign-in
+// Sign-in goes through Google's own page and comes back here (more reliable than Google's in-page button, which
+// fails silently in browsers that block its popup or third-party sign-in).
+$('acRedirect').onclick = async () => {
+  if (!acct.sb) { acct.status = 'Still connecting, try again in a moment.'; renderAccount(); return; }
+  acct.status = 'Opening Google…'; renderAccount();
+  const { error } = await acct.sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:location.origin + location.pathname } });
+  if (error) { acct.status = 'Sign-in failed: ' + error.message; renderAccount(); }
+};
+$('acKeepCloud').onclick = () => { const r = acct.pick; acct.pick = null; applyCloud(r); toast('Loaded your account progress'); renderAccount(); };
+$('acKeepLocal').onclick = () => { const r = acct.pick; acct.pick = null; Object.assign(acct.meta, { uid:acct.user.id, rev:r.updated_at, dirty:true }); saveMeta(); pushSave(); toast('Saved this browser\'s progress to your account'); renderAccount(); };
+$('acSignOut').onclick = async () => { await pushSave(); await acct.sb.auth.signOut(); };
+$('acDelete').onclick = async () => {
+  if (!confirm('Delete your Starlane account and its saved progress? This can\'t be undone. This browser goes back to a fresh guest save.')) return;
+  const { error } = await acct.sb.rpc('delete_my_account');
+  if (error) { acct.status = "Couldn't delete the account: " + error.message; renderAccount(); return; }
+  await acct.sb.auth.signOut({ scope:'local' }); toast('Account deleted');
+};
 
 /* ================= HANGAR ================= */
 let hangarTab = 'ship';
@@ -3972,6 +4149,7 @@ resetShip(20, 60);
 applyTouchPos();
 showPanel('menu');
 requestAnimationFrame(tick);
+bootCloud();
 window.__starlane = { THREE, renderer, scene, camera, composer, game, ship, cam, profile, settings, MP, lock, get course(){ return course; }, get ST(){ return ST; },
-  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, startWarp, startExplore, openTrial, startTrial };
+  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, startWarp, startExplore, openTrial, startTrial };
 </script>

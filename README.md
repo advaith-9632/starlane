@@ -60,6 +60,24 @@ There are nine skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Crim
 **Graphics**: *Auto* (default) starts on High and steps down if the game runs under 50 fps. *Balanced*, *Low* and *Lowest* lower the resolution; *Lowest* also turns off the glow. *Show frame rate* puts an FPS counter in the corner.
 Steering sensitivity, music and effects volume are in the same settings panel.
 
+## Accounts and cloud saves
+
+Signing in is optional. Guests play exactly as before, with progress kept in the browser. Signing in with Google (menu → *Sign in to save progress*) stores coins, ships, upgrades, weapon and paint in the player's account, so they carry over to every device. If a browser already has guest progress and the account has a different save, the game asks which one to keep. *Delete account* removes the login and the save.
+
+Best times and ghosts are still kept per browser for now.
+
+How it's wired:
+
+| Piece | Where |
+| --- | --- |
+| Database and login | Supabase project "Starlane" (`xkifjusmjehfmwizlvvm`), free plan. Schema in `supabase/schema.sql` |
+| Google sign-in | Google Cloud project "Starlane" (`starlane-516412`), OAuth client "Starlane web", published to production. Only name, email and picture are requested |
+| Allowed return addresses | Supabase → Authentication → URL Configuration: the live site and `http://localhost:8137` |
+
+The Supabase address and publishable key are in `index.html` (`CLOUD`). That key is meant to be public: row-level security means each player can only read and write their own save. The Google client secret lives only in Supabase (Authentication → Sign In / Providers → Google).
+
+Sign-in goes through Google's normal page and back (a redirect), because Google's in-page button fails silently in browsers that block its popup. The catch is that Google's page names the Supabase address rather than "Starlane"; a Supabase custom domain (paid add-on) would fix that.
+
 ## Running it locally
 
 It's a single `index.html` with no build step. Three.js loads from a CDN, so you need to be online.
