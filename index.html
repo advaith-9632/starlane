@@ -2127,11 +2127,11 @@ function updatePickups(T){
 /* ---------- guide: a bright stream of particles flowing from your nose into the next ring ---------- */
 const GUIDE_N = 360;
 const guidePos = new Float32Array(GUIDE_N*3), guideCol = new Float32Array(GUIDE_N*3);
-const guideSeed = Array.from({ length:GUIDE_N }, () => ({ u:Math.random(), a:Math.random()*Math.PI*2, r:Math.pow(Math.random(), 2.2)*1.3, w:0.7 + Math.random()*0.6, tw:Math.random()*6 }));
+const guideSeed = Array.from({ length:GUIDE_N }, () => ({ u:Math.random(), a:Math.random()*Math.PI*2, r:Math.pow(Math.random(), 1.5)*2.9, w:0.7 + Math.random()*0.6, tw:Math.random()*6 }));
 const guideGeo = new THREE.BufferGeometry();
 guideGeo.setAttribute('position', new THREE.BufferAttribute(guidePos, 3).setUsage(THREE.DynamicDrawUsage));
 guideGeo.setAttribute('color', new THREE.BufferAttribute(guideCol, 3).setUsage(THREE.DynamicDrawUsage));
-const guidePts = new THREE.Points(guideGeo, new THREE.PointsMaterial({ size:1.5, map:glowTex, vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }));
+const guidePts = new THREE.Points(guideGeo, new THREE.PointsMaterial({ size:1.85, map:glowTex, vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }));
 guidePts.frustumCulled = false; guidePts.visible = false; scene.add(guidePts);
 const guideF = newFrame(), guideC = new THREE.Color();
 function updateGuide(T, ng){
@@ -2146,7 +2146,7 @@ function updateGuide(T, ng){
     guidePos[j]   = F.pos.x + F.right.x*Math.cos(a)*sd.r + F.up.x*Math.sin(a)*sd.r;
     guidePos[j+1] = F.pos.y + F.right.y*Math.cos(a)*sd.r + F.up.y*Math.sin(a)*sd.r;
     guidePos[j+2] = F.pos.z + F.right.z*Math.cos(a)*sd.r + F.up.z*Math.sin(a)*sd.r;
-    const k = 2.2*clamp(d/30, 0, 1)*clamp((len - d)/14, 0, 1)*(0.75 + 0.25*Math.sin(T*5 + sd.tw))*sd.w;
+    const k = 2.9*clamp(d/30, 0, 1)*clamp((len - d)/14, 0, 1)*(0.75 + 0.25*Math.sin(T*5 + sd.tw))*sd.w;
     guideCol[j] = base.r*k; guideCol[j+1] = base.g*k; guideCol[j+2] = base.b*k;
   }
   guideGeo.attributes.position.needsUpdate = true; guideGeo.attributes.color.needsUpdate = true;
@@ -3840,7 +3840,7 @@ function endWarp(msg){
   ship.v = Math.min(ship.v, ST.vboost*1.15); ship.burst = 50;
   if (msg) toast(msg);
 }
-const warpSpeed = () => game.mode === 'explore' ? 2400 : 650;
+const warpSpeed = () => game.mode === 'explore' ? 2400 : 2500/3.6;   // on a track: 2500 km/h
 
 function collect(p){
   p.alive = false;
@@ -3982,7 +3982,7 @@ function physics(dt, inp){
   if (ship.stall > 0) a -= ship.v*1.2;
   ship.v = Math.max(0, ship.v + a*dt);
   if (W) {   // warp overrides the engine: spool down, then punch to warp speed, then bleed off
-    if (W.phase === 'jump') ship.v += (warpSpeed() - ship.v)*damp(2.2, dt);
+    if (W.phase === 'jump') ship.v += (warpSpeed() - ship.v)*damp(3.2, dt);
     else if (W.phase === 'exit') ship.v += (ST.vboost - ship.v)*damp(4, dt);
   }
   if (st === 'countdown') ship.v = 0;
