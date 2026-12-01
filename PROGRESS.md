@@ -153,3 +153,6 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
   Measured over 12 s: largest per-50 ms change 0.14 m in offset and 1.2 degrees in angle.
 - Loop speed: LOOP_SPEED raised to 750 km/h, and boost now pushes inside a loop up to that cap (before, no boost inside meant speed sagged
   to ~550). Tested: entered at 1370 km/h, held 745-756 km/h round the loop on boost, stayed on the lane.
+- Cinematic camera v2: the look target used to lag ~60 m behind a boosting ship, so it slid out of frame. Now the camera looks straight at
+  the ship, sits ~55 m away ahead of it, swinging slowly from front-left round the front to front-right, with its offset relative to the ship
+  (so speed can't leave it behind). Tested at 1368 km/h: ship within 7 degrees of centre, 40-62 m away.
