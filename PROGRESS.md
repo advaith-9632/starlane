@@ -98,3 +98,18 @@
 1. Test on a real iPad, and test the multiplayer collision toggle with two devices.
 2. Push the branch and merge to main (only when asked).
 Not started (on hold): login/accounts, monetisation, leaderboards.
+
+## Dec 2026: Sovereign redesign, tiered shapes, staff cosmetics
+- Sovereign rebuilt as a slim lathe needle (gold chines, collar, swept dorsal blade, twin tucked engines). Stats are the best of
+  any class: agility 1.5, speed 1.14, acc 1.3, boostAcc 1.3, shield 1.45, armor 0.6, R 1.8, mass 1.9, crush. No bolt-on upgrade
+  parts; warp arms hidden until the drive charges (B.tuck). Boost rig is rigLances (four gold lances that telescope out and fan into an X).
+- Sonic boom removed (vapour cone, shock rings, updateSonic, the ignition boom).
+- Victory rolls: TRICKS table (aileron, barrel, fourPoint, hop, corkscrew, pirouette, wave), random each time, never the same
+  twice in a row, random direction, doubled at the finish (wave excluded there). Offsets move SHIP.hullG; yaw/pitch/roll go on shipRoot.
+- Staff paints with finishes via paintMat(): obsidian, midnight (clearcoat), royal, rosegold, titanium (metal), opal (iridescent), magma (emissive).
+  Staff glows: solar, plasma, inferno, ice, emerald, and animated aurora / heartbeat (applyTrim re-runs for any string trim).
+- Shape tiers (SHAPE_TIERS): common Dart 0 / Manta 400 / Needle 400 / Arrow 700; rare Halo 1500 / Raptor 1500 / Trident 2000 / Swallow 2200;
+  epic Twin 5000 / Starburst 6000 / Gull 7500; legendary Phoenix 15000 / Seraph 22000 (+ staff Cross, Scythe). Hangar groups them with tier colours.
+- settings.autoFireDesk (default off): auto-fire for keyboard, mouse and controller. Autopilot never auto-fires.
+- Tested in the preview with a faked admin role: every class x shape and every new paint builds without errors, tricks vary,
+  boost lances deploy, PC auto-fire shoots locked rocks. Not tested: signed in as the real admin, iPad.

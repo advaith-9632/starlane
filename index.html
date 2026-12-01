@@ -321,6 +321,11 @@ body.touch #mpList{top:calc(242px + var(--st));right:auto;left:var(--sl)}
 .sw{display:flex;flex-direction:column;align-items:center;gap:5px;width:72px;padding:9px 4px 8px;border-radius:12px;border:1px solid var(--faint);background:rgba(255,255,255,.03);cursor:pointer;font-size:11px;font-weight:600}
 .sw i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:block}
 .sw svg{width:34px;height:34px;color:var(--ink)}
+.tier-h{font-family:var(--f-mono);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:12px 0 7px}
+.tier-h.t-common{color:#aab3c0}.tier-h.t-rare{color:#5fb2ff}.tier-h.t-epic{color:#c38bff}.tier-h.t-legendary{color:#ffb84a}
+.sw.t-rare{border-color:rgba(95,178,255,.35)}
+.sw.t-epic{border-color:rgba(195,139,255,.45);background:rgba(195,139,255,.07)}
+.sw.t-legendary{border-color:rgba(255,184,74,.55);background:linear-gradient(180deg,rgba(255,184,74,.13),rgba(255,255,255,.02));box-shadow:inset 0 0 14px rgba(255,184,74,.14)}
 .sw.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .sw small{font-family:var(--f-mono);font-size:10px;color:#ffd27a}
 .slider{display:grid;grid-template-columns:1fr minmax(90px,140px) 46px;align-items:center;gap:10px;font-size:13.5px}
@@ -618,6 +623,8 @@ body.touch #mpList{top:calc(242px + var(--st));right:auto;left:var(--sl)}
     <div class="row"><button class="btn" id="tlEdit">Move and resize buttons</button><button class="btn" id="tlResetPos">Reset buttons</button></div>
   </div>
   <div id="ctlKeys" class="ctl-sec">
+    <span class="lbl">Guns</span>
+    <label class="toggle"><input type="checkbox" id="autoFireDesk"><span>Auto-fire at locked targets (keyboard, mouse and controller)</span></label>
     <span class="lbl">Mouse</span>
     <label class="toggle"><input type="checkbox" id="mouseFly"><span>Steer with the mouse</span></label>
     <p class="tag small">Click the game during a run to grab the mouse. Move it to turn and climb, left click fires, right click boosts, middle click warps. Esc lets go and pauses.</p>
@@ -1046,8 +1053,8 @@ const CLASSES = {
   // staff-only: Phantom for every developer, Sovereign for the admin alone
   phantom:   { name:'Phantom', tier:'Developer', staff:'developer', cost:0, desc:'Developer-only stealth interceptor: a faceted hull with glowing seams. Fast and sharp, and its boost vanes splay out of the tail in an X.',
     agility:1.25, speed:1.1, acc:1.2, boostAcc:1.15, shield:1.0, armor:1.1, R:2.1, scale:0.95, mass:0.9, crush:false, bars:[5,4,3,2] },
-  sovereign: { name:'Sovereign', tier:'Admin', staff:'admin', cost:0, desc:'The admin flagship: a gold crown and halo, quick for its size, tough, and it rams through rocks. A ring of six boosters unfolds and orbits the hull.',
-    agility:1.1, speed:1.12, acc:1.15, boostAcc:1.2, shield:1.4, armor:0.7, R:2.8, scale:1.15, mass:1.4, crush:true, bars:[5,4,5,5] },
+  sovereign: { name:'Sovereign', tier:'Admin', staff:'admin', cost:0, desc:'The admin flagship: a long, needle-thin gold-trimmed hull. Fastest, most agile and toughest ship in the fleet, with the strongest shields, and it rams through rocks. Four gold lances slide out of the tail and fan into an X to boost.',
+    agility:1.5, speed:1.14, acc:1.3, boostAcc:1.3, shield:1.45, armor:0.6, R:1.8, scale:1, mass:1.9, crush:true, bars:[5,5,5,5] },
 };
 const CRUSH_R = 22;   // heavy ships smash through any rock smaller than this
 const WEAPONS = {
@@ -1060,13 +1067,27 @@ const PAINTS = [
   { id:'crimson', name:'Crimson', c:0xb3202e, cost:150 }, { id:'cobalt', name:'Cobalt', c:0x2253c9, cost:150 },
   { id:'jade', name:'Jade', c:0x1f9e7a, cost:150 }, { id:'violet', name:'Violet', c:0x6b3fd1, cost:150 },
   { id:'gold', name:'Gold', c:0xc9a24a, cost:250 },
-  { id:'chrome', name:'Chrome', c:0xf4f6fa, cost:0, staff:true, chrome:true },
+  { id:'chrome', name:'Chrome', c:0xf4f6fa, cost:0, staff:true, finish:'chrome' },
+  // more staff-only paints, each with its own finish
+  { id:'obsidian', name:'Obsidian', c:0x0b0c11, cost:0, staff:true, finish:'gloss' },
+  { id:'midnight', name:'Midnight', c:0x16205a, cost:0, staff:true, finish:'gloss' },
+  { id:'royal', name:'Royal gold', c:0xe2b04a, cost:0, staff:true, finish:'metal' },
+  { id:'rosegold', name:'Rose gold', c:0xd9998a, cost:0, staff:true, finish:'metal' },
+  { id:'titanium', name:'Titanium', c:0x8f97a3, cost:0, staff:true, finish:'metal' },
+  { id:'opal', name:'Opal', c:0xdfe4f2, cost:0, staff:true, finish:'opal', sw:'linear-gradient(135deg,#f3d9ff,#c9f3ff 40%,#fff2c4 70%,#ffd0e8)' },
+  { id:'magma', name:'Magma', c:0x2a0c08, cost:0, staff:true, finish:'magma', sw:'radial-gradient(circle at 40% 40%,#ff7a2a,#7a1a08 55%,#1a0604)' },
 ];
 const TRIMS = [
   { id:'sky', name:'Match sky', c:null, cost:0 }, { id:'pink', name:'Pink', c:0xff4fd8, cost:100 },
   { id:'cyan', name:'Cyan', c:0x4ff3ff, cost:100 }, { id:'lime', name:'Lime', c:0x9dff5a, cost:100 },
   { id:'amber', name:'Amber', c:0xffa53a, cost:100 }, { id:'white', name:'White', c:0xffffff, cost:100, staff:true },
   { id:'prism', name:'Prism', c:'prism', cost:0, staff:true },
+  // more staff-only engine glows (aurora and heartbeat are animated)
+  { id:'solar', name:'Solar gold', c:0xffc23a, cost:0, staff:true }, { id:'plasma', name:'Plasma', c:0x9a5cff, cost:0, staff:true },
+  { id:'inferno', name:'Inferno', c:0xff2e14, cost:0, staff:true }, { id:'ice', name:'Ice', c:0xb4ecff, cost:0, staff:true },
+  { id:'emerald', name:'Emerald', c:0x22ff9c, cost:0, staff:true },
+  { id:'aurora', name:'Aurora', c:'aurora', cost:0, staff:true, sw:'linear-gradient(90deg,#22ffb0,#3bb8ff,#9a5cff,#22ffb0)' },
+  { id:'heartbeat', name:'Heartbeat', c:'heartbeat', cost:0, staff:true, sw:'radial-gradient(circle,#fff 0 18%,#ff2e14 40%,#ffb02e 75%)' },
 ];
 const CHROME_HEX = 0xf4f6fa;
 const HULL_SHAPES = {
@@ -1089,7 +1110,21 @@ HULL_SHAPES.trident = { name:'Trident', cost:350, kind:'trident', fin:[2,0.5], p
   icon:'<path d="M0,-3 L0.4,-1 L0.45,2 L-0.45,2 L-0.4,-1Z"/><path d="M0.4,0.1 L1.9,-0.4 L1.9,0.5 L0.45,1.2Z M-0.4,0.1 L-1.9,-0.4 L-1.9,0.5 L-0.45,1.2Z"/><rect x="1.75" y="-3.2" width="0.32" height="4.2" rx="0.15"/><rect x="-2.07" y="-3.2" width="0.32" height="4.2" rx="0.15"/>' };
 HULL_SHAPES.starburst = { name:'Starburst', cost:450, kind:'starburst', fin:[2,0.5], pts:[[0,3],[0.5,1],[2.4,-0.3],[2.6,-0.6],[1.4,-0.5],[0.6,-1.2],[0.5,-2]],
   icon:'<path d="M0,-3 L0.45,-1 L0.5,2 L-0.5,2 L-0.45,-1Z"/><path d="M0.5,0.1 L2.5,0.3 L2.6,0.6 L0.5,1.1Z M-0.5,0.1 L-2.5,0.3 L-2.6,0.6 L-0.5,1.1Z M0.5,-0.3 L1.4,-0.75 L1.55,-0.45 L0.5,0.4Z M-0.5,-0.3 L-1.4,-0.75 L-1.55,-0.45 L-0.5,0.4Z M0.5,0.7 L1.4,1.35 L1.25,1.6 L0.5,1.3Z M-0.5,0.7 L-1.4,1.35 L-1.25,1.6 L-0.5,1.3Z"/>' };
-const HULLS = Object.entries(HULL_SHAPES).map(([id, h]) => ({ id, name:h.name, cost:h.cost, staff:h.staff }));
+// newer shapes: two more one-piece outlines, then gull wings and the two legendaries
+HULL_SHAPES.arrow = { name:'Arrow', cost:0, pts:[[0,3.7],[0.25,2.9],[0.5,1.6],[0.66,0.2],[1.95,-1.75],[2.02,-2.25],[1.05,-1.95],[0.7,-2.15]], fin:[1.92,1.9] };
+HULL_SHAPES.swallow = { name:'Swallow', cost:0, pts:[[0,3.2],[0.3,2.5],[0.6,1.3],[0.85,0.3],[2.55,-1.1],[2.75,-2.7],[2.25,-2.4],[1.3,-1.5],[0.85,-1.75],[0.72,-2.1]], fin:[2.55,2.1] };
+HULL_SHAPES.gull = { name:'Gull', cost:0, kind:'gull', fin:[2,0.5], pts:[[0,3],[0.5,1],[1.7,0.4],[2.9,-0.4],[2.9,-0.9],[0.6,-1.4],[0.5,-2]], icon:"<path d=\"M0,-3.2 L0.45,-1.2 L0.5,2 L-0.5,2 L-0.45,-1.2Z\"/><path d=\"M0.45,-0.5 L1.7,-0.1 L2.9,0.6 L2.9,0.95 L1.7,0.75 L0.5,0.9Z M2.75,-0.4 L3.05,-0.4 L3.05,1.2 L2.75,1.2Z\"/><g transform=\"scale(-1,1)\"><path d=\"M0.45,-0.5 L1.7,-0.1 L2.9,0.6 L2.9,0.95 L1.7,0.75 L0.5,0.9Z M2.75,-0.4 L3.05,-0.4 L3.05,1.2 L2.75,1.2Z\"/></g>" };
+HULL_SHAPES.phoenix = { name:'Phoenix', cost:0, kind:'phoenix', fin:[2,0.5], pts:[[0,3],[0.5,0.6],[3,-0.8],[2.4,-1.6],[1.8,-2.2],[0.6,-1.6],[0.5,-2]], icon:"<path d=\"M0,-3.2 L0.45,-1.2 L0.5,2 L-0.5,2 L-0.45,-1.2Z\"/><path d=\"M0.5,-0.4 L1.8,0 L3.1,0.9 L2.9,1.1 L1.6,0.6 L0.5,0.3Z M0.5,0.1 L1.5,0.6 L2.5,1.6 L2.3,1.75 L1.3,1.1 L0.5,0.7Z M0.5,0.6 L1.2,1.1 L1.8,2.2 L1.6,2.3 L1,1.6 L0.5,1.2Z\"/><g transform=\"scale(-1,1)\"><path d=\"M0.5,-0.4 L1.8,0 L3.1,0.9 L2.9,1.1 L1.6,0.6 L0.5,0.3Z M0.5,0.1 L1.5,0.6 L2.5,1.6 L2.3,1.75 L1.3,1.1 L0.5,0.7Z M0.5,0.6 L1.2,1.1 L1.8,2.2 L1.6,2.3 L1,1.6 L0.5,1.2Z\"/></g><path d=\"M0,2 L0.35,2.9 L0,2.6 L-0.35,2.9Z\"/>" };
+HULL_SHAPES.seraph = { name:'Seraph', cost:0, kind:'seraph', fin:[2,0.5], pts:[[0,3],[0.5,1],[2.4,2],[3,-0.4],[2,-1.9],[0.6,-1.4],[0.5,-2]], icon:"<path d=\"M0,-3.2 L0.45,-1.2 L0.5,2 L-0.5,2 L-0.45,-1.2Z\"/><path d=\"M0.5,-0.9 Q1.6,-1.6 2.4,-2 L2.3,-1.65 Q1.5,-0.9 0.5,-0.4Z M0.5,-0.2 Q1.8,-0.3 3.05,0.4 L2.9,0.65 Q1.6,0.3 0.5,0.4Z M0.5,0.7 Q1.4,1 2.1,1.9 L1.9,2.05 Q1.2,1.3 0.5,1.2Z\"/><g transform=\"scale(-1,1)\"><path d=\"M0.5,-0.9 Q1.6,-1.6 2.4,-2 L2.3,-1.65 Q1.5,-0.9 0.5,-0.4Z M0.5,-0.2 Q1.8,-0.3 3.05,0.4 L2.9,0.65 Q1.6,0.3 0.5,0.4Z M0.5,0.7 Q1.4,1 2.1,1.9 L1.9,2.05 Q1.2,1.3 0.5,1.2Z\"/></g>" };
+// Shape tiers: each one up costs a lot more. Cross and Scythe stay staff-only.
+const SHAPE_TIERS = [['common', 'Common'], ['rare', 'Rare'], ['epic', 'Epic'], ['legendary', 'Legendary']];
+for (const [id, tier, cost] of [
+  ['dart', 'common', 0], ['manta', 'common', 400], ['needle', 'common', 400], ['arrow', 'common', 700],
+  ['halo', 'rare', 1500], ['raptor', 'rare', 1500], ['trident', 'rare', 2000], ['swallow', 'rare', 2200],
+  ['twin', 'epic', 5000], ['starburst', 'epic', 6000], ['gull', 'epic', 7500],
+  ['phoenix', 'legendary', 15000], ['seraph', 'legendary', 22000], ['cross', 'legendary', 0], ['scythe', 'legendary', 0],
+]) Object.assign(HULL_SHAPES[id], { tier, cost });
+const HULLS = Object.entries(HULL_SHAPES).map(([id, h]) => ({ id, name:h.name, cost:h.cost, staff:h.staff, tier:h.tier || 'common' }));
 const PROFILE0 = () => ({ coins:0, up:{}, owned:['blaster','pearl','sky','dart','striker'], weapon:'blaster', paint:'pearl', trim:'sky', hull:'dart', cls:'striker', name:'' });
 // Swap the whole save in place (the profile object is shared everywhere), then fix up old or odd saves.
 function setProfile(data){
@@ -1670,7 +1705,7 @@ function upgradeParts(cat, k, G){
 /* ---------- ship design ----------
    The class sets the body (fuselage, engines, boost rig). The shape sets the wings. Every ship also carries the warp rig. */
 const WING_CLASS = { striker:{ span:1, thick:1, W:1, L:1, depth:0.26 }, wraith:{ span:1.08, thick:0.6, W:0.86, L:1.06, depth:0.14 }, bulwark:{ span:0.95, thick:1.35, W:1.12, L:0.95, depth:0.34 },
-  phantom:{ span:1.05, thick:0.7, W:0.95, L:1.05, depth:0.16 }, sovereign:{ span:1.0, thick:1.15, W:1.05, L:1, depth:0.3 } };
+  phantom:{ span:1.05, thick:0.7, W:0.95, L:1.05, depth:0.16 }, sovereign:{ span:1.12, thick:0.55, W:0.92, L:1.12, depth:0.12 } };
 function panelGeo(pts, thick, bevel = 0.05){   // a flat wing panel from a top-view outline ([x, forward])
   const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
   return extrudeFlat(s, thick, bevel);
@@ -1827,6 +1862,48 @@ function buildWings(H, clsId, B, hull, g){
       addMesh(p, bg, hull); addMesh(p, edge, shipGlow, 0, 0.03, 0);
       fin(p, sgn, 0.28);   // blades flex up when you boost
     }
+  } else if (kind === 'gull') {   // epic: inner panels droop, outer panels sweep up to glowing tip pods
+    const inG = panelGeo([[0, 0.75], [1.25*s, 0.35], [1.25*s, -0.55], [0, -0.95]], th(0.08), 0.04);
+    const outG = panelGeo([[0, 0.35], [1.45*s, -0.25], [1.5*s, -0.6], [0, -0.55]], th(0.06), 0.03);
+    const pod = new THREE.CapsuleGeometry(0.11, 1.3, 4, 12); pod.rotateX(Math.PI/2);
+    for (const sgn of [-1, 1]) {
+      const p = sidePivot(g, sgn, sgn*B.bw*0.9, B.rootY, 0.35); p.rotation.z = -sgn*0.28;
+      addMesh(p, inG, hull);
+      const o = new THREE.Group(); o.position.set(1.22*s, 0, 0); o.rotation.z = 0.62; p.add(o);
+      addMesh(o, outG, hull);
+      addMesh(o, pod, darkMat, 1.47*s, 0, 0.3);
+      addMesh(o, new THREE.SphereGeometry(0.08, 10, 8), shipGlow, 1.47*s, 0, -0.45);
+      o.add(bar(new V3(0, 0.04, -0.36), new V3(1.45*s, 0.04, 0.24), 0.02, shipGlow));
+      fin(o, 1, 0.3);   // the outer panels lift further when you boost
+    }
+  } else if (kind === 'phoenix') {   // legendary: three swept feathers a side with glowing edges, plus three tail plumes
+    for (const sgn of [-1, 1]) {
+      const p = sidePivot(g, sgn, sgn*B.bw*0.85, B.rootY + 0.05, 0.05); p.rotation.z = sgn*0.1;
+      [[2.9, 0, 0], [2.4, -0.06, -0.32], [1.85, -0.12, -0.62]].forEach(([L, dy, yaw], i) => {
+        const L2 = L*s, f = new THREE.Group(); f.position.set(0, dy, i*0.28); f.rotation.y = yaw; p.add(f);
+        addMesh(f, panelGeo([[0, 0.3], [L2*0.55, -0.15], [L2, -0.95], [L2 - 0.18, -1.15], [L2*0.5, -0.75], [0, -0.35]], th(0.05), 0.025), hull);
+        f.add(bar(new V3(0, 0.035, -0.3), new V3(L2*0.55, 0.035, 0.15), 0.022, shipGlow));
+        f.add(bar(new V3(L2*0.55, 0.035, 0.15), new V3(L2, 0.035, 0.95), 0.022, shipGlow));
+        fin(f, 1, 0.1 + i*0.08);   // the feathers spread when you boost
+      });
+    }
+    const plume = panelGeo([[0, 0.3], [0.5, -0.4], [0.62, -1.35], [0.25, -0.65], [0, -0.3]], 0.04, 0.02);
+    for (const a of [-0.4, 0, 0.4]) {
+      const t = new THREE.Group(); t.position.set(0, B.rootY + 0.25, 1.35); t.rotation.z = a; g.add(t);
+      addMesh(t, plume, hull).rotation.z = Math.PI/2;
+      addMesh(t, new THREE.SphereGeometry(0.05, 8, 6), shipGlow, 0, 0.6, 1.3);
+      if (a) fin(t, -Math.sign(a), 0.25);
+    }
+  } else if (kind === 'seraph') {   // legendary: six curved wings in three stacked pairs with glowing edges; they fan open on boost
+    for (const sgn of [-1, 1]) [[0.55, 2.0, -0.55], [0, 2.6, 0.05], [-0.5, 1.8, 0.6]].forEach(([tilt, L, z], i) => {
+      const L2 = L*s, p = sidePivot(g, sgn, sgn*B.bw*0.8, B.rootY + 0.1 + tilt*0.25, z); p.rotation.z = sgn*tilt;
+      const sh = new THREE.Shape(); sh.moveTo(0, 0.45); sh.quadraticCurveTo(L2*0.6, 0.55, L2, -0.35); sh.lineTo(L2*0.92, -0.6);
+      sh.quadraticCurveTo(L2*0.5, -0.35, 0, -0.55); sh.lineTo(0, 0.45);
+      addMesh(p, extrudeFlat(sh, th(0.05), 0.025), hull);
+      addMesh(p, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new V3(0, 0.035, -0.45), new V3(L2*0.6, 0.035, -0.55), new V3(L2, 0.035, 0.35)), 24, 0.024, 5), shipGlow);
+      addMesh(p, new THREE.SphereGeometry(0.07, 10, 8), shipGlow, L2, 0, 0.35);
+      fin(p, tilt < 0 ? -sgn : sgn, i === 1 ? 0.1 : 0.32);
+    });
   }
   return fins;
 }
@@ -1937,7 +2014,8 @@ function buildWarpRig(g, B){
   ag.setAttribute('position', new THREE.BufferAttribute(arcPos, 3).setUsage(THREE.DynamicDrawUsage));
   const arcs = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false }));
   arcs.frustumCulled = false; arcs.visible = false; g.add(arcs);
-  return { spin, hinges, coils, tips, railMat, arcs, arcPos, ang:WR.STOW, vel:0, fired:false, parent:g };
+  rig.visible = !B.tuck;   // the Sovereign keeps its warp arms hidden inside the hull until the drive charges
+  return { rig, tuck:!!B.tuck, spin, hinges, coils, tips, railMat, arcs, arcPos, ang:WR.STOW, vel:0, fired:false, parent:g };
 }
 
 // ---- staff-only ships ----
@@ -1968,37 +2046,63 @@ function rigPhase(g, B){
   }
   return { nozzles, trail:[nozzles[0].anchor, nozzles[1].anchor], pose(dE){ for (const h of vanes) h.rotation.x = -0.8*dE; } };
 }
-// Sovereign (admin only): a crowned flagship with a glowing halo
+// Sovereign (admin only): a long, slim needle hull with gold chines, a swept dorsal blade and twin tucked engines
 function bodySovereign(g, hull){
-  const core = addMesh(g, new THREE.SphereGeometry(1, 36, 20), hull, 0, 0.18, -0.2); core.scale.set(0.95, 0.5, 2.7);
-  const canopy = addMesh(g, new THREE.SphereGeometry(1, 28, 18), glassMat, 0, 0.58, -1.2); canopy.scale.set(0.45, 0.3, 0.9);
-  const crown = addMesh(g, new THREE.TorusGeometry(0.5, 0.05, 8, 40), goldMat, 0, 0.72, -0.1); crown.rotation.x = Math.PI/2;
-  for (let i = 0; i < 6; i++) { const a = i/6*Math.PI*2; addMesh(g, new THREE.ConeGeometry(0.06, 0.34, 6), goldMat, Math.cos(a)*0.5, 0.88, -0.1 + Math.sin(a)*0.5); }
-  addMesh(g, new THREE.TorusGeometry(1.25, 0.05, 8, 64), shipGlow, 0, 0.25, 1.55);
-  for (const sgn of [-1, 1]) { addMesh(g, new THREE.BoxGeometry(0.06, 0.06, 3.2), goldMat, sgn*0.82, 0.22, -0.2); addMesh(g, new THREE.BoxGeometry(0.03, 0.03, 2.6), shipGlow, sgn*0.9, 0.32, -0.2); }
-  return { ENG:[[-0.72, 0.12], [0, 0.42], [0.72, 0.12]], bw:0.85, rootY:0.05, top:0.68, h:1.15, sw:1.5, pw:1.3, noseZ:-2.9, gun:[0.62, 0.0, -1.7], vaneY:0.62, rig:[0.2, 0.95, 0.5], arm:3.2 };
-}
-// Sovereign boost: a gold ring of six boosters unfolds round the hull and orbits as it fires
-function rigOrbit(g, B){
-  const ring = new THREE.Group(); ring.position.set(0, 0.2, 0.9); ring.visible = false; g.add(ring);
-  const spin = new THREE.Group(); ring.add(spin);
-  addMesh(spin, new THREE.TorusGeometry(1.55, 0.05, 8, 64), goldMat);
-  const nozzles = [];
-  for (let i = 0; i < 6; i++) {
-    const a = i/6*Math.PI*2, pod = new THREE.Group(); pod.position.set(Math.cos(a)*1.55, Math.sin(a)*1.55, 0); pod.scale.setScalar(0.62); spin.add(pod);
-    pod.add(new THREE.Mesh(BP.body, darkMat)); addMesh(pod, BP.band, goldMat, 0, 0, -0.1); addMesh(pod, BP.bell, metalMat, 0, 0, 0.72);
-    nozzles.push(boostNozzle(pod, 0.72, 1, 0.35));
+  const prof = [[0, -4.1], [0.08, -3.7], [0.2, -3.0], [0.33, -2.0], [0.45, -0.8], [0.5, 0.4], [0.47, 1.4], [0.4, 2.05], [0.34, 2.25]].map(([r, z]) => new THREE.Vector2(r, z));
+  const lg = new THREE.LatheGeometry(prof, 32); lg.rotateX(Math.PI/2);
+  const fus = addMesh(g, lg, hull, 0, 0.04, 0); fus.scale.set(1.18, 0.62, 1);
+  const canopy = addMesh(g, new THREE.SphereGeometry(1, 28, 16), glassMat, 0, 0.27, -1.7); canopy.scale.set(0.2, 0.15, 1.05);
+  const tip = addMesh(g, new THREE.ConeGeometry(0.06, 0.55, 12), goldMat, 0, 0.04, -4.3); tip.rotation.x = -Math.PI/2;
+  // gold chines running the length of the hull, with a glow line just above each
+  for (const sgn of [-1, 1]) {
+    const ch = addMesh(g, new THREE.BoxGeometry(0.05, 0.035, 3.6), goldMat, sgn*0.5, 0.03, -0.3); ch.rotation.y = sgn*0.055;
+    const gl = addMesh(g, new THREE.BoxGeometry(0.02, 0.02, 3.0), shipGlow, sgn*0.38, 0.21, -0.2); gl.rotation.y = sgn*0.04;
   }
-  return { nozzles, trail:[nozzles[0].anchor, nozzles[3].anchor], pose(dE, p, f, dt){
-    ring.visible = dE > 0.01; ring.scale.setScalar(Math.max(0.01, dE)); spin.rotation.z += dt*(0.6 + f*4.5);
+  // gold collar behind the cockpit: the last of the crown
+  const collar = addMesh(g, new THREE.TorusGeometry(1, 0.05, 8, 48), goldMat, 0, 0.06, -0.55); collar.scale.set(0.57, 0.36, 1);
+  // swept dorsal blade with a glowing leading edge
+  const blade = new THREE.Shape(); blade.moveTo(0, 0); blade.lineTo(1.7, 0); blade.lineTo(2.15, 0.62); blade.lineTo(1.75, 0.66); blade.lineTo(0, 0);
+  const bg = new THREE.ExtrudeGeometry(blade, { depth:0.05, bevelEnabled:true, bevelThickness:0.015, bevelSize:0.015, bevelSegments:1 });
+  bg.translate(0, 0, -0.025); bg.rotateY(-Math.PI/2);
+  addMesh(g, bg, hull, 0, 0.27, 0.15);
+  g.add(bar(new V3(0, 0.29, 0.15), new V3(0, 0.89, 2.3), 0.018, goldMat));
+  return { ENG:[[-0.4, 0.05], [0.4, 0.05]], bw:0.5, rootY:0.0, top:0.32, h:0.6, sw:0.85, pw:0.85, noseZ:-4.1, gun:[0.5, -0.06, -1.7], vaneY:0.3, rig:[0.04, 0.46, 0.26], arm:3.0, tuck:true };
+}
+// Sovereign boost: four gold lances slide out of the tail and fan into an X, each firing from its tip
+function rigLances(g, B){
+  const arms = [], nozzles = [];
+  const lance = new THREE.CylinderGeometry(0.05, 0.1, 1.5, 10); lance.rotateX(Math.PI/2); lance.translate(0, 0, 0.75);
+  const edge = new THREE.BoxGeometry(0.018, 0.018, 1.3); edge.translate(0, 0, 0.7);
+  for (const sgn of [-1, 1]) for (const up of [1, -1]) {
+    const piv = new THREE.Group(); piv.position.set(sgn*0.42, 0.05 + up*0.2, 1.7); g.add(piv);
+    const hinge = new THREE.Group(); hinge.visible = false; piv.add(hinge);
+    addMesh(hinge, lance, goldMat); addMesh(hinge, edge, shipGlow, 0, up*0.08, 0);
+    const tip = new THREE.Group(); tip.position.z = 1.5; hinge.add(tip);
+    nozzles.push(boostNozzle(tip, 0, 0.5, 0.35));
+    hinge.userData.sgn = sgn; hinge.userData.up = up; arms.push(hinge);
+  }
+  return { nozzles, trail:[nozzles[0].anchor, nozzles[2].anchor], pose(dE){
+    for (const h of arms) {
+      h.visible = dE > 0.01; h.scale.z = Math.max(0.01, Math.min(dE, 1.15));
+      h.rotation.y = h.userData.sgn*0.5*dE; h.rotation.x = -h.userData.up*0.42*dE;
+    }
   } };
 }
 
+// hull material for a paint colour; staff paints carry a special finish
+function paintMat(paint){
+  const fin = (PAINTS.find(p => p.c === paint) || {}).finish;
+  if (fin === 'chrome') return new THREE.MeshStandardMaterial({ color:paint, metalness:0.92, roughness:0.12, emissive:0x1a1d24 });
+  if (fin === 'metal') return new THREE.MeshStandardMaterial({ color:paint, metalness:0.95, roughness:0.2 });
+  if (fin === 'gloss') return new THREE.MeshPhysicalMaterial({ color:paint, metalness:0.35, roughness:0.32, clearcoat:1, clearcoatRoughness:0.05 });
+  if (fin === 'opal') return new THREE.MeshPhysicalMaterial({ color:paint, metalness:0.4, roughness:0.18, clearcoat:1, clearcoatRoughness:0.05, iridescence:1, iridescenceIOR:1.7, iridescenceThicknessRange:[200, 900] });
+  if (fin === 'magma') return new THREE.MeshStandardMaterial({ color:paint, metalness:0.5, roughness:0.4, emissive:0xff3a08, emissiveIntensity:0.35 });
+  return new THREE.MeshStandardMaterial({ color:paint, metalness:0.55, roughness:0.28 });
+}
 function buildHull(hullId, paint, clsId = 'striker', ups = null){
   const H = HULL_SHAPES[hullId] || HULL_SHAPES.dart, C = WING_CLASS[clsId] || WING_CLASS.striker;
   const hullG = new THREE.Group();
-  const hull = paint === CHROME_HEX ? new THREE.MeshStandardMaterial({ color:paint, metalness:0.92, roughness:0.12, emissive:0x1a1d24 })
-    : new THREE.MeshStandardMaterial({ color:paint, metalness:0.55, roughness:0.28 });
+  const hull = paintMat(paint);
   const B = ({ wraith:bodyWraith, bulwark:bodyBulwark, phantom:bodyPhantom, sovereign:bodySovereign }[clsId] || bodyStriker)(hullG, hull);
   const fins = buildWings(H, clsId, B, hull, hullG);
   const engGeo = new THREE.CylinderGeometry(0.36, 0.44, 1.7, 22); engGeo.rotateX(Math.PI/2);
@@ -2036,10 +2140,10 @@ function buildHull(hullId, paint, clsId = 'striker', ups = null){
     const rs = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xbfe3ff, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0 }));
     rs.position.set(sgn*Math.max(0.3, B.bw*0.7), 0.16, B.noseZ + 0.45); rs.scale.setScalar(0.9); hullG.add(rs); retro.push(rs);
   }
-  const boost = ({ wraith:rigHalo, bulwark:rigRack, phantom:rigPhase, sovereign:rigOrbit }[clsId] || rigPods)(hullG, B);
+  const boost = ({ wraith:rigHalo, bulwark:rigRack, phantom:rigPhase, sovereign:rigLances }[clsId] || rigPods)(hullG, B);
   const warp = buildWarpRig(hullG, B);
   const parts = [];
-  if (ups) {
+  if (ups && clsId !== 'sovereign') {   // the Sovereign stays clean: no bolt-on parts
     const G = { eng:ENG, w:B.pw, h:B.h, sw:B.sw, pts:H.pts.map(([x, y]) => [x*C.span, y]) };
     for (const u of UPGRADES) for (let k = 0; k < (ups[u.id] || 0); k++) for (const m of upgradeParts(u.id, k, G)) { hullG.add(m); parts.push(m); }
   }
@@ -2382,6 +2486,8 @@ function applyEnv(i){
 function applyTrim(){
   const t = TRIMS.find(x => x.id === profile.trim);
   if (t && t.c === 'prism') trimC.setHSL((uTime.value*0.07) % 1, 1, 0.58);   // staff-only: slowly cycles through the rainbow
+  else if (t && t.c === 'aurora') trimC.setHSL(0.42 + 0.33*(0.5 + 0.5*Math.sin(uTime.value*0.6)), 1, 0.56);   // teal to violet and back
+  else if (t && t.c === 'heartbeat') { const b = uTime.value % 1.1, k = Math.exp(-b*9) + 0.7*Math.exp(-Math.max(0, b - 0.22)*9)*(b > 0.22); trimC.setRGB(1, 0.18 + 0.5*Math.min(1, k), 0.08 + 0.35*Math.min(1, k)); }
   else if (t && t.c != null) trimC.set(t.c); else trimC.copy(accentC);
   shipGlow.color.copy(trimC).multiplyScalar(5);
   partGlow.color.copy(trimC).lerp(_whiteC, 0.25).multiplyScalar(1.5);
@@ -2443,7 +2549,7 @@ function loadBinds(){
   return b;
 }
 let binds = loadBinds();
-const settings = Object.assign({ invertY:false, touchLayout:'stick', sens:1, musicVol:0.6, sfxVol:0.8, touchPos:{}, autoFire:true, gfx:'auto', gfxAuto:3, showFps:false, mouseFly:true, touchAlpha:1 }, store.get('settings') || {});
+const settings = Object.assign({ invertY:false, touchLayout:'stick', sens:1, musicVol:0.6, sfxVol:0.8, touchPos:{}, autoFire:true, autoFireDesk:false, gfx:'auto', gfxAuto:3, showFps:false, mouseFly:true, touchAlpha:1 }, store.get('settings') || {});
 const saveSettings = () => store.set('settings', settings);
 const held = a => binds[a].some(c => c && keys.has(c));
 const actionFor = code => { for (const [a] of ACTIONS) if (binds[a].includes(code)) return a; return null; };
@@ -2986,6 +3092,7 @@ function renderControls(){
   }
   $('invertY').checked = settings.invertY;
   $('autoFire').checked = settings.autoFire;
+  $('autoFireDesk').checked = settings.autoFireDesk;
   $('mouseFly').checked = settings.mouseFly;
   $('touchAlpha').value = settings.touchAlpha; $('touchAlphaOut').textContent = Math.round(settings.touchAlpha*100) + '%';
   renderGfx();
@@ -3006,6 +3113,7 @@ $('ctlDone').onclick = closeControls;
 $('ctlReset').onclick = () => { binds = JSON.parse(JSON.stringify(DEFAULT_BINDS)); store.set('binds', binds); rebind = null; renderControls(); buildMenu(); toast('Keys reset to defaults'); };
 $('invertY').onchange = e => { settings.invertY = e.target.checked; saveSettings(); };
 $('autoFire').onchange = e => { settings.autoFire = e.target.checked; saveSettings(); syncUI(); };
+$('autoFireDesk').onchange = e => { settings.autoFireDesk = e.target.checked; saveSettings(); };
 const applyTouchAlpha = () => $('touch').style.setProperty('--ta', settings.touchAlpha);
 $('touchAlpha').oninput = e => { settings.touchAlpha = +e.target.value; $('touchAlphaOut').textContent = Math.round(settings.touchAlpha*100) + '%'; applyTouchAlpha(); saveSettings(); };
 $('mouseFly').onchange = e => { settings.mouseFly = e.target.checked; saveSettings(); if (!settings.mouseFly) { mouse.want = false; dropMouse(); } buildMenu(); };
@@ -3167,49 +3275,29 @@ $('acDelete').onclick = async () => {
 
 /* ================= STAFF: admin and developer accounts ================= */
 const STAFF_FX = [
-  { id:'boom', name:'Sonic boom', sw:'radial-gradient(circle,transparent 0 30%,#fff 34% 40%,transparent 44% 58%,rgba(190,220,255,.7) 62% 66%,transparent 70%)' },
   { id:'roll', name:'Victory rolls', sw:'conic-gradient(#fff,#888,#fff)' },
 ];
 const fxOn = k => isStaff() && !!(profile.fx || {})[k];
-const TRICK_T = 0.65;
-const doTrick = (n = 1) => { ship.trickN = n; ship.trickDur = ship.trickT = TRICK_T*(n > 1 ? 1.5 : 1); };
-// sonic boom: a vapour cone forms round the ship above ~900 km/h, and a shockwave ring bursts out when you pass
-// 1000 km/h (a smaller one every time the boost ignites)
-const vaporMat = new THREE.ShaderMaterial({ uniforms:{ uI:{ value:0 }, uT:uTime },
-  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
-  vertexShader:`varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv=uv; vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
-  fragmentShader:`uniform float uI,uT; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
-    void main(){ float f=pow(1.0-abs(dot(vN,vV)),1.4); float streak=0.55+0.45*sin(vUv.x*90.0+uT*26.0)*sin(vUv.x*37.0-uT*11.0);
-      float a=f*streak*smoothstep(0.0,0.3,vUv.y)*(1.0-vUv.y)*uI; gl_FragColor=vec4(vec3(0.82,0.9,1.0)*a*1.7,1.0); }` });
-const vapor = new THREE.Mesh((() => { const g = new THREE.ConeGeometry(3.3, 5.2, 56, 1, true); g.rotateX(-Math.PI/2); g.translate(0, 0.15, 0.4); return g; })(), vaporMat);
-vapor.visible = false; vapor.frustumCulled = false; shipRoot.add(vapor);
-const boomGeo = new THREE.TorusGeometry(1, 0.035, 8, 72);
-const booms = Array.from({ length:3 }, () => { const m = new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false }));
-  m.visible = false; m.frustumCulled = false; scene.add(m); return { m, life:0, max:0.7, size:1 }; });
-const sonic = { prevKmh:0 };
-function sonicBoom(size){
-  const b = booms.reduce((x, y) => x.life <= y.life ? x : y);
-  b.m.position.copy(ship.pos); b.m.quaternion.copy(shipRoot.quaternion); b.life = b.max = 0.7 + size*0.35; b.size = size; b.m.visible = true;
-  game.shake = Math.min(1, game.shake + 0.35*size); game.kick = Math.max(game.kick, 0.6*size);
-  if (size > 0.8) { sfx.speedRing(); game.flash = Math.max(game.flash, 0.18); }
-}
-function updateSonic(dt){
-  const on = fxOn('boom') && SHIP && playingNow();
-  const kmh = (ship.v + ship.burst)*3.6;
-  if (on && kmh >= 1000 && sonic.prevKmh < 1000 && !game.warp) sonicBoom(1);
-  sonic.prevKmh = kmh;
-  const vi = on && !game.warp ? clamp((kmh - 900)/450, 0, 1) : 0;
-  vaporMat.uniforms.uI.value += (vi - vaporMat.uniforms.uI.value)*damp(6, dt);
-  vapor.visible = vaporMat.uniforms.uI.value > 0.01 && cam.mode !== 1;
-  vapor.scale.setScalar(ST.scale*(1 + 0.04*Math.sin(uTime.value*40)));
-  for (const b of booms) {
-    if (b.life <= 0) { b.m.visible = false; continue; }
-    b.life -= dt; const u = 1 - Math.max(0, b.life)/b.max;
-    b.m.position.copy(ship.pos).addScaledVector(ship.fwd, 1.5 - u*3); b.m.quaternion.copy(shipRoot.quaternion);   // the shock rides with the ship
-    b.m.scale.setScalar((2.2 + (1 - Math.pow(1 - u, 2))*20*b.size)*ST.scale);
-    b.m.material.opacity = Math.pow(1 - u, 1.6)*0.95; b.m.material.color.setRGB(0.85, 0.92, 1).multiplyScalar(1.6);
-  }
-}
+// Victory manoeuvres: a random one each time (never the same twice in a row), in a random direction.
+// Each returns roll, pitch and yaw (radians) and a sideways / vertical hull offset for progress u (0..1).
+const TAU = Math.PI*2, ease = u => u*u*(3 - 2*u);
+const TRICKS = {
+  aileron:   { dur:0.65, f:(u, d, n) => ({ r:ease(u)*TAU*d*n }) },
+  barrel:    { dur:1.05, f:(u, d, n) => ({ r:ease(u)*TAU*d*n, y:1.5*Math.sin(Math.PI*u), p:0.12*Math.sin(Math.PI*u) }) },
+  fourPoint: { dur:1.15, f:(u, d, n) => { const q = u*4*n, k = Math.floor(q), fr = Math.min(1, (q - k)/0.55); return { r:(Math.min(k, 4*n) + (k < 4*n ? ease(fr) : 0))*Math.PI/2*d }; } },
+  hop:       { dur:0.95, f:(u, d, n) => ({ r:ease(u)*TAU*d*n, p:0.5*Math.sin(Math.PI*u), y:1.3*Math.sin(Math.PI*u) }) },
+  corkscrew: { dur:1.1,  f:(u, d, n) => ({ r:ease(u)*TAU*d*n, x:1.1*Math.sin(TAU*u*n)*d, y:0.9*(1 - Math.cos(TAU*u*n))*Math.sin(Math.PI*u) }) },
+  pirouette: { dur:1.0,  f:(u, d, n) => ({ w:ease(u)*TAU*d*n, r:0.35*Math.sin(Math.PI*u)*d }) },
+  wave:      { dur:1.0,  f:(u, d, n) => ({ r:0.75*Math.sin(u*Math.PI*(2 + n))*d*Math.sin(Math.PI*u) }) },
+};
+const TRICK_IDS = Object.keys(TRICKS);
+let lastTrick = '';
+const doTrick = (n = 1) => {
+  const pool = TRICK_IDS.filter(k => k !== lastTrick && (n === 1 || k !== 'wave'));
+  const k = pool[Math.floor(Math.random()*pool.length)]; lastTrick = k;
+  ship.trickK = k; ship.trickN = n; ship.trickDir = Math.random() < 0.5 ? -1 : 1;
+  ship.trickDur = ship.trickT = TRICKS[k].dur*(n > 1 ? 1.6 : 1);
+};
 // developer test switches (not saved)
 const dev = { god:false, infBoost:false };
 $('devGod').onchange = e => dev.god = e.target.checked;
@@ -3482,14 +3570,17 @@ function renderHangar(){
     const group = (title, list, cur, kind, sw) => `<div class="ctl-sec"><span class="lbl">${title}</span><div class="swatches">${list.filter(o => allowed(o)).map(o => {
       const own = owns(o.id);
       return `<button class="sw${cur === o.id ? ' on' : ''}" data-act="${kind}" data-id="${o.id}">${sw(o)}<span>${o.name}</span>${o.staff ? '<small class="dev">DEV</small>' : own ? '' : `<small>◈ ${o.cost}</small>`}</button>`; }).join('')}</div></div>`;
-    h += group('Shape', HULLS, profile.hull, 'hull', o => shapeSvg(o.id));
-    h += group('Hull paint', PAINTS, profile.paint, 'paint', o => `<i style="background:${hexStr(o.c)}"></i>`);
+    h += `<div class="ctl-sec"><span class="lbl">Shape</span>${SHAPE_TIERS.map(([t, name]) => {
+      const list = HULLS.filter(o => o.tier === t && allowed(o)); if (!list.length) return '';
+      return `<div class="tier-h t-${t}">${name}</div><div class="swatches">${list.map(o => `<button class="sw t-${t}${profile.hull === o.id ? ' on' : ''}" data-act="hull" data-id="${o.id}">${shapeSvg(o.id)}<span>${o.name}</span>${o.staff ? '<small class="dev">DEV</small>' : owns(o.id) ? '' : `<small>◈ ${o.cost.toLocaleString('en-GB')}</small>`}</button>`).join('')}</div>`;
+    }).join('')}</div>`;
+    h += group('Hull paint', PAINTS, profile.paint, 'paint', o => `<i style="background:${o.sw || hexStr(o.c)}"></i>`);
     if (isStaff()) {
       const fx = profile.fx || {};
       h += `<div class="ctl-sec"><span class="lbl">Staff effects</span><div class="swatches">${STAFF_FX.map(o =>
         `<button class="sw${fx[o.id] ? ' on' : ''}" data-act="fx" data-id="${o.id}"><i style="background:${o.sw}"></i><span>${o.name}</span><small class="dev">${fx[o.id] ? 'ON' : 'OFF'}</small></button>`).join('')}</div></div>`;
     }
-    h += group('Engine glow', TRIMS, profile.trim, 'trim', o => `<i style="background:${o.c == null ? 'conic-gradient(#ff4fd8,#ffa53a,#4ff3ff,#3dffb0,#ff4fd8)' : o.c === 'prism' ? 'linear-gradient(90deg,#ff4040,#ffd23b,#3bff8a,#3bd5ff,#b13bff)' : hexStr(o.c)}"></i>`);
+    h += group('Engine glow', TRIMS, profile.trim, 'trim', o => `<i style="background:${o.c == null ? 'conic-gradient(#ff4fd8,#ffa53a,#4ff3ff,#3dffb0,#ff4fd8)' : o.c === 'prism' ? 'linear-gradient(90deg,#ff4040,#ffd23b,#3bff8a,#3bd5ff,#b13bff)' : o.sw || hexStr(o.c)}"></i>`);
   }
   $('hgBody').innerHTML = h;
 }
@@ -4834,8 +4925,9 @@ function tick(now){
     updateGates();
     fireCd -= dt;
     updateLock(dt);
-    // auto-fire on touch screens (when switched on): shoot whatever is locked. Autopilot doesn't shoot, so it can't farm coins.
-    const autoFire = touchUI && game.lastInput === 'touch' && settings.autoFire;
+    // auto-fire (switched on separately for touch and for keyboard / mouse / controller): shoot whatever is locked.
+    // Autopilot never shoots, so it can't farm coins.
+    const autoFire = !game.autopilot && (game.lastInput === 'touch' ? touchUI && settings.autoFire : settings.autoFireDesk);
     if ((inp.fire || (autoFire && lock.rk && lock.t >= LOCK_TIME)) && playingNow() && !(game.warp && game.warp.phase === 'jump')) tryFire();
     updateBolts(dt);
     if (world) world.update(dt, T);
@@ -4849,13 +4941,15 @@ function tick(now){
   updatePickups(T);
 
   // ship transform
-  // staff victory roll: one full barrel roll (two at the finish), eased in and out
-  let trick = 0;
-  if (ship.trickT > 0) { ship.trickT = Math.max(0, ship.trickT - dt); const u = 1 - ship.trickT/ship.trickDur; trick = u*u*(3 - 2*u)*Math.PI*2*ship.trickN; }
-  shipRoot.quaternion.copy(ship.q).multiply(_oq.setFromAxisAngle(_oa.set(0, 0, 1), ship.roll + trick)).multiply(_oq2.setFromAxisAngle(_ob.set(1, 0, 0), ship.pitchKick));
+  // staff victory manoeuvre (see TRICKS): a different one each time, doubled at the finish
+  let tr = null;
+  if (ship.trickT > 0) { ship.trickT = Math.max(0, ship.trickT - dt); tr = TRICKS[ship.trickK || 'aileron'].f(1 - ship.trickT/ship.trickDur, ship.trickDir || 1, ship.trickN); }
+  shipRoot.quaternion.copy(ship.q);
+  if (tr && tr.w) shipRoot.quaternion.multiply(_oq.setFromAxisAngle(_oa.set(0, 1, 0), tr.w));
+  shipRoot.quaternion.multiply(_oq.setFromAxisAngle(_oa.set(0, 0, 1), ship.roll + (tr && tr.r || 0))).multiply(_oq2.setFromAxisAngle(_ob.set(1, 0, 0), ship.pitchKick + (tr && tr.p || 0)));
   ship.eul.setFromQuaternion(shipRoot.quaternion, 'YXZ');   // full attitude for ghosts and other racers
   shipRoot.position.copy(ship.pos);
-  SHIP.hullG.position.y = Math.sin(T*1.7)*0.05;
+  SHIP.hullG.position.set(tr && tr.x || 0, Math.sin(T*1.7)*0.05 + (tr && tr.y || 0), 0);
   shipRoot.updateMatrixWorld(true);
   ship.right.set(1,0,0).applyQuaternion(shipRoot.quaternion);
   const warpHot = game.warp && game.warp.phase !== 'exit';
@@ -4873,7 +4967,7 @@ function tick(now){
     const p = ship.podDeploy, c1 = 1.9, dE = p <= 0 ? 0 : 1 + (c1 + 1)*Math.pow(p - 1, 3) + c1*Math.pow(p - 1, 2);   // overshoot, then settle
     const R = SHIP.boost;
     if (firing && !ship.podLit) {   // ignition
-      ship.podLit = true; ship.burst += 14; if (fxOn('boom')) sonicBoom(0.55); game.shake = Math.min(1, game.shake + 0.3); game.kick = Math.max(game.kick, 0.55);
+      ship.podLit = true; ship.burst += 14; game.shake = Math.min(1, game.shake + 0.3); game.kick = Math.max(game.kick, 0.55);
       _tmpCol.copy(trimC).lerp(_whiteC, 0.5).multiplyScalar(3);
       for (const a of R.flash || R.trail) { a.getWorldPosition(_v); spawnFlash(_v, 7, _tmpCol); spawnSparks(_v, 26, 16, _tmpCol, 0.45); }
     }
@@ -5017,8 +5111,7 @@ function tick(now){
     $('progFill').style.width = (clamp(ship.s/course.finish, 0, 1)*100).toFixed(2) + '%';
   } else setText('dist', (ship.odo/1000).toFixed(2) + ' km');
   if (playing && frameN % 2 === 0) drawMap();
-  if (profile.trim === 'prism' && frameN % 2 === 1) applyTrim();
-  updateSonic(dt);
+  if (typeof (TRIMS.find(x => x.id === profile.trim) || {}).c === 'string' && frameN % 2 === 1) applyTrim();   // animated glows
   if (cam.mode === 1 && frameN % 3 === 0) drawStatus(boosting);
   const ngAll = playing ? nextGate() : null, ng = !game.hudHidden ? ngAll : null;
   // highlight the ring you're heading for, and pulse it
@@ -5084,6 +5177,7 @@ function updateWarpRig(dt, W, wc){
   const k = phase === 'jump' ? 420 : phase === 'charge' ? 160 : 90;
   R.vel += (tgt - R.ang)*k*dt; R.vel *= Math.exp(-dt*(phase === 'jump' ? 16 : 11)); R.ang += R.vel*dt;
   for (const h of R.hinges) h.rotation.x = R.ang;
+  if (R.tuck) R.rig.visible = !!phase || Math.abs(R.ang - WR.STOW) > 0.04;
   const spinV = phase === 'charge' ? 1 + wc*wc*12 : phase === 'jump' ? 16 : phase === 'exit' ? 10*(1 - ex) : 0;
   if (spinV > 0.05) R.spin.rotation.z += dt*spinV;
   else { const q = Math.PI, r = R.spin.rotation.z; R.spin.rotation.z += (Math.round(r/q)*q - r)*damp(5, dt); }   // settle back in line with the hull
@@ -5143,5 +5237,5 @@ requestAnimationFrame(tick);
 if (!acct.meta.uid) { social.roleKnown = true; enforceExclusive(); }   // guest save: no staff items
 bootCloud();
 window.__starlane = { THREE, renderer, scene, camera, composer, game, ship, cam, profile, settings, MP, lock, get course(){ return course; }, get ST(){ return ST; },
-  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, rebuildShip, get SHIPS(){ return SHIP; }, sonicBoom, vapor, vaporMat, startWarp, startExplore, openTrial, startTrial };
+  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, rebuildShip, get SHIPS(){ return SHIP; }, startWarp, startExplore, openTrial, startTrial };
 </script>
