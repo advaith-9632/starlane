@@ -87,14 +87,15 @@ body.cockpit #map, body.cockpit #hudBC, body.cockpit #hudBL{display:none}
 
 /* ---------- touch controls ---------- */
 #touch{position:fixed;inset:auto 0 0 0;height:0;pointer-events:none}
-#stick{position:absolute;left:var(--sl);bottom:calc(18px + var(--sb));width:156px;height:156px;border-radius:50%;pointer-events:auto;touch-action:none}
+#touch{--pk:1}
+#stick{position:absolute;left:var(--sl);bottom:calc(18px + var(--sb));width:calc(156px*var(--pk)*var(--s,1));height:calc(156px*var(--pk)*var(--s,1));border-radius:50%;pointer-events:auto;touch-action:none}
 #stick::before{content:"";position:absolute;inset:28%;border-radius:50%;border:1px dashed var(--faint)}
-#stickKnob{position:absolute;top:50%;left:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4)}
+#stickKnob{position:absolute;top:50%;left:50%;width:calc(62px*var(--pk)*var(--s,1));height:calc(62px*var(--pk)*var(--s,1));margin:calc(-31px*var(--pk)*var(--s,1)) 0 0 calc(-31px*var(--pk)*var(--s,1));border-radius:50%;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4)}
 #stick.on #stickKnob{background:color-mix(in srgb,var(--accent) 45%,transparent);border-color:var(--accent)}
 .stickHint{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;color:var(--mute)}
 #pedals{position:absolute;right:var(--sr);bottom:calc(18px + var(--sb));display:grid;grid-template-columns:auto auto;grid-template-areas:"fire boost" "brake gas";gap:10px;pointer-events:none}
-.pad{width:96px;height:84px;border-radius:20px;cursor:pointer;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;touch-action:none;color:var(--ink);pointer-events:auto;padding:0}
-.pad.small{width:64px;font-size:10px;letter-spacing:.06em}
+.pad{width:calc(96px*var(--pk)*var(--s,1));height:calc(84px*var(--pk)*var(--s,1));border-radius:calc(20px*var(--pk)*var(--s,1));cursor:pointer;font-family:var(--f-mono);font-size:max(9px,calc(11px*var(--pk)*var(--s,1)));letter-spacing:.12em;text-transform:uppercase;touch-action:none;color:var(--ink);pointer-events:auto;padding:0}
+.pad.small{width:calc(64px*var(--pk)*var(--s,1));font-size:10px;letter-spacing:.06em}
 .pad.fire{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
 .pad.on{background:color-mix(in srgb,var(--accent) 40%,transparent);border-color:var(--accent)}
 #tFire{grid-area:fire} #tBoost{grid-area:boost} #tBrake{grid-area:brake} #tGas{grid-area:gas} #tClimb{grid-area:climb} #tDive{grid-area:dive}
@@ -105,7 +106,8 @@ body.tl-split #tGas, body.tl-split #tBrake{display:none}
 body.tl-split #tClimb, body.tl-split #tDive{display:block}
 .free{position:fixed!important;transform:translate(-50%,-50%);right:auto!important;bottom:auto!important;margin:0!important}
 body.editing #stick, body.editing .pad{outline:2px dashed var(--accent);outline-offset:3px;cursor:move}
-#tWarp{position:absolute;right:var(--sr);bottom:calc(18px + var(--sb) + 190px);width:202px;height:58px;border-color:rgba(125,255,90,.45);color:#c4ffb0;transition:opacity .2s}
+body.editing #stick.sel, body.editing .pad.sel{outline:3px solid var(--accent);outline-offset:4px}
+#tWarp{position:absolute;right:var(--sr);bottom:calc(18px + var(--sb) + 190px*var(--pk));width:calc(202px*var(--pk)*var(--s,1));height:calc(58px*var(--pk)*var(--s,1));border-color:rgba(125,255,90,.45);color:#c4ffb0;transition:opacity .2s}
 #tWarp.ready{border-color:#7dff5a;box-shadow:0 0 22px rgba(125,255,90,.45);animation:blink .7s ease-in-out infinite}
 #tWarp.cool{opacity:.45}
 #tWarp.on{background:rgba(125,255,90,.28);border-color:#7dff5a}
@@ -120,6 +122,38 @@ body.touch #bWarp{display:none}
 .seg button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
 #editBar{position:fixed;top:calc(16px + var(--st));left:50%;transform:translateX(-50%);padding:12px 14px 12px 18px;border-radius:16px;display:flex;align-items:center;gap:16px;z-index:5;background:var(--glass-strong);max-width:calc(100vw - 32px);box-sizing:border-box;flex-wrap:wrap;justify-content:center}
 #editBar .btn{flex:0 0 auto;padding:10px 16px}
+#editBar .slider{grid-template-columns:auto minmax(110px,180px) 44px;width:min(380px,100%)}
+
+/* ---------- phones: smaller HUD and controls ---------- */
+@media (max-width:600px), (max-height:500px){
+  #touch{--pk:.78}
+  #hudTL{top:calc(10px + var(--st))}
+  #envName{font-size:13.5px} #envSub{display:none}
+  #coinHud{margin-top:3px;font-size:12px}
+  #hudTR{top:calc(8px + var(--st));gap:5px}
+  .ib{width:34px;height:34px;border-radius:10px} .ib svg{width:16px;height:16px}
+  #hudTC{top:calc(8px + var(--st))}
+  #timer{font-size:23px} #cpLine{font-size:11px;gap:7px}
+  #hudBC{gap:4px}
+  body.touch #hudBC{bottom:calc(12px + var(--sb))}
+  #spd{font-size:30px} #speed span{font-size:9.5px}
+  .bars{width:132px;gap:3px} .bar{grid-template-columns:38px 1fr;gap:5px} .bar .lbl{font-size:7.5px} .track{height:4px}
+  #warpReady{font-size:10.5px;letter-spacing:.1em}
+  body.touch #map{top:calc(48px + var(--st));width:92px;height:92px}
+  #map{width:120px;height:120px}
+  #toast{top:calc(58px + var(--st));font-size:12px;padding:7px 12px}
+  #marker i{width:12px;height:12px} #marker span{font-size:9.5px}
+  body.touch #mpList{top:calc(150px + var(--st));font-size:10.5px;min-width:140px;padding:7px 9px}
+  #mpList{font-size:10.5px;min-width:140px}
+  #countdown{font-size:clamp(70px,22vw,140px)}
+  .stickHint{font-size:8px}
+}
+/* portrait phones: there's no room between the stick and the buttons, so the speed readout sits above them */
+@media (max-width:600px) and (orientation:portrait){
+  body.touch #hudBC{bottom:calc(232px + var(--sb))}
+  #hudTC{top:calc(50px + var(--st))}
+  #toast{top:calc(104px + var(--st))}
+}
 
 /* ---------- panels ---------- */
 .panel{position:fixed;left:var(--sl);bottom:calc(20px + var(--sb));width:min(440px,calc(100vw - 32px));box-sizing:border-box;border-radius:22px;padding:26px 26px 22px;display:flex;flex-direction:column;gap:18px;
@@ -368,7 +402,8 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
   <button class="pad glass" id="tWarp">Warp drive<small id="tWarpSub">READY</small></button>
 </div>
 <div id="editBar" class="glass" hidden>
-  <b>Drag the controls where you want them</b>
+  <b id="editTitle">Drag to move. Tap a control to resize just that one.</b>
+  <label class="slider"><span id="editSizeLbl">All buttons</span><input type="range" id="editSize" min="0.6" max="1.7" step="0.05" value="1"><output id="editSizeOut">100%</output></label>
   <div class="row"><button class="btn" id="editReset">Reset</button><button class="btn primary" id="editDone">Done</button></div>
 </div>
 
@@ -533,7 +568,7 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
       <button class="layout" id="tlSplit"><b>Keyboard style</b><span>Stick turns, push up to thrust, pull down to brake. Climb, Dive and Boost on the right.</span></button>
     </div>
     <label class="toggle"><input type="checkbox" id="autoFire"><span>Auto-fire at locked targets</span></label>
-    <div class="row"><button class="btn" id="tlEdit">Move buttons</button><button class="btn" id="tlResetPos">Reset positions</button></div>
+    <div class="row"><button class="btn" id="tlEdit">Move and resize buttons</button><button class="btn" id="tlResetPos">Reset buttons</button></div>
   </div>
   <div id="ctlKeys" class="ctl-sec">
     <span class="lbl">Mouse</span>
@@ -2367,7 +2402,30 @@ function applyTouchPos(){
     if (p) { el.classList.add('free'); el.style.left = (p.x*100) + '%'; el.style.top = (p.y*100) + '%'; }
     else { el.classList.remove('free'); el.style.left = el.style.top = ''; }
   }
+  applyTouchSize();
 }
+// per-button size, saved per layout (1 = default; phones also shrink everything a bit through --pk in the CSS)
+const TOUCH_NAMES = { stick:'Stick', tFire:'Fire', tBoost:'Boost', tBrake:'Brake', tGas:'Thrust', tClimb:'Climb', tDive:'Dive', tWarp:'Warp drive' };
+let editSel = null;
+function sizeMap(){ settings.touchSize = settings.touchSize || {}; return settings.touchSize[settings.touchLayout] || (settings.touchSize[settings.touchLayout] = {}); }
+function applyTouchSize(){
+  const m = (settings.touchSize || {})[settings.touchLayout] || {};
+  for (const id of TOUCH_IDS) { const v = m[id]; if (v && v !== 1) $(id).style.setProperty('--s', v); else $(id).style.removeProperty('--s'); }
+}
+function selectTouch(id){
+  editSel = id;
+  for (const i of TOUCH_IDS) $(i).classList.toggle('sel', i === id);
+  const m = sizeMap(), vis = TOUCH_IDS.filter(i => $(i).getClientRects().length);
+  const v = id ? (m[id] || 1) : (vis.length ? vis.reduce((a, i) => a + (m[i] || 1), 0)/vis.length : 1);
+  $('editSize').value = v; $('editSizeOut').textContent = Math.round(v*100) + '%';
+  $('editSizeLbl').textContent = id ? TOUCH_NAMES[id] : 'All buttons';
+}
+$('editSize').addEventListener('input', e => {
+  const v = +e.target.value, m = sizeMap();
+  for (const id of editSel ? [editSel] : TOUCH_IDS) m[id] = v;
+  $('editSizeOut').textContent = Math.round(v*100) + '%';
+  applyTouchSize();
+});
 function captureTouchPos(){
   const map = {};
   for (const id of TOUCH_IDS) { const r = $(id).getBoundingClientRect(); if (r.width) map[id] = { x:(r.left + r.width/2)/innerWidth, y:(r.top + r.height/2)/innerHeight }; }
@@ -2377,11 +2435,11 @@ function captureTouchPos(){
 function startTouchEdit(){
   editMode = true; editWasPaused = game.paused; game.paused = true;
   document.body.classList.add('editing'); $('editBar').hidden = false;
-  showPanel(null);
+  showPanel(null); selectTouch(null);
 }
 function endTouchEdit(){
   editMode = false; drag = null; game.paused = editWasPaused;
-  document.body.classList.remove('editing'); $('editBar').hidden = true;
+  document.body.classList.remove('editing'); $('editBar').hidden = true; selectTouch(null);
   saveSettings(); openControls(ctlReturn);
 }
 $('touch').addEventListener('pointerdown', e => {
@@ -2390,7 +2448,10 @@ $('touch').addEventListener('pointerdown', e => {
   e.preventDefault(); e.stopPropagation();
   if (!(settings.touchPos[settings.touchLayout] && settings.touchPos[settings.touchLayout][el.id])) captureTouchPos();
   drag = { el, id:el.id, pid:e.pointerId };
+  selectTouch(el.id);
 }, true);
+// tapping empty space while editing goes back to resizing every button
+addEventListener('pointerdown', e => { if (editMode && !e.target.closest('#stick, .pad, #editBar')) selectTouch(null); });
 addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.pid) return;
   const x = clamp(e.clientX/innerWidth, 0.04, 0.96), y = clamp(e.clientY/innerHeight, 0.06, 0.96);
@@ -2399,7 +2460,7 @@ addEventListener('pointermove', e => {
 });
 addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pid) drag = null; });
 $('editDone').onclick = endTouchEdit;
-$('editReset').onclick = () => { delete settings.touchPos[settings.touchLayout]; applyTouchPos(); };
+$('editReset').onclick = () => { delete settings.touchPos[settings.touchLayout]; if (settings.touchSize) delete settings.touchSize[settings.touchLayout]; applyTouchPos(); selectTouch(null); };
 
 function readInput(){
   const split = settings.touchLayout === 'split';
@@ -2716,7 +2777,7 @@ function setTouchLayout(l){ settings.touchLayout = l; saveSettings(); renderCont
 $('tlStick').onclick = () => setTouchLayout('stick');
 $('tlSplit').onclick = () => setTouchLayout('split');
 $('tlEdit').onclick = startTouchEdit;
-$('tlResetPos').onclick = () => { delete settings.touchPos[settings.touchLayout]; saveSettings(); applyTouchPos(); toast('Button positions reset'); };
+$('tlResetPos').onclick = () => { delete settings.touchPos[settings.touchLayout]; if (settings.touchSize) delete settings.touchSize[settings.touchLayout]; saveSettings(); applyTouchPos(); toast('Button positions and sizes reset'); };
 $('mControls').onclick = () => openControls('menu');
 $('pControls').onclick = () => openControls('pause');
 $('ctlDone').onclick = closeControls;

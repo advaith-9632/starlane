@@ -60,6 +60,12 @@
 - Bug found while testing: Color.lerp with a Vector3 gave NaN colours, and bloom spread the NaN to a black screen. Use Color temps.
 - Test flights earned coins on the signed-in account; reset to 0 afterwards.
 
+## Dec 2026: phone HUD + resizable touch buttons
+- Touch control sizes use calc(base * --pk * --s): --pk is .78 on phones (max-width 600 or max-height 500), --s is the
+  per-button size saved in settings.touchSize[layout][id] (60-170%). Edit mode: tap a control to select it, slider resizes it.
+- Phone media query shrinks the HUD (icons 34px, timer 23px, speed 30px, map 92px, bars 132px). Portrait: timer below the
+  top buttons, speed readout raised above the touch buttons.
+
 ## Left to do
 1. Test on a real iPad, and test the multiplayer collision toggle with two devices.
 2. Push the branch and merge to main (only when asked).

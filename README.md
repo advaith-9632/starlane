@@ -63,7 +63,7 @@ There are nine skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Crim
 
 **Controller** (Xbox / PlayStation layout): left stick steers and climbs, RT thrust, LT brake, A boost, X fire, B warp, Y camera, View sky, Start pause. The D-pad and A / B work in menus.
 
-**iPad / touch**: two layouts (*Flight stick* or *Keyboard style*), and every button can be dragged to a new spot with *Move buttons*. When you fly with touch, your guns fire on their own at whatever is locked (turn this off under *Controls and sound*). Warp drive has its own big button above the others; in a Time Trial it only shows up inside a warp zone.
+**iPad / touch**: two layouts (*Flight stick* or *Keyboard style*), and every button can be dragged to a new spot and resized with *Move and resize buttons* (tap a control to resize just that one, or tap empty space to resize them all). On phones the HUD and buttons are drawn smaller, and in portrait the timer and speed move clear of the buttons. When you fly with touch, your guns fire on their own at whatever is locked (turn this off under *Controls and sound*). Warp drive has its own big button above the others; in a Time Trial it only shows up inside a warp zone.
 
 **Graphics**: *Auto* (default) starts on High and steps down if the game runs under 50 fps. *Balanced*, *Low* and *Lowest* lower the resolution; *Lowest* also turns off the glow. *Show frame rate* puts an FPS counter in the corner.
 Steering sensitivity, music and effects volume are in the same settings panel.
