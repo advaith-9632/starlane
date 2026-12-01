@@ -44,6 +44,15 @@
   Not tested: sign-out and delete account (would sign the user out), real second device, the live site.
 - Payments/cosmetics shop on hold by the user's request.
 
+## Dec 2026: friends + cockpit streaks
+- Cockpit: the cockpit (layer 5) is drawn white into a 1/3-res mask each frame while streaks or blur are on; the finishing
+  pass skips streaks, warp blur and warp tint where the mask is set. Added a floor and under-dash panel (wide FOV showed space below the dash).
+- Friends: supabase/friends.sql. Usernames (case-insensitive unique), request_friend() RPC (mutual requests auto-accept), only the
+  status column of friendships is updatable, presence heartbeat ~1/min (activity, room, course), best_times via submit_time() keeping
+  the faster time. Tested locally with a temporary test_pilot player (deleted afterwards): requests, accept, online status, Try it,
+  friends' times, and that rewriting friendships, inserting them directly, spoofing presence and seeing non-friends' data all fail.
+  Not tested: Join into a real room (MQTT doesn't run in the preview), two real people.
+
 ## Left to do
 1. Test on a real iPad, and test the multiplayer collision toggle with two devices.
 2. Push the branch and merge to main (only when asked).

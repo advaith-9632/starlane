@@ -201,6 +201,18 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 6px;border-radius:5px
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pick .layout b{font-size:14px}
 .btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--accent);color:#000;font-size:11px;font-weight:800;box-sizing:border-box}
+.fr-h{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
+.fr{display:grid;grid-template-columns:10px 1fr auto;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--faint)}
+.fr .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}
+.fr .dot.on{background:var(--good);box-shadow:0 0 8px var(--good)}
+.fr b{font-size:14.5px}
+.fr small{grid-column:2;font-size:12px;color:var(--mute)}
+.fr .acts{grid-column:3;grid-row:1 / span 2;display:flex;gap:6px}
+.fr .acts .btn{padding:7px 11px;font-size:12.5px;flex:0 0 auto}
+.times{display:grid;grid-template-columns:1fr auto;gap:5px 14px;font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums}
+.times .me{color:var(--accent)}
+.times .lbl{grid-column:1 / -1}
 .mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mode.small{grid-template-columns:1fr;padding:13px 14px}
 .mode.small .mode-t{font-size:16px}
@@ -382,6 +394,7 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
   <div class="keys" id="keysHint"></div>
   <div class="menu-foot">
     <button class="link" id="mControls">Controls and sound →</button>
+    <button class="link" id="mFriends" hidden>Friends<span class="badge" id="frBadge" hidden></span> →</button>
     <button class="link" id="mAccount" hidden><i class="dot"></i><span id="mAccountT">Sign in to save progress</span></button>
   </div>
 </section>
@@ -395,6 +408,7 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
     <div class="stat"><span class="lbl">Length</span><b id="tpLen">-</b></div>
     <div class="stat"><span class="lbl">Your best</span><b id="tpBest">-</b></div>
   </div>
+  <div class="times" id="tpFriends" hidden></div>
   <div class="row"><button class="btn primary" id="tpGo">Launch</button><button class="btn" id="tpNew">New course</button></div>
   <form id="codeForm"><input id="codeIn" maxlength="6" placeholder="Course code" autocomplete="off" spellcheck="false" aria-label="Course code"><button class="btn" type="submit">Load</button></form>
   <button class="link" id="tpBack">← Back</button>
@@ -406,6 +420,7 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
   <div id="resNote"></div>
   <div id="resCoins" class="coins"></div>
   <div id="resSplits"></div>
+  <div class="times" id="resFriends" hidden></div>
   <div id="resMp" hidden></div>
   <div class="row"><button class="btn primary" id="rRetry">Retry</button><button class="btn" id="rNew">New course</button><button class="btn" id="rMenu">Menu</button></div>
 </section>
@@ -470,10 +485,27 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
   <div id="acIn" class="ctl-sec" hidden>
     <div class="who"><img id="acPic" alt="" referrerpolicy="no-referrer"><div><b id="acName"></b><span id="acEmail"></span></div></div>
     <p class="tag small" id="acSync"></p>
+    <form id="acUserForm" class="ctl-sec" style="gap:8px">
+      <label class="lbl" for="acUser">Username</label>
+      <div class="row"><input id="acUser" class="field" maxlength="16" placeholder="Pick a username" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Save</button></div>
+      <p class="tag small" id="acUserNote">Friends add you by this name. 3 to 16 letters, numbers or _. Don't use your full real name.</p>
+    </form>
     <div class="row"><button class="btn" id="acSignOut">Sign out</button><button class="btn danger" id="acDelete">Delete account</button></div>
   </div>
   <p class="tag small" id="acStatus"></p>
   <button class="link" id="acBack">← Back</button>
+</section>
+
+<section id="friends" class="panel" hidden>
+  <div><div class="eyebrow">Friends</div><h2>Friends</h2></div>
+  <div id="frGate" class="ctl-sec" hidden><p class="tag" id="frGateT" style="margin:0"></p><button class="btn primary" id="frGateBtn"></button></div>
+  <div id="frMain" class="ctl-sec">
+    <p class="tag small" id="frMe"></p>
+    <form id="frAdd" class="row"><input id="frName" class="field" maxlength="16" placeholder="Friend's username" autocomplete="off" spellcheck="false" aria-label="Friend's username"><button class="btn" type="submit">Add</button></form>
+    <p class="tag small" id="frStatus"></p>
+    <div id="frList"></div>
+  </div>
+  <button class="link" id="frBack">← Back</button>
 </section>
 
 <section id="controls" class="panel" hidden>
@@ -631,15 +663,18 @@ const fxaa = new ShaderPass(FXAAShader);
 composer.addPass(fxaa);
 const finishPass = new ShaderPass({
   uniforms:{ tDiffuse:{value:null}, uTime:{value:0}, uAberr:{value:0.004}, uFade:{value:1}, uRes:{value:new THREE.Vector2(innerWidth, innerHeight)},
-    uBlur:{value:0}, uLines:{value:0}, uLineDir:{value:1}, uWarp:{value:0}, uFlash:{value:0}, uVig:{value:0}, uTint:{value:new THREE.Color(1,1,1)} },
+    uBlur:{value:0}, uLines:{value:0}, uLineDir:{value:1}, uWarp:{value:0}, uFlash:{value:0}, uVig:{value:0}, uTint:{value:new THREE.Color(1,1,1)},
+    tMask:{value:null}, uMaskOn:{value:0} },
   vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-  fragmentShader:`uniform sampler2D tDiffuse; uniform float uTime,uAberr,uFade,uBlur,uLines,uLineDir,uWarp,uFlash,uVig; uniform vec2 uRes; uniform vec3 uTint; varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse,tMask; uniform float uTime,uAberr,uFade,uBlur,uLines,uLineDir,uWarp,uFlash,uVig,uMaskOn; uniform vec2 uRes; uniform vec3 uTint; varying vec2 vUv;
   float h1(float n){ return fract(sin(n*127.1+11.7)*43758.5453); }
   void main(){ vec2 c=vUv-0.5; float ab=uAberr*dot(c,c)*4.0;
+    // in the cockpit, 'outside' is 0 over the interior (dash, frame, yoke) so streaks and blur only show through the canopy
+    float outside=uMaskOn>0.5 ? 1.0-texture2D(tMask,vUv).r : 1.0;
     vec3 col; col.r=texture2D(tDiffuse,vUv-c*ab).r; col.g=texture2D(tDiffuse,vUv).g; col.b=texture2D(tDiffuse,vUv+c*ab).b;
     if(uBlur>0.002){ vec3 acc=col; float w=1.0;
       for(int i=1;i<6;i++){ float fi=float(i)/5.0, wi=1.0-fi*0.75; acc+=texture2D(tDiffuse,vUv-c*fi*uBlur).rgb*wi; w+=wi; }
-      col=acc/w; }
+      col=mix(col,acc/w,outside); }
     // speed lines: thin dashes that stream outward when speeding up and inward when slowing down
     vec2 cc=c*vec2(uRes.x/uRes.y,1.0); float r=length(cc), a=atan(cc.y,cc.x);
     float N=96.0, u=a/6.2831853*N, id=floor(u), fu=fract(u)-0.5, rnd=h1(id);
@@ -648,8 +683,8 @@ const finishPass = new ShaderPass({
     float dash=fract(r*(1.6+rnd) - uTime*(1.3+rnd*1.6+uWarp*5.0)*uLineDir + rnd*17.0);
     float seg=smoothstep(0.0,0.08,dash)*(1.0-smoothstep(0.25+uWarp*0.4,0.55+uWarp*0.4,dash));
     float L=on*thin*seg*smoothstep(0.2-uWarp*0.1,0.62,r);
-    col+=uTint*L*(uLines*0.2+uWarp*1.4);
-    col=mix(col,col*uTint*1.25,uWarp*0.45);
+    col+=uTint*L*(uLines*0.2+uWarp*1.4)*outside;
+    col=mix(col,col*uTint*1.25,uWarp*0.45*outside);
     float vig=smoothstep(0.95-uVig*0.2,0.22-uVig*0.05,length(c*vec2(1.0,0.82))); col*=mix(0.5-uVig*0.15,1.0,vig);
     float g=fract(sin(dot(vUv*uRes+fract(uTime)*91.0,vec2(12.9898,78.233)))*43758.5453); col+=(g-0.5)*0.022;
     col=mix(col,vec3(1.0),clamp(uFlash,0.0,1.0));
@@ -1592,6 +1627,8 @@ function buildCockpit(){
   const carbon = new THREE.MeshStandardMaterial({ color:0x0d0f14, metalness:0.4, roughness:0.45 });
   const trim = new THREE.MeshBasicMaterial({ color:0xffffff });
   const dash = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.5, 0.75), body); dash.position.set(0, 0.17, -1.12); g.add(dash);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.06, 2.1), carbon); floor.position.set(0, 0.0, -0.45); g.add(floor);   // closes the view under the dash at wide FOV
+  const kick = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.4, 0.04), body); kick.position.set(0, 0.2, -0.74); g.add(kick);
   const lip = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.04, 0.12), carbon); lip.position.set(0, 0.43, -0.78); g.add(lip);
   const strip = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.008, 0.008), trim); strip.position.set(0, 0.452, -0.73); g.add(strip);
   for (const sx of [-0.88, 0.88]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 2.0), body); s.position.set(sx, 0.25, -0.5); g.add(s); }
@@ -1634,6 +1671,23 @@ function buildCockpit(){
 const shipRoot = new THREE.Group(); scene.add(shipRoot);
 let SHIP = null;
 const CP = buildCockpit(); shipRoot.add(CP.g); CP.g.visible = false;
+// Cockpit silhouette for the screen effects: the cockpit (layer 5) is drawn plain white into a small target, which the
+// finishing pass uses to keep speed streaks and warp blur on the view outside rather than across the dash.
+const COCKPIT_LAYER = 5;
+CP.g.traverse(o => o.layers.enable(COCKPIT_LAYER));
+const maskRT = new THREE.WebGLRenderTarget(4, 4, { depthBuffer:true });
+const maskMat = new THREE.MeshBasicMaterial({ color:0xffffff });
+const _clearC = new THREE.Color();
+function renderCockpitMask(){
+  const w = Math.max(64, Math.round(innerWidth*DPR/3)), h = Math.max(64, Math.round(innerHeight*DPR/3));
+  if (maskRT.width !== w || maskRT.height !== h) maskRT.setSize(w, h);
+  const mask = camera.layers.mask, bg = scene.background, fog = scene.fog, ov = scene.overrideMaterial, ca = renderer.getClearAlpha();
+  renderer.getClearColor(_clearC);
+  camera.layers.set(COCKPIT_LAYER); scene.overrideMaterial = maskMat; scene.background = null; scene.fog = null;
+  renderer.setRenderTarget(maskRT); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.setClearColor(_clearC, ca);
+  camera.layers.mask = mask; scene.overrideMaterial = ov; scene.background = bg; scene.fog = fog;
+}
 const engineLight = new THREE.PointLight(0xffffff, 3, 12, 2); engineLight.position.set(0, 0.6, 3.2);
 const revCols = [0x2bff7a,0x2bff7a,0x2bff7a,0xffd23d,0xffd23d,0xffd23d,0xff3d4f,0xff3d4f,0x5aa8ff].map(c => new THREE.Color(c).multiplyScalar(2.2));
 const _blackC = new THREE.Color(0x111111);
@@ -1955,7 +2009,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (e.target && e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
-  if (!ui.controls.hidden || !ui.hangar.hidden || !ui.mp.hidden || !ui.account.hidden) { if (e.code === 'Escape') panelBack(); return; }
+  if (!ui.controls.hidden || !ui.hangar.hidden || !ui.mp.hidden || !ui.account.hidden || !ui.friends.hidden) { if (e.code === 'Escape') panelBack(); return; }
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   if (!keys.has(e.code)) onKeyPress(e.code);
   keys.add(e.code); game.lastInput = 'key';
@@ -1978,7 +2032,7 @@ function onKeyPress(code){
 
 /* ================= INPUT: gamepad ================= */
 const pad = { connected:false, turn:0, climb:0, gas:0, brake:0, boost:false, fire:false, prev:{}, navT:0 };
-function openPanel(){ for (const k of ['controls','hangar','mp','account','trial','results','pause','menu']) if (!ui[k].hidden) return ui[k]; return null; }
+function openPanel(){ for (const k of ['controls','hangar','mp','account','friends','trial','results','pause','menu']) if (!ui[k].hidden) return ui[k]; return null; }
 function focusables(panel){ return [...panel.querySelectorAll('button, input')].filter(el => !el.disabled && el.getClientRects().length); }
 function padNav(panel, dir, horizontal){
   const el = document.activeElement;
@@ -2362,13 +2416,14 @@ function updateAudio(boosting){
 }
 
 /* ================= UI ================= */
-const ui = { account:$('account'), menu:$('menu'), trial:$('trialPanel'), results:$('results'), pause:$('pause'), controls:$('controls'), hangar:$('hangar'), mp:$('mp'), hud:$('hud'), touch:$('touch') };
-const PANELS = ['menu','trial','results','pause','controls','hangar','mp','account'];
+const ui = { friends:$('friends'), account:$('account'), menu:$('menu'), trial:$('trialPanel'), results:$('results'), pause:$('pause'), controls:$('controls'), hangar:$('hangar'), mp:$('mp'), hud:$('hud'), touch:$('touch') };
+const PANELS = ['menu','trial','results','pause','controls','hangar','mp','account','friends'];
 let toastTimer = 0;
 function toast(msg, bad){ const t = $('toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show'); toastTimer = 1.8; }
 function showPanel(p){
   for (const k of PANELS) ui[k].hidden = (k !== p); syncUI();
   if (p) dropMouse(); else if (game.state !== 'menu' && !editMode) { if (mouse.want) grabMouse(); else mouse.hintT = 6; }
+  beatSoon();
 }
 function syncUI(){
   const playing = game.state !== 'menu';
@@ -2482,6 +2537,7 @@ $('sfxVol').oninput = e => { settings.sfxVol = +e.target.value; $('sfxOut').text
 function panelBack(){
   if (!ui.controls.hidden) return closeControls();
   if (!ui.account.hidden) return $('acBack').onclick();
+  if (!ui.friends.hidden) return showPanel('menu');
   if (!ui.hangar.hidden) return showPanel('menu');
   if (!ui.mp.hidden) return mpBack();
   if (!ui.trial.hidden) return toMenu();
@@ -2544,13 +2600,15 @@ async function pullSave(){
 }
 function signedOutReset(){
   const hadSave = !!acct.meta.uid;   // only wipe a save that belonged to an account, never a guest's
+  Object.assign(social, { me:null, friends:[], incoming:[], outgoing:[], times:null }); renderFriendsEntry();
+  if (!ui.friends.hidden) renderFriends();
   acct.user = null; acct.pick = null;
   Object.assign(acct.meta, { uid:null, rev:null, dirty:false, changedAt:0 }); saveMeta();
   if (hadSave) { setProfile(null); store.set('profile', profile); afterProfileSwap(); }
 }
 async function bootCloud(){
   if (!cloudOn()) return;
-  $('mAccount').hidden = false; renderAccount();
+  $('mAccount').hidden = false; renderAccount(); renderFriendsEntry();
   let createClient;
   try { ({ createClient } = await import(SUPABASE_JS)); } catch(e) { acct.status = "Couldn't load sign-in. Check your connection."; renderAccount(); return; }
   acct.sb = createClient(CLOUD.url, CLOUD.key, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'pkce', storageKey:'starlane:auth' } });
@@ -2560,7 +2618,7 @@ async function bootCloud(){
     if (u && (!acct.user || acct.user.id !== u.id)) {
       acct.user = u; acct.status = '';
       if (/[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname);   // back from the Google redirect
-      setTimeout(pullSave, 0);   // supabase-js: don't call it again from inside this callback
+      setTimeout(() => { pullSave(); loadMe(); }, 0);   // supabase-js: don't call it again from inside this callback
     } else if (u) acct.user = u;
     renderAccount();
   });
@@ -2580,6 +2638,8 @@ function renderAccount(){
   $('acPick').hidden = !acct.pick; $('acIn').hidden = !u || !!acct.pick; $('acOut').hidden = !!u;
   $('acTitle').textContent = acct.pick ? 'Pick a save' : u ? 'Your account' : 'Save your progress';
   if (acct.pick) { setText('acCloudSum', saveSummary(acct.pick.data)); setText('acLocalSum', saveSummary(profile)); }
+  $('acUserForm').hidden = !u || !!acct.pick;
+  if (u && document.activeElement !== $('acUser')) $('acUser').value = social.me || '';
   if (u) {
     setText('acName', name); setText('acEmail', u.email || ''); $('acPic').src = pic; $('acPic').hidden = !pic;
     setText('acSync', acct.err ? "Couldn't reach the save server. It will keep trying." : acct.meta.dirty ? 'Saving…' : acct.meta.rev ? 'Coins, ships and upgrades are saved to your account.' : '');
@@ -2605,6 +2665,169 @@ $('acDelete').onclick = async () => {
   if (error) { acct.status = "Couldn't delete the account: " + error.message; renderAccount(); return; }
   await acct.sb.auth.signOut({ scope:'local' }); toast('Account deleted');
 };
+
+/* ================= FRIENDS: usernames, requests, presence, friends' times ================= */
+const social = { me:null, friends:[], incoming:[], outgoing:[], times:null, timesFor:'', loadedAt:0, beatAt:0 };
+const USERNAME_RE = /^[A-Za-z0-9_]{3,16}$/;
+const ONLINE_MS = 150000;
+async function loadMe(){
+  if (!acct.sb || !acct.user) return;
+  const { data } = await acct.sb.from('players').select('username').eq('id', acct.user.id).maybeSingle();
+  social.me = data ? data.username : null;
+  renderAccount(); renderFriendsEntry();
+  if (social.me) { beat(); loadFriends(); }
+  else if (game.state === 'menu') toast('Pick a username in your account so friends can add you');
+}
+$('acUserForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = $('acUser').value.trim(), note = $('acUserNote');
+  if (!USERNAME_RE.test(v)) { note.textContent = 'Use 3 to 16 letters, numbers or _ (no spaces).'; return; }
+  if (v === social.me) return;
+  note.textContent = 'Saving…';
+  const q = social.me ? acct.sb.from('players').update({ username:v }).eq('id', acct.user.id) : acct.sb.from('players').insert({ id:acct.user.id, username:v });
+  const { error } = await q;
+  if (error) { note.textContent = error.code === '23505' ? 'That username is taken. Try another.' : "Couldn't save: " + error.message; return; }
+  const first = !social.me; social.me = v; note.textContent = 'Saved. Friends can now add you as ' + v + '.';
+  if (!profile.name) { profile.name = v.slice(0, 14); saveProfile(); }
+  renderFriendsEntry(); $('acUser').blur();
+  if (first) { beat(); loadFriends(); }
+});
+function myActivity(){
+  if (MP.inRoom) return { activity:'room', room:MP.code, course:null };
+  if (game.mode === 'trial' && game.trialCode) return { activity:game.state === 'menu' ? 'course' : 'trial', room:null, course:game.trialCode };
+  if (game.state === 'menu') return { activity:'menu', room:null, course:null };
+  return { activity:game.mode, room:null, course:null };
+}
+async function beat(){
+  if (!acct.sb || !acct.user || !social.me || document.hidden) return;
+  social.beatAt = Date.now();
+  await acct.sb.from('presence').upsert({ user_id:acct.user.id, ...myActivity() });
+}
+function beatSoon(){ clearTimeout(social.beatT); social.beatT = setTimeout(beat, 1500); }
+setInterval(() => { if (Date.now() - social.beatAt > 55000) beat(); if (social.me && Date.now() - social.loadedAt > (ui.friends.hidden ? 60000 : 15000)) loadFriends(); }, 15000);
+async function loadFriends(){
+  if (!acct.sb || !acct.user || !social.me) return;
+  social.loadedAt = Date.now();
+  const me = acct.user.id;
+  const { data:rows, error } = await acct.sb.from('friendships').select('requester, addressee, status, created_at');
+  if (error) return;
+  const other = r => r.requester === me ? r.addressee : r.requester;
+  const ids = [...new Set(rows.map(other))];
+  let names = new Map(), pres = new Map();
+  if (ids.length) {
+    const [pl, pr] = await Promise.all([
+      acct.sb.from('players').select('id, username').in('id', ids),
+      acct.sb.from('presence').select('user_id, last_seen, activity, room, course').in('user_id', ids)]);
+    names = new Map((pl.data || []).map(p => [p.id, p.username]));
+    pres = new Map((pr.data || []).map(p => [p.user_id, p]));
+  }
+  const person = r => ({ id:other(r), name:names.get(other(r)) || 'Pilot', p:pres.get(other(r)) || null, at:r.created_at });
+  social.friends = rows.filter(r => r.status === 'accepted').map(person)
+    .sort((a, b) => (isOnline(b.p) - isOnline(a.p)) || a.name.localeCompare(b.name));
+  social.incoming = rows.filter(r => r.status === 'pending' && r.addressee === me).map(person);
+  social.outgoing = rows.filter(r => r.status === 'pending' && r.requester === me).map(person);
+  renderFriendsEntry();
+  if (!ui.friends.hidden) renderFriends();
+}
+const isOnline = p => !!(p && Date.now() - Date.parse(p.last_seen) < ONLINE_MS);
+function ago(iso){
+  const m = Math.round((Date.now() - Date.parse(iso))/60000);
+  return m < 60 ? `${Math.max(1, m)} min ago` : m < 1440 ? `${Math.round(m/60)} h ago` : `${Math.round(m/1440)} d ago`;
+}
+function doing(p){
+  if (!p) return 'Not played since adding you';
+  if (!isOnline(p)) return 'Seen ' + ago(p.last_seen);
+  switch (p.activity) {
+    case 'room': return `Online, in race room ${p.room}`;
+    case 'trial': return `Online, racing course ${p.course}`;
+    case 'course': return `Online, looking at course ${p.course}`;
+    case 'explore': return 'Online, exploring';
+    case 'cruise': return 'Online, cruising';
+    default: return 'Online';
+  }
+}
+function renderFriendsEntry(){
+  const on = cloudOn() && !!acct.user;
+  $('mFriends').hidden = !cloudOn();
+  const n = on ? social.incoming.length : 0;
+  $('frBadge').hidden = !n; $('frBadge').textContent = n;
+}
+function renderFriends(){
+  const gate = !acct.user ? 'signin' : !social.me ? 'name' : null;
+  $('frGate').hidden = !gate; $('frMain').hidden = !!gate;
+  if (gate) {
+    $('frGateT').textContent = gate === 'signin' ? 'Sign in with Google to add friends, see when they are online and compare times on the same course.' : 'Pick a username first. It is how friends find you.';
+    $('frGateBtn').textContent = gate === 'signin' ? 'Sign in' : 'Pick a username';
+    return;
+  }
+  $('frMe').innerHTML = `You're <b>${esc(social.me)}</b>. Friends add you by that name.`;
+  const row = (f, acts, sub) => `<div class="fr"><i class="dot${isOnline(f.p) ? ' on' : ''}"></i><b>${esc(f.name)}</b><div class="acts">${acts}</div><small>${esc(sub)}</small></div>`;
+  let h = '';
+  if (social.incoming.length) h += '<p class="fr-h">Requests</p>' + social.incoming.map(f => row(f,
+    `<button class="btn primary" data-fr="accept" data-id="${f.id}">Accept</button><button class="btn" data-fr="decline" data-id="${f.id}">Decline</button>`, 'Wants to be friends')).join('');
+  h += '<p class="fr-h">Friends</p>' + (social.friends.length ? social.friends.map(f => {
+    const live = isOnline(f.p);
+    const join = live && f.p.activity === 'room' && f.p.room ? `<button class="btn primary" data-fr="join" data-code="${esc(f.p.room)}">Join</button>` : '';
+    const tryc = live && f.p.course && (f.p.activity === 'trial' || f.p.activity === 'course') ? `<button class="btn" data-fr="course" data-code="${esc(f.p.course)}">Try it</button>` : '';
+    return row(f, join + tryc + `<button class="btn" data-fr="remove" data-id="${f.id}" data-name="${esc(f.name)}" aria-label="Remove ${esc(f.name)}">✕</button>`, doing(f.p));
+  }).join('') : '<p class="tag small">No friends yet. Add someone by their username above.</p>');
+  if (social.outgoing.length) h += '<p class="fr-h">Sent</p>' + social.outgoing.map(f => row(f, `<button class="btn" data-fr="cancel" data-id="${f.id}">Cancel</button>`, 'Waiting for them to accept')).join('');
+  $('frList').innerHTML = h;
+}
+function openFriends(){ showPanel('friends'); renderFriends(); if (social.me) loadFriends(); }
+$('mFriends').onclick = openFriends;
+$('frBack').onclick = () => showPanel('menu');
+$('frGateBtn').onclick = () => { showPanel('account'); renderAccount(); if (acct.user) $('acUser').focus(); };
+$('frAdd').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = $('frName').value.trim(), st = $('frStatus');
+  if (!USERNAME_RE.test(v)) { st.textContent = 'Usernames are 3 to 16 letters, numbers or _.'; return; }
+  st.textContent = 'Sending…';
+  const { data, error } = await acct.sb.rpc('request_friend', { p_username:v });
+  if (error) { st.textContent = "Couldn't send: " + error.message; return; }
+  st.textContent = { sent:`Request sent to ${v}.`, accepted:`You and ${v} are now friends.`, already:`You've already asked ${v}.`,
+    not_found:`Nobody is called ${v}. Check the spelling.`, self:"That's you!", too_many:'Too many requests waiting. Cancel some first.',
+    no_username:'Pick a username first.', signed_out:'Sign in first.' }[data] || data;
+  if (data === 'sent' || data === 'accepted') { $('frName').value = ''; loadFriends(); }
+});
+$('frList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-fr]'); if (!b) return;
+  const me = acct.user.id, id = b.dataset.id, act = b.dataset.fr;
+  if (act === 'join') { openMp(); mpJoin(b.dataset.code); return; }
+  if (act === 'course') { openTrial(b.dataset.code); return; }
+  if (act === 'remove' && !confirm(`Remove ${b.dataset.name} from your friends?`)) return;
+  b.disabled = true;
+  if (act === 'accept') await acct.sb.from('friendships').update({ status:'accepted' }).eq('requester', id).eq('addressee', me);
+  else if (act === 'decline') await acct.sb.from('friendships').delete().eq('requester', id).eq('addressee', me);
+  else if (act === 'cancel') await acct.sb.from('friendships').delete().eq('requester', me).eq('addressee', id);
+  else if (act === 'remove') await acct.sb.from('friendships').delete().or(`and(requester.eq.${me},addressee.eq.${id}),and(requester.eq.${id},addressee.eq.${me})`);
+  loadFriends();
+});
+// Friends' best times on a Time Trial course (signed-in players only; your own cloud best is included)
+async function loadCourseTimes(code){
+  social.timesFor = code; social.times = null; renderCourseTimes();
+  if (!acct.sb || !acct.user || !social.me) return;
+  const { data } = await acct.sb.from('best_times').select('user_id, time_ms').eq('course', code).order('time_ms').limit(30);
+  if (social.timesFor !== code) return;
+  social.times = data || []; renderCourseTimes();
+}
+function renderCourseTimes(){
+  const list = social.times, names = new Map(social.friends.map(f => [f.id, f.name]));
+  const show = !!(list && list.some(r => r.user_id !== (acct.user && acct.user.id)));   // only worth showing once a friend has a time
+  for (const id of ['tpFriends', 'resFriends']) {
+    const el = $(id); el.hidden = !show; if (!show) continue;
+    el.innerHTML = '<span class="lbl">Friends on this course</span>' + list.slice(0, 8).map(r => {
+      const me = acct.user && r.user_id === acct.user.id, n = me ? 'You' : names.get(r.user_id) || 'Friend';
+      return `<span class="${me ? 'me' : ''}">${esc(n)}</span><span class="${me ? 'me' : ''}">${fmt(r.time_ms/1000)}</span>`;
+    }).join('');
+  }
+}
+async function submitTime(code, t){
+  if (!acct.sb || !acct.user || !social.me) return;
+  const ms = Math.round(t*1000); if (ms < 15000 || ms > 3600000) return;
+  await acct.sb.rpc('submit_time', { p_course:code, p_ms:ms });
+  loadCourseTimes(code);
+}
 
 /* ================= HANGAR ================= */
 let hangarTab = 'ship';
@@ -2738,7 +2961,7 @@ async function mpCreate(){
   let code = roomCode();
   for (let i = 0; i < 4 && await roomTaken(cl, code); i++) code = roomCode();
   setupRoom(cl, code, true);
-  Object.assign(MP, { inRoom:true, hostId:MP.myId, course:randomCode() });
+  Object.assign(MP, { inRoom:true, hostId:MP.myId, course:randomCode() }); beatSoon();
   MP.players = new Map([[MP.myId, { ...myInfo(), gates:0, time:null, seen:performance.now() }]]);
   mpPublishLobby(); mpStatus('');
 }
@@ -2768,7 +2991,7 @@ function mpOnMessage(topic, payload, packet){
     const old = MP.players;
     MP.players = new Map((d.players || []).map(([id, name, color, hull, cls]) => [id, { name:String(name).slice(0, 14), color:color|0, hull:HULL_SHAPES[hull] ? hull : 'dart', cls:clsOf(cls), gates:(old.get(id) || {}).gates || 0, time:(old.get(id) || {}).time ?? null }]));
     for (const id of [...MP.remotes.keys()]) if (!MP.players.has(id)) removeRemote(id);
-    if (!MP.inRoom) { MP.inRoom = true; clearTimeout(MP.joinTimer); mpStatus(''); mpPub({ t:'hello', ...myInfo() }); }
+    if (!MP.inRoom) { MP.inRoom = true; clearTimeout(MP.joinTimer); mpStatus(''); mpPub({ t:'hello', ...myInfo() }); beatSoon(); }
     else if (!MP.players.has(MP.myId)) mpPub({ t:'hello', ...myInfo() });
     mpRenderLobby();
     return;
@@ -2816,6 +3039,7 @@ function mpTick(dt){
   }
 }
 function mpLeave(quiet){
+  beatSoon();
   const cl = MP.client;
   if (cl) {
     try {
@@ -2965,6 +3189,7 @@ function openTrial(code, silent){
   $('tpCode').textContent = code;
   $('tpLen').textContent = (course.finish/1000).toFixed(2) + ' km';
   $('tpBest').textContent = game.best ? fmt(game.best.time) : 'No run yet';
+  loadCourseTimes(code);
   if (!silent) showPanel('trial');
 }
 function startTrial(){
@@ -3047,6 +3272,7 @@ function finishRun(){
   addCoins(20 + (game.misses === 0 ? 20 : 0)); saveProfile();
   const prev = game.best, isBest = !prev || t < prev.time;
   if (isBest) { game.best = { time:t, splits:game.splits.slice(), ghost:game.rec }; store.set('best4:' + game.trialCode, game.best); }
+  submitTime(game.trialCode, t);
   if (MP.inRoom && MP.racing) {
     const me = MP.players.get(MP.myId); if (me) me.time = t;
     mpPub({ t:'fin', time:t });
@@ -4026,6 +4252,9 @@ function tick(now){
     U.uWarp.value = wj;
     U.uVig.value = down*0.9 + wc*0.6;
     U.uTint.value.copy(accent2C).lerp(_whiteC, 0.12);
+    const needMask = cam.mode === 1 && (U.uLines.value > 0.01 || U.uWarp.value > 0.005 || U.uBlur.value > 0.002);
+    if (needMask) { renderCockpitMask(); U.tMask.value = maskRT.texture; }
+    U.uMaskOn.value = needMask ? 1 : 0;
     game.flash = Math.max(0, game.flash - dt*2.4); U.uFlash.value = game.flash*game.flash*0.85;
     warpLines.visible = wj > 0.01 || wc > 0.5;
     warpLines.material.uniforms.uI.value = Math.max(wj, (wc - 0.5)*0.6);

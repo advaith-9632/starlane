@@ -64,7 +64,9 @@ Steering sensitivity, music and effects volume are in the same settings panel.
 
 Signing in is optional. Guests play exactly as before, with progress kept in the browser. Signing in with Google (menu → *Sign in to save progress*) stores coins, ships, upgrades, weapon and paint in the player's account, so they carry over to every device. If a browser already has guest progress and the account has a different save, the game asks which one to keep. *Delete account* removes the login and the save.
 
-Best times and ghosts are still kept per browser for now.
+**Friends** (menu → *Friends*): signed-in players pick a username in the Account panel, then add each other by username. The list shows who's online and what they're doing, with *Join* when a friend is in a race room and *Try it* when they're on a Time Trial course. Finishing a course uploads your best time, and the course and results screens show *Friends on this course*. Only friends can see each other's status and times. Ghost replays stay in the browser.
+
+Database for this is in `supabase/friends.sql` (tables `players`, `friendships`, `presence`, `best_times`, functions `request_friend`, `submit_time`, `is_friend`).
 
 How it's wired:
 
