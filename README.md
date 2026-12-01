@@ -63,7 +63,7 @@ There are twelve skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Cr
 | Boost | Left Shift |
 | Fire | F or Enter |
 | Warp drive | Space or Q |
-| Camera (chase, cockpit, cinematic) | C |
+| Camera (chase, cockpit, cinematic follow shot) | C |
 | Change sky | E |
 | Autopilot (Cruise) | P |
 | Restart run (Time Trial) | R |

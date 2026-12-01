@@ -4071,7 +4071,7 @@ function stopReplay(){ if (!game.replay) return; game.replay = null; cam.cine = 
 function replayStep(dt){
   const R = game.replay, G = R.rec, n = G.length/6;
   R.t += dt; let fi = R.t*20;
-  if (fi >= n - 1) { R.t = 0; fi = 0; ship.s = 0; cam.cine = null; cam.snap = true; }   // loop
+  if (fi >= n - 1) { R.t = 0; fi = 0; ship.s = 0; cam.cine = null; cam.snap = true; fade.t = 0; }   // loop, with a quick fade
   const i0 = Math.floor(fi), f = fi - i0, a = i0*6, b = a + 6;
   const L = k => G[a+k] + (k >= 3 ? wrapA(G[b+k] - G[a+k]) : G[b+k] - G[a+k])*f;
   ship.pos.set(L(0), L(1), L(2));
@@ -4554,18 +4554,24 @@ function updateCamera(dt, boosting){
     if (innerWidth > 700) camera.translateX(-4.6*k);   // keep the ship clear of the panel on the left
     fov = 40;
   } else {
+    // cinematic: one unbroken follow shot from a distance. The camera hangs behind and above the ship and drifts
+    // slowly round it (from one side, through behind, to the other), always panning to keep the ship framed.
+    // Everything is smoothed, so it never cuts or jerks.
     const vd = _v3.copy(ship.vel);
     if (vd.lengthSq() < 1) vd.copy(ship.fwd); else vd.normalize();
-    if (!cam.cine || cam.snap || (_v.subVectors(ship.pos, cam.cine).dot(vd) > 50)) {
-      const side = new V3().crossVectors(vd, WUP); if (side.lengthSq() < 0.01) side.set(1,0,0); side.normalize();
-      for (let tries = 0; tries < 8; tries++) {
-        cam.cine = new V3().copy(ship.pos).addScaledVector(vd, 140 + Math.random()*160)
-          .addScaledVector(side, (Math.random() < 0.5 ? -1 : 1)*(14 + Math.random()*36)).addScaledVector(WUP, (Math.random()-0.35)*30);
-        if (!insideRock(cam.cine, 6)) break;
-      }
-    }
-    camera.position.copy(cam.cine); camera.up.set(0, 1, 0); camera.lookAt(ship.pos);
-    fov = clamp(2*Math.atan(9/camera.position.distanceTo(ship.pos))*180/Math.PI, 14, 62);
+    if (!cam.cvd || cam.snap) cam.cvd = vd.clone(); else cam.cvd.lerp(vd, damp(1.4, dt)).normalize();
+    const d = cam.cvd, side = _v.crossVectors(d, WUP);
+    if (side.lengthSq() > 0.05) { side.normalize(); if (!cam.cside || cam.snap) cam.cside = side.clone(); else cam.cside.lerp(side, damp(2, dt)).normalize(); }
+    else if (!cam.cside) cam.cside = new V3(1, 0, 0);
+    const a = uTime.value*0.07, th = 1.05*Math.sin(a), k = ST.scale, dist = 38*k;
+    const lift = insideRock(camera.position, 5) ? 30 : 0;
+    cam.clift = (cam.clift || 0) + (lift - (cam.clift || 0))*damp(2, dt);
+    _v2.copy(d).multiplyScalar(-dist*Math.cos(th)).addScaledVector(cam.cside, dist*Math.sin(th)).addScaledVector(WUP, (10 + 4*Math.sin(a*0.63))*k + cam.clift);
+    if (!cam.coff || cam.snap) cam.coff = _v2.clone(); else cam.coff.lerp(_v2, damp(1.6, dt));
+    camera.position.copy(ship.pos).add(cam.coff);
+    if (!cam.clook || cam.snap) cam.clook = ship.pos.clone(); else cam.clook.lerp(ship.pos, damp(6, dt));
+    camera.up.set(0, 1, 0); camera.lookAt(cam.clook);
+    fov = 46;
   }
   fov += game.kick*14;
   // warp: the view balloons out while the drive charges, then slams back to normal as it fires

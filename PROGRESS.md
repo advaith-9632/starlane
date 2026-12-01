@@ -148,3 +148,6 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
 - After the finish the ship used to fly on past the end of the track with the HUD still up. Now, 0.9 s after crossing the line, the run's
   recording (game.rec) plays back on a loop under the results (replayStep instead of physics, cinematic camera, HUD hidden, REPLAY tag,
   best ghost synced to the replay clock). Leaving the finished state stops it. Tested: finish, replay loop, Retry restores the HUD.
+- Cinematic camera (menu, camera mode 3, finish replay) is now one unbroken follow shot: ~38 m back and ~10 m up, drifting slowly from
+  one side through behind to the other (~90 s cycle), offset / heading / look target all smoothed, lifts clear of rocks. No more cuts.
+  Measured over 12 s: largest per-50 ms change 0.14 m in offset and 1.2 degrees in angle.
