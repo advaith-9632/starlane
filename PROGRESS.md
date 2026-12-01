@@ -156,3 +156,5 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
 - Cinematic camera v2: the look target used to lag ~60 m behind a boosting ship, so it slid out of frame. Now the camera looks straight at
   the ship, sits ~55 m away ahead of it, swinging slowly from front-left round the front to front-right, with its offset relative to the ship
   (so speed can't leave it behind). Tested at 1368 km/h: ship within 7 degrees of centre, 40-62 m away.
+- Keys: each action now has up to three keys (BIND_SLOTS). IJKL added as defaults (I climb, K dive, J left, L right) next to the arrows and
+  WASD; saves older than bindsV 3 get them in a free slot unless the key is already used. Key buttons narrowed to 64px to fit three.

@@ -58,8 +58,8 @@ There are twelve skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Cr
 | Action | Default key |
 | --- | --- |
 | Thrust / brake | W / S |
-| Turn | A / D or ← / → |
-| Climb / dive | ↑ / ↓ |
+| Turn | A / D, ← / → or J / L |
+| Climb / dive | ↑ / ↓ or I / K |
 | Boost | Left Shift |
 | Fire | F or Enter |
 | Warp drive | Space or Q |
