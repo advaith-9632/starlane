@@ -138,3 +138,7 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
 - Skies: Verdant Rift, Solar Forge, Deep Abyss; staff-only Singularity and Synthwave (staff:true, hidden from the picker and E-cycle for others,
   reset to sky 0 by enforceExclusive).
 - Sovereign v4 after the user's second reference: arrowhead racer (faceted lathe spine, forward-swept prong blades, intakes, dark insets, canted fins).
+
+## Dec 2026: Albatross
+- Admin-only legendary shape (kind gull2, staff:'admin'): longer gull, upswept outer wing with glowing edges, pod and canards at the bend,
+  drooping tip winglet; outer wing lifts and winglet tucks on boost. Hangar shows ADMIN instead of DEV on admin-only items.

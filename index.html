@@ -1146,6 +1146,7 @@ HULL_SHAPES.starburst = { name:'Starburst', cost:450, kind:'starburst', fin:[2,0
 HULL_SHAPES.arrow = { name:'Arrow', cost:0, pts:[[0,3.7],[0.25,2.9],[0.5,1.6],[0.66,0.2],[1.95,-1.75],[2.02,-2.25],[1.05,-1.95],[0.7,-2.15]], fin:[1.92,1.9] };
 HULL_SHAPES.swallow = { name:'Swallow', cost:0, pts:[[0,3.2],[0.3,2.5],[0.6,1.3],[0.85,0.3],[2.55,-1.1],[2.75,-2.7],[2.25,-2.4],[1.3,-1.5],[0.85,-1.75],[0.72,-2.1]], fin:[2.55,2.1] };
 HULL_SHAPES.gull = { name:'Gull', cost:0, kind:'gull', fin:[2,0.5], pts:[[0,3],[0.5,1],[1.7,0.4],[2.9,-0.4],[2.9,-0.9],[0.6,-1.4],[0.5,-2]], icon:"<path d=\"M0,-3.2 L0.45,-1.2 L0.5,2 L-0.5,2 L-0.45,-1.2Z\"/><path d=\"M0.45,-0.5 L1.7,-0.1 L2.9,0.6 L2.9,0.95 L1.7,0.75 L0.5,0.9Z M2.75,-0.4 L3.05,-0.4 L3.05,1.2 L2.75,1.2Z\"/><g transform=\"scale(-1,1)\"><path d=\"M0.45,-0.5 L1.7,-0.1 L2.9,0.6 L2.9,0.95 L1.7,0.75 L0.5,0.9Z M2.75,-0.4 L3.05,-0.4 L3.05,1.2 L2.75,1.2Z\"/></g>" };
+HULL_SHAPES.albatross = { name:'Albatross', cost:0, staff:'admin', kind:'gull2', fin:[2,0.5], pts:[[0,3],[0.5,1],[1.8,0.5],[3.1,-0.3],[3.3,-1.4],[0.6,-1.5],[0.5,-2]], icon:"<path d=\"M0,-3.2 L0.45,-1.2 L0.5,2 L-0.5,2 L-0.45,-1.2Z\"/><path d=\"M0.45,-0.6 L1.8,-0.2 L3.0,0.5 L3.25,1.5 L3.05,1.55 L2.85,0.95 L1.8,0.8 L0.5,1.0Z M2.85,-0.6 L3.15,-0.6 L3.15,1.2 L2.85,1.2Z\"/><g transform=\"scale(-1,1)\"><path d=\"M0.45,-0.6 L1.8,-0.2 L3.0,0.5 L3.25,1.5 L3.05,1.55 L2.85,0.95 L1.8,0.8 L0.5,1.0Z M2.85,-0.6 L3.15,-0.6 L3.15,1.2 L2.85,1.2Z\"/></g>" };
 HULL_SHAPES.phoenix = { name:'Phoenix', cost:0, kind:'phoenix', fin:[2,0.5], pts:[[0,3],[0.5,0.6],[3,-0.8],[2.4,-1.6],[1.8,-2.2],[0.6,-1.6],[0.5,-2]], icon:"<path d=\"M0,-3.2 L0.45,-1.2 L0.5,2 L-0.5,2 L-0.45,-1.2Z\"/><path d=\"M0.5,-0.4 L1.8,0 L3.1,0.9 L2.9,1.1 L1.6,0.6 L0.5,0.3Z M0.5,0.1 L1.5,0.6 L2.5,1.6 L2.3,1.75 L1.3,1.1 L0.5,0.7Z M0.5,0.6 L1.2,1.1 L1.8,2.2 L1.6,2.3 L1,1.6 L0.5,1.2Z\"/><g transform=\"scale(-1,1)\"><path d=\"M0.5,-0.4 L1.8,0 L3.1,0.9 L2.9,1.1 L1.6,0.6 L0.5,0.3Z M0.5,0.1 L1.5,0.6 L2.5,1.6 L2.3,1.75 L1.3,1.1 L0.5,0.7Z M0.5,0.6 L1.2,1.1 L1.8,2.2 L1.6,2.3 L1,1.6 L0.5,1.2Z\"/></g><path d=\"M0,2 L0.35,2.9 L0,2.6 L-0.35,2.9Z\"/>" };
 HULL_SHAPES.seraph = { name:'Seraph', cost:0, kind:'seraph', fin:[2,0.5], pts:[[0,3],[0.5,1],[2.4,2],[3,-0.4],[2,-1.9],[0.6,-1.4],[0.5,-2]], icon:"<path d=\"M0,-3.2 L0.45,-1.2 L0.5,2 L-0.5,2 L-0.45,-1.2Z\"/><path d=\"M0.5,-0.9 Q1.6,-1.6 2.4,-2 L2.3,-1.65 Q1.5,-0.9 0.5,-0.4Z M0.5,-0.2 Q1.8,-0.3 3.05,0.4 L2.9,0.65 Q1.6,0.3 0.5,0.4Z M0.5,0.7 Q1.4,1 2.1,1.9 L1.9,2.05 Q1.2,1.3 0.5,1.2Z\"/><g transform=\"scale(-1,1)\"><path d=\"M0.5,-0.9 Q1.6,-1.6 2.4,-2 L2.3,-1.65 Q1.5,-0.9 0.5,-0.4Z M0.5,-0.2 Q1.8,-0.3 3.05,0.4 L2.9,0.65 Q1.6,0.3 0.5,0.4Z M0.5,0.7 Q1.4,1 2.1,1.9 L1.9,2.05 Q1.2,1.3 0.5,1.2Z\"/></g>" };
 // Shape tiers: each one up costs a lot more. Cross and Scythe stay staff-only.
@@ -1154,7 +1155,7 @@ for (const [id, tier, cost] of [
   ['dart', 'common', 0], ['manta', 'common', 400], ['needle', 'common', 400], ['arrow', 'common', 700],
   ['halo', 'rare', 1500], ['raptor', 'rare', 1500], ['trident', 'rare', 2000], ['swallow', 'rare', 2200],
   ['twin', 'epic', 5000], ['starburst', 'epic', 6000], ['gull', 'epic', 7500],
-  ['phoenix', 'legendary', 15000], ['seraph', 'legendary', 22000], ['cross', 'legendary', 0], ['scythe', 'legendary', 0],
+  ['phoenix', 'legendary', 15000], ['seraph', 'legendary', 22000], ['albatross', 'legendary', 0], ['cross', 'legendary', 0], ['scythe', 'legendary', 0],
 ]) Object.assign(HULL_SHAPES[id], { tier, cost });
 const HULLS = Object.entries(HULL_SHAPES).map(([id, h]) => ({ id, name:h.name, cost:h.cost, staff:h.staff, tier:h.tier || 'common' }));
 const PROFILE0 = () => ({ coins:0, up:{}, owned:['blaster','pearl','sky','dart','striker'], weapon:'blaster', paint:'pearl', trim:'sky', hull:'dart', cls:'striker', name:'' });
@@ -1908,6 +1909,29 @@ function buildWings(H, clsId, B, hull, g){
       addMesh(o, new THREE.SphereGeometry(0.08, 10, 8), shipGlow, 1.47*s, 0, -0.45);
       o.add(bar(new V3(0, 0.04, -0.36), new V3(1.45*s, 0.04, 0.24), 0.02, shipGlow));
       fin(o, 1, 0.3);   // the outer panels lift further when you boost
+    }
+  } else if (kind === 'gull2') {   // admin: a longer gull. Drooping inner panels, a tall upswept outer wing with glowing edges,
+    // a long pod with canards at the bend, and a winglet that hangs down off the tip. The whole wing flexes up when you boost.
+    const inG = panelGeo([[0, 0.85], [1.35*s, 0.45], [1.35*s, -0.6], [0, -1.05]], th(0.08), 0.04);
+    const midG = panelGeo([[0, 0.45], [1.6*s, -0.3], [1.66*s, -0.75], [0, -0.62]], th(0.06), 0.03);
+    const tipG = panelGeo([[0, 0.1], [0.75*s, -0.5], [0.78*s, -0.82], [0, -0.55]], th(0.05), 0.025);
+    const pod = new THREE.CapsuleGeometry(0.12, 1.6, 4, 12); pod.rotateX(Math.PI/2);
+    const can = panelGeo([[0, 0.2], [0.42, 0.02], [0.42, -0.1], [0, -0.2]], 0.04, 0.02);
+    for (const sgn of [-1, 1]) {
+      const p = sidePivot(g, sgn, sgn*B.bw*0.9, B.rootY, 0.35); p.rotation.z = -sgn*0.34;
+      addMesh(p, inG, hull);
+      p.add(bar(new V3(0, 0.045, -0.85), new V3(1.35*s, 0.045, -0.45), 0.018, shipGlow));
+      addMesh(p, pod, darkMat, 1.34*s, -0.02, 0.15);   // pod at the bend
+      addMesh(p, new THREE.SphereGeometry(0.09, 10, 8), shipGlow, 1.34*s, -0.02, -0.82);
+      addMesh(p, can, darkMat, 1.4*s, 0, -0.55);
+      const o = new THREE.Group(); o.position.set(1.33*s, 0, 0); o.rotation.z = 0.8; p.add(o);
+      addMesh(o, midG, hull);
+      o.add(bar(new V3(0, 0.04, -0.46), new V3(1.6*s, 0.04, 0.3), 0.022, shipGlow));
+      o.add(bar(new V3(0, 0.04, 0.62), new V3(1.66*s, 0.04, 0.75), 0.016, shipGlow));
+      const t = new THREE.Group(); t.position.set(1.63*s, 0, 0.1); t.rotation.z = -1.15; o.add(t);
+      addMesh(t, tipG, hull);
+      addMesh(t, new THREE.SphereGeometry(0.07, 10, 8), shipGlow, 0.76*s, 0, 0.66);
+      fin(o, 1, 0.34); fin(t, -1, 0.25);   // outer wing lifts, winglet tucks further down
     }
   } else if (kind === 'phoenix') {   // legendary: three swept feathers a side with glowing edges, plus three tail plumes
     for (const sgn of [-1, 1]) {
@@ -3588,7 +3612,7 @@ function renderHangar(){
       return `<button class="sw${cur === o.id ? ' on' : ''}" data-act="${kind}" data-id="${o.id}">${sw(o)}<span>${o.name}</span>${o.staff ? '<small class="dev">DEV</small>' : own ? '' : `<small>◈ ${o.cost}</small>`}</button>`; }).join('')}</div></div>`;
     h += `<div class="ctl-sec"><span class="lbl">Shape</span>${SHAPE_TIERS.map(([t, name]) => {
       const list = HULLS.filter(o => o.tier === t && allowed(o)); if (!list.length) return '';
-      return `<div class="tier-h t-${t}">${name}</div><div class="swatches">${list.map(o => `<button class="sw t-${t}${profile.hull === o.id ? ' on' : ''}" data-act="hull" data-id="${o.id}">${shapeSvg(o.id)}<span>${o.name}</span>${o.staff ? '<small class="dev">DEV</small>' : owns(o.id) ? '' : `<small>◈ ${o.cost.toLocaleString('en-GB')}</small>`}</button>`).join('')}</div>`;
+      return `<div class="tier-h t-${t}">${name}</div><div class="swatches">${list.map(o => `<button class="sw t-${t}${profile.hull === o.id ? ' on' : ''}" data-act="hull" data-id="${o.id}">${shapeSvg(o.id)}<span>${o.name}</span>${o.staff ? `<small class="dev">${o.staff === 'admin' ? 'ADMIN' : 'DEV'}</small>` : owns(o.id) ? '' : `<small>◈ ${o.cost.toLocaleString('en-GB')}</small>`}</button>`).join('')}</div>`;
     }).join('')}</div>`;
     h += group('Hull paint', PAINTS, profile.paint, 'paint', o => `<i style="background:${o.sw || hexStr(o.c)}"></i>`);
     h += group('Engine glow', TRIMS, profile.trim, 'trim', o => `<i style="background:${o.c == null ? 'conic-gradient(#ff4fd8,#ffa53a,#4ff3ff,#3dffb0,#ff4fd8)' : o.c === 'prism' ? 'linear-gradient(90deg,#ff4040,#ffd23b,#3bff8a,#3bd5ff,#b13bff)' : o.sw || hexStr(o.c)}"></i>`);
