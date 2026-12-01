@@ -1074,7 +1074,7 @@ const HULL_SHAPES = {
   manta:  { name:'Manta',  cost:300, pts:[[0,3.0],[0.35,2.6],[0.75,1.9],[1.2,1.0],[1.7,0.3],[2.9,-0.9],[3.0,-1.5],[2.4,-1.75],[1.0,-1.6],[0.72,-2.1]], fin:[2.9,1.3] },
   needle: { name:'Needle', cost:300, pts:[[0,4.2],[0.18,3.6],[0.34,2.6],[0.5,1.4],[0.6,0.2],[1.75,-1.55],[1.8,-2.0],[0.85,-1.8],[0.68,-2.15]], fin:[1.76,1.78] },
   // the newer shapes are built from separate parts rather than one outline; pts is only a rough top view
-  cross:  { name:'Cross', cost:350, kind:'cross', fin:[2,0.5], pts:[[0,3],[0.6,1.2],[2.3,0.5],[2.3,-0.3],[0.8,-1.4],[0.6,-2.1]],
+  cross:  { name:'Cross', cost:0, staff:true, kind:'cross', fin:[2,0.5], pts:[[0,3],[0.6,1.2],[2.3,0.5],[2.3,-0.3],[0.8,-1.4],[0.6,-2.1]],
     icon:'<path d="M0,-3.1 L0.5,-1.2 L2.25,-0.4 L2.25,0.4 L0.55,0.9 L0.45,2 L-0.45,2 L-0.55,0.9 L-2.25,0.4 L-2.25,-0.4 L-0.5,-1.2Z"/><rect x="2.12" y="-0.9" width="0.28" height="1.6" rx="0.12"/><rect x="-2.4" y="-0.9" width="0.28" height="1.6" rx="0.12"/>' },
   halo:   { name:'Halo', cost:400, kind:'halo', fin:[2,0.5], pts:[[0,3],[0.6,1.4],[0.9,0.2],[2.4,-0.6],[2.4,-1.4],[0.7,-1.9]],
     icon:'<path d="M0,-3.2 L0.5,-1.4 L0.55,2 L-0.55,2 L-0.5,-1.4Z"/><rect x="-2.3" y="0.55" width="4.6" height="0.95" rx="0.3"/><path d="M0.4,-1.2 L1.2,-1.0 L1.2,-0.8 L0.4,-0.7Z M-0.4,-1.2 L-1.2,-1.0 L-1.2,-0.8 L-0.4,-0.7Z"/>' },
@@ -1082,12 +1082,12 @@ const HULL_SHAPES = {
     icon:'<path d="M0,-3.1 L0.45,-1.2 L0.5,2 L-0.5,2 L-0.45,-1.2Z"/><rect x="1.65" y="-1.8" width="0.6" height="3.7" rx="0.3"/><rect x="-2.25" y="-1.8" width="0.6" height="3.7" rx="0.3"/><rect x="-1.7" y="-0.6" width="3.4" height="1.1"/><rect x="-2" y="1.35" width="4" height="0.25"/>' },
   raptor: { name:'Raptor', cost:400, kind:'raptor', fin:[2,0.5], pts:[[0,3.4],[0.6,1.5],[0.7,-0.3],[2.4,0.4],[2.6,0.1],[0.9,-1.8],[0.7,-2.1]],
     icon:'<path d="M0,-3.4 L0.5,-1.6 L0.6,0.1 L2.35,-0.95 L2.6,-0.75 L0.95,1.45 L0.6,2.1 L-0.6,2.1 L-0.95,1.45 L-2.6,-0.75 L-2.35,-0.95 L-0.6,0.1 L-0.5,-1.6Z M0.5,-1.8 L1.25,-1.6 L1.25,-1.45 L0.5,-1.3Z M-0.5,-1.8 L-1.25,-1.6 L-1.25,-1.45 L-0.5,-1.3Z"/>' },
-  scythe: { name:'Scythe', cost:500, kind:'scythe', fin:[2,0.5], pts:[[0,3.2],[0.6,1],[1.6,0.1],[3,1.5],[3.1,1.2],[1.4,-0.8],[0.6,-1.6]],
+  scythe: { name:'Scythe', cost:0, staff:true, kind:'scythe', fin:[2,0.5], pts:[[0,3.2],[0.6,1],[1.6,0.1],[3,1.5],[3.1,1.2],[1.4,-0.8],[0.6,-1.6]],
     icon:'<path d="M0,-3.2 L0.5,-1 L0.6,-0.2 C1.6,-0.4 2.6,-0.2 3.05,-1.55 L3.15,-1.25 C2.7,0.25 1.5,0.85 0.6,1 L0.5,2 L-0.5,2 L-0.6,1 C-1.5,0.85 -2.7,0.25 -3.15,-1.25 L-3.05,-1.55 C-2.6,-0.2 -1.6,-0.4 -0.6,-0.2 L-0.5,-1Z"/>' },
 };
-HULL_SHAPES.trident = { name:'Trident', cost:0, staff:true, kind:'trident', fin:[2,0.5], pts:[[0,3],[0.5,1],[1.9,0.4],[2.1,3.1],[2.1,-1.2],[0.6,-1.4],[0.5,-2]],
+HULL_SHAPES.trident = { name:'Trident', cost:350, kind:'trident', fin:[2,0.5], pts:[[0,3],[0.5,1],[1.9,0.4],[2.1,3.1],[2.1,-1.2],[0.6,-1.4],[0.5,-2]],
   icon:'<path d="M0,-3 L0.4,-1 L0.45,2 L-0.45,2 L-0.4,-1Z"/><path d="M0.4,0.1 L1.9,-0.4 L1.9,0.5 L0.45,1.2Z M-0.4,0.1 L-1.9,-0.4 L-1.9,0.5 L-0.45,1.2Z"/><rect x="1.75" y="-3.2" width="0.32" height="4.2" rx="0.15"/><rect x="-2.07" y="-3.2" width="0.32" height="4.2" rx="0.15"/>' };
-HULL_SHAPES.starburst = { name:'Starburst', cost:0, staff:true, kind:'starburst', fin:[2,0.5], pts:[[0,3],[0.5,1],[2.4,-0.3],[2.6,-0.6],[1.4,-0.5],[0.6,-1.2],[0.5,-2]],
+HULL_SHAPES.starburst = { name:'Starburst', cost:450, kind:'starburst', fin:[2,0.5], pts:[[0,3],[0.5,1],[2.4,-0.3],[2.6,-0.6],[1.4,-0.5],[0.6,-1.2],[0.5,-2]],
   icon:'<path d="M0,-3 L0.45,-1 L0.5,2 L-0.5,2 L-0.45,-1Z"/><path d="M0.5,0.1 L2.5,0.3 L2.6,0.6 L0.5,1.1Z M-0.5,0.1 L-2.5,0.3 L-2.6,0.6 L-0.5,1.1Z M0.5,-0.3 L1.4,-0.75 L1.55,-0.45 L0.5,0.4Z M-0.5,-0.3 L-1.4,-0.75 L-1.55,-0.45 L-0.5,0.4Z M0.5,0.7 L1.4,1.35 L1.25,1.6 L0.5,1.3Z M-0.5,0.7 L-1.4,1.35 L-1.25,1.6 L-0.5,1.3Z"/>' };
 const HULLS = Object.entries(HULL_SHAPES).map(([id, h]) => ({ id, name:h.name, cost:h.cost, staff:h.staff }));
 const PROFILE0 = () => ({ coins:0, up:{}, owned:['blaster','pearl','sky','dart','striker'], weapon:'blaster', paint:'pearl', trim:'sky', hull:'dart', cls:'striker', name:'' });
@@ -3167,36 +3167,24 @@ $('acDelete').onclick = async () => {
 
 /* ================= STAFF: admin and developer accounts ================= */
 const STAFF_FX = [
-  { id:'echo', name:'Afterimages', sw:'linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.9))' },
+  { id:'dust', name:'Stardust', sw:'radial-gradient(circle,#fff 0 18%,#ffd23b 30%,#3bd5ff 55%,#b13bff 80%)' },
   { id:'roll', name:'Victory rolls', sw:'conic-gradient(#fff,#888,#fff)' },
 ];
 const fxOn = k => isStaff() && !!(profile.fx || {})[k];
 const TRICK_T = 0.65;
 const doTrick = (n = 1) => { ship.trickN = n; ship.trickDur = ship.trickT = TRICK_T*(n > 1 ? 1.5 : 1); };
-// afterimages: a few see-through copies of the ship left behind while you boost
-const echoes = { pool:[], ship:null, t:0 };
-const _em = new THREE.Matrix4();
-function updateEchoes(dt, boosting){
-  const want = fxOn('echo') && SHIP && cam.mode !== 1;
-  if (want && echoes.ship !== SHIP) {
-    for (const e of echoes.pool) scene.remove(e.g);
-    echoes.pool = []; echoes.ship = SHIP;
-    for (let i = 0; i < 5; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
-      const g = SHIP.hullG.clone(true);
-      g.traverse(o => { if (o.isMesh) o.material = mat; if (o.isSprite || o.isLight || o.isLine || o.isPoints) o.visible = false; });
-      g.matrixAutoUpdate = false; g.visible = false; scene.add(g); echoes.pool.push({ g, mat, life:0 });
-    }
-  }
-  echoes.t -= dt;
-  if (want && boosting && echoes.t <= 0 && echoes.pool.length) {
-    echoes.t = 0.07;
-    const e = echoes.pool.reduce((a, b) => a.life <= b.life ? a : b);
-    e.g.matrix.copy(SHIP.hullG.matrixWorld); e.life = 0.42;
-  }
-  for (const e of echoes.pool) {
-    e.life = Math.max(0, e.life - dt); e.g.visible = want && e.life > 0;
-    e.mat.opacity = e.life/0.42*0.32; e.mat.color.copy(trimC).lerp(_whiteC, 0.3);
+// stardust: rainbow sparkles stream off both wingtips while you fly (thicker when boosting)
+const stardust = { t:0, hue:0 };
+function updateStardust(dt, boosting){
+  if (!fxOn('dust') || !SHIP || cam.mode === 1 || !playingNow() || game.paused || ship.v < 30) return;
+  stardust.t -= dt; stardust.hue = (stardust.hue + dt*0.35) % 1;
+  if (stardust.t > 0) return;
+  stardust.t = boosting ? 0.016 : 0.035;
+  const span = 2.5*ST.scale;
+  for (const sgn of [-1, 1]) {
+    _v.copy(ship.pos).addScaledVector(ship.right, sgn*span).addScaledVector(ship.fwd, 0.6);
+    _tmpCol.setHSL((stardust.hue + (sgn > 0 ? 0.5 : 0)) % 1, 1, 0.62).multiplyScalar(boosting ? 3 : 2.2);
+    spawnSparks(_v, boosting ? 3 : 2, 2.5, _tmpCol, boosting ? 0.9 : 0.6);
   }
 }
 // developer test switches (not saved)
@@ -3217,6 +3205,7 @@ function devJump(s){
 // Note: like the rest of the save, this is enforced in the browser, so it keeps honest players out rather than cheaters.
 const isStaff = () => social.role === 'admin' || social.role === 'developer';
 const owns = id => isStaff() || profile.owned.includes(id);
+const REFUND = { white:100, cross:350, scythe:500 };   // old shop prices of items that are now staff-only
 // staff:true is for any staff; staff:'admin' is for the admin only
 const allowed = o => !o || !o.staff || (o.staff === 'admin' ? social.role === 'admin' : isStaff());
 function enforceExclusive(){   // nobody keeps or wears an item their role doesn't allow
@@ -3229,7 +3218,7 @@ function enforceExclusive(){   // nobody keeps or wears an item their role doesn
   if (changed) ST = stats();
   if (isStaff()) { if (changed) { saveProfile(); rebuildShip(); } return; }
   const staffIds = [...PAINTS, ...TRIMS, ...HULLS].filter(o => o.staff).map(o => o.id).concat(Object.keys(CLASSES).filter(id => CLASSES[id].staff));
-  if (profile.owned.includes('white')) profile.coins += 100;   // White glow used to be for sale: give the coins back
+  for (const [id, c] of Object.entries(REFUND)) if (profile.owned.includes(id)) profile.coins += c;   // these used to be for sale: give the coins back
   const before = profile.owned.length;
   profile.owned = profile.owned.filter(id => !staffIds.includes(id));
   if (changed || profile.owned.length !== before) { saveProfile(); rebuildShip(); updateCoins(); if (!ui.hangar.hidden) renderHangar(); }
@@ -5006,7 +4995,7 @@ function tick(now){
   } else setText('dist', (ship.odo/1000).toFixed(2) + ' km');
   if (playing && frameN % 2 === 0) drawMap();
   if (profile.trim === 'prism' && frameN % 2 === 1) applyTrim();
-  updateEchoes(dt, boosting);
+  updateStardust(dt, boosting);
   if (cam.mode === 1 && frameN % 3 === 0) drawStatus(boosting);
   const ngAll = playing ? nextGate() : null, ng = !game.hudHidden ? ngAll : null;
   // highlight the ring you're heading for, and pulse it
