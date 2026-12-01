@@ -3167,24 +3167,47 @@ $('acDelete').onclick = async () => {
 
 /* ================= STAFF: admin and developer accounts ================= */
 const STAFF_FX = [
-  { id:'dust', name:'Stardust', sw:'radial-gradient(circle,#fff 0 18%,#ffd23b 30%,#3bd5ff 55%,#b13bff 80%)' },
+  { id:'boom', name:'Sonic boom', sw:'radial-gradient(circle,transparent 0 30%,#fff 34% 40%,transparent 44% 58%,rgba(190,220,255,.7) 62% 66%,transparent 70%)' },
   { id:'roll', name:'Victory rolls', sw:'conic-gradient(#fff,#888,#fff)' },
 ];
 const fxOn = k => isStaff() && !!(profile.fx || {})[k];
 const TRICK_T = 0.65;
 const doTrick = (n = 1) => { ship.trickN = n; ship.trickDur = ship.trickT = TRICK_T*(n > 1 ? 1.5 : 1); };
-// stardust: rainbow sparkles stream off both wingtips while you fly (thicker when boosting)
-const stardust = { t:0, hue:0 };
-function updateStardust(dt, boosting){
-  if (!fxOn('dust') || !SHIP || cam.mode === 1 || !playingNow() || game.paused || ship.v < 30) return;
-  stardust.t -= dt; stardust.hue = (stardust.hue + dt*0.35) % 1;
-  if (stardust.t > 0) return;
-  stardust.t = boosting ? 0.016 : 0.035;
-  const span = 2.5*ST.scale;
-  for (const sgn of [-1, 1]) {
-    _v.copy(ship.pos).addScaledVector(ship.right, sgn*span).addScaledVector(ship.fwd, 0.6);
-    _tmpCol.setHSL((stardust.hue + (sgn > 0 ? 0.5 : 0)) % 1, 1, 0.62).multiplyScalar(boosting ? 3 : 2.2);
-    spawnSparks(_v, boosting ? 3 : 2, 2.5, _tmpCol, boosting ? 0.9 : 0.6);
+// sonic boom: a vapour cone forms round the ship above ~900 km/h, and a shockwave ring bursts out when you pass
+// 1000 km/h (a smaller one every time the boost ignites)
+const vaporMat = new THREE.ShaderMaterial({ uniforms:{ uI:{ value:0 }, uT:uTime },
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+  vertexShader:`varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv=uv; vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:`uniform float uI,uT; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    void main(){ float f=pow(1.0-abs(dot(vN,vV)),1.4); float streak=0.55+0.45*sin(vUv.x*90.0+uT*26.0)*sin(vUv.x*37.0-uT*11.0);
+      float a=f*streak*smoothstep(0.0,0.3,vUv.y)*(1.0-vUv.y)*uI; gl_FragColor=vec4(vec3(0.82,0.9,1.0)*a*1.7,1.0); }` });
+const vapor = new THREE.Mesh((() => { const g = new THREE.ConeGeometry(3.3, 5.2, 56, 1, true); g.rotateX(-Math.PI/2); g.translate(0, 0.15, 0.4); return g; })(), vaporMat);
+vapor.visible = false; vapor.frustumCulled = false; shipRoot.add(vapor);
+const boomGeo = new THREE.TorusGeometry(1, 0.035, 8, 72);
+const booms = Array.from({ length:3 }, () => { const m = new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false }));
+  m.visible = false; m.frustumCulled = false; scene.add(m); return { m, life:0, max:0.7, size:1 }; });
+const sonic = { prevKmh:0 };
+function sonicBoom(size){
+  const b = booms.reduce((x, y) => x.life <= y.life ? x : y);
+  b.m.position.copy(ship.pos); b.m.quaternion.copy(shipRoot.quaternion); b.life = b.max = 0.7 + size*0.35; b.size = size; b.m.visible = true;
+  game.shake = Math.min(1, game.shake + 0.35*size); game.kick = Math.max(game.kick, 0.6*size);
+  if (size > 0.8) { sfx.speedRing(); game.flash = Math.max(game.flash, 0.18); }
+}
+function updateSonic(dt){
+  const on = fxOn('boom') && SHIP && playingNow();
+  const kmh = (ship.v + ship.burst)*3.6;
+  if (on && kmh >= 1000 && sonic.prevKmh < 1000 && !game.warp) sonicBoom(1);
+  sonic.prevKmh = kmh;
+  const vi = on && !game.warp ? clamp((kmh - 900)/450, 0, 1) : 0;
+  vaporMat.uniforms.uI.value += (vi - vaporMat.uniforms.uI.value)*damp(6, dt);
+  vapor.visible = vaporMat.uniforms.uI.value > 0.01 && cam.mode !== 1;
+  vapor.scale.setScalar(ST.scale*(1 + 0.04*Math.sin(uTime.value*40)));
+  for (const b of booms) {
+    if (b.life <= 0) { b.m.visible = false; continue; }
+    b.life -= dt; const u = 1 - Math.max(0, b.life)/b.max;
+    b.m.position.copy(ship.pos).addScaledVector(ship.fwd, 1.5 - u*3); b.m.quaternion.copy(shipRoot.quaternion);   // the shock rides with the ship
+    b.m.scale.setScalar((2.2 + (1 - Math.pow(1 - u, 2))*20*b.size)*ST.scale);
+    b.m.material.opacity = Math.pow(1 - u, 1.6)*0.95; b.m.material.color.setRGB(0.85, 0.92, 1).multiplyScalar(1.6);
   }
 }
 // developer test switches (not saved)
@@ -4850,7 +4873,7 @@ function tick(now){
     const p = ship.podDeploy, c1 = 1.9, dE = p <= 0 ? 0 : 1 + (c1 + 1)*Math.pow(p - 1, 3) + c1*Math.pow(p - 1, 2);   // overshoot, then settle
     const R = SHIP.boost;
     if (firing && !ship.podLit) {   // ignition
-      ship.podLit = true; ship.burst += 14; game.shake = Math.min(1, game.shake + 0.3); game.kick = Math.max(game.kick, 0.55);
+      ship.podLit = true; ship.burst += 14; if (fxOn('boom')) sonicBoom(0.55); game.shake = Math.min(1, game.shake + 0.3); game.kick = Math.max(game.kick, 0.55);
       _tmpCol.copy(trimC).lerp(_whiteC, 0.5).multiplyScalar(3);
       for (const a of R.flash || R.trail) { a.getWorldPosition(_v); spawnFlash(_v, 7, _tmpCol); spawnSparks(_v, 26, 16, _tmpCol, 0.45); }
     }
@@ -4995,7 +5018,7 @@ function tick(now){
   } else setText('dist', (ship.odo/1000).toFixed(2) + ' km');
   if (playing && frameN % 2 === 0) drawMap();
   if (profile.trim === 'prism' && frameN % 2 === 1) applyTrim();
-  updateStardust(dt, boosting);
+  updateSonic(dt);
   if (cam.mode === 1 && frameN % 3 === 0) drawStatus(boosting);
   const ngAll = playing ? nextGate() : null, ng = !game.hudHidden ? ngAll : null;
   // highlight the ring you're heading for, and pulse it
@@ -5120,5 +5143,5 @@ requestAnimationFrame(tick);
 if (!acct.meta.uid) { social.roleKnown = true; enforceExclusive(); }   // guest save: no staff items
 bootCloud();
 window.__starlane = { THREE, renderer, scene, camera, composer, game, ship, cam, profile, settings, MP, lock, get course(){ return course; }, get ST(){ return ST; },
-  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, rebuildShip, get SHIPS(){ return SHIP; }, startWarp, startExplore, openTrial, startTrial };
+  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, rebuildShip, get SHIPS(){ return SHIP; }, sonicBoom, vapor, vaporMat, startWarp, startExplore, openTrial, startTrial };
 </script>
