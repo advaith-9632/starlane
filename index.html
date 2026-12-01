@@ -1698,7 +1698,7 @@ function rigHalo(g, B){
   glow.position.z = 0.5; ring.add(glow);
   const aL = new THREE.Object3D(), aR = new THREE.Object3D(); aL.position.set(-0.7, 0, 0.5); aR.position.set(0.7, 0, 0.5); ring.add(aL, aR);
   const rails = [-1, 1].map(sgn => { const r = addMesh(g, (() => { const b = new THREE.BoxGeometry(0.05, 0.05, 1); b.translate(0, 0, 0.5); return b; })(), metalMat, ex + sgn*0.52, ey, 1.75); return r; });
-  return { nozzles:[{ fo, fi, coreMat, glow, anchor:aR, len:1, glowK:1.1 }], trail:[aL, aR], pose(dE, p, f, dt){
+  return { nozzles:[{ fo, fi, coreMat, glow, anchor:aR, len:1, glowK:1.1 }], trail:[], flash:[aL, aR], pose(dE, p, f, dt){
     ring.position.z = 2.3 + 0.95*dE; ring.scale.setScalar(0.85 + 0.32*clamp(dE, 0, 1.2));
     spin.rotation.z += dt*(1.5*dE + 16*f);
     for (const r of rails) r.scale.z = ring.position.z - 1.75;
@@ -4382,7 +4382,7 @@ function tick(now){
     if (firing && !ship.podLit) {   // ignition
       ship.podLit = true; ship.burst += 14; game.shake = Math.min(1, game.shake + 0.3); game.kick = Math.max(game.kick, 0.55);
       _tmpCol.copy(trimC).lerp(_whiteC, 0.5).multiplyScalar(3);
-      for (const a of R.trail) { a.getWorldPosition(_v); spawnFlash(_v, 7, _tmpCol); spawnSparks(_v, 26, 16, _tmpCol, 0.45); }
+      for (const a of R.flash || R.trail) { a.getWorldPosition(_v); spawnFlash(_v, 7, _tmpCol); spawnSparks(_v, 26, 16, _tmpCol, 0.45); }
     }
     if (!firing) ship.podLit = false;
     ship.podFire += ((firing ? 1 : 0) - ship.podFire)*damp(firing ? 14 : 22, dt);
@@ -4483,8 +4483,8 @@ function tick(now){
     setText('spd', String(Math.round(kmh)));
     // speedometer: grows, reddens and glows with speed; above 600 km/h it starts to shake, harder the faster you go
     { const el = $('spd'), t = clamp(kmh/900, 0, 1), tw = clamp((kmh - 900)/1500, 0, 1), heat = Math.min(1, t*t*0.85 + tw*0.15);
-      const sk = clamp((kmh - 600)/1500, 0, 1), amp = kmh > 600 ? 1.2 + sk*8 : 0;
-      const dx = (Math.random() - 0.5)*2*amp, dy = (Math.random() - 0.5)*2*amp, rot = (Math.random() - 0.5)*(0.8 + sk*5)*(kmh > 600 ? 1 : 0);
+      const sk = clamp((kmh - 600)/1500, 0, 1), amp = kmh > 600 ? 2.2 + sk*16 : 0;
+      const dx = (Math.random() - 0.5)*2*amp, dy = (Math.random() - 0.5)*2*amp, rot = (Math.random() - 0.5)*(1.6 + sk*10)*(kmh > 600 ? 1 : 0);
       el.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${(1 + t*0.16 + tw*0.12).toFixed(3)})`;
       el.style.color = `rgb(${Math.round(243 + 12*heat)},${Math.round(241 - 180*heat)},${Math.round(251 - 190*heat)})`;
       el.style.textShadow = `0 0 ${(4 + t*22 + tw*18).toFixed(1)}px rgba(255,${Math.round(90 - 50*heat)},${Math.round(70 - 40*heat)},${(t*0.75 + tw*0.25).toFixed(2)}), 0 2px 16px rgba(0,0,0,.6)`; }
