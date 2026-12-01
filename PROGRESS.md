@@ -143,3 +143,8 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
 - Admin-only legendary shape (kind gull2, staff:'admin'): longer gull, upswept outer wing with glowing edges, pod and canards at the bend,
   drooping tip winglet; outer wing lifts and winglet tucks on boost. Hangar shows ADMIN instead of DEV on admin-only items.
 - Albatross boost: every wing joint swings back to level so the wing lies flat at the same length (fins can carry userData.st for a scale.x stretch, unused).
+
+## Dec 2026: finish replay
+- After the finish the ship used to fly on past the end of the track with the HUD still up. Now, 0.9 s after crossing the line, the run's
+  recording (game.rec) plays back on a loop under the results (replayStep instead of physics, cinematic camera, HUD hidden, REPLAY tag,
+  best ghost synced to the replay clock). Leaving the finished state stops it. Tested: finish, replay loop, Retry restores the HUD.

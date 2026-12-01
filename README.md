@@ -7,7 +7,7 @@ Fly freely in 3D through open space. The route is marked by glowing rings, a dri
 ## Modes
 
 - **Cruise**: an endless route with no clock. Autopilot flies the lane at full speed, threads the rings, dodges rocks, picks up coins and boosts on straights.
-- **Time Trial**: a long random course (about 11 to 13 km) with one or two warp zones. Each missed ring adds 2 seconds. Your best run is saved on the device and replays as a ghost. Every course has a short code you can share to race the same one. The finish gate has a checkered disc and a FINISH banner.
+- **Time Trial**: a long random course (about 11 to 13 km) with one or two warp zones. Each missed ring adds 2 seconds. Your best run is saved on the device and replays as a ghost. Every course has a short code you can share to race the same one. The finish gate has a checkered disc and a FINISH banner. When you cross it, the game cuts to a replay of your run (with your best-run ghost alongside), filmed by the cinematic camera and looping behind the results.
 - **Explore**: no track. Five planets with atmospheres you can dive into, orbital stations, shipyards, listening posts and drones that shoot back. Landing and docking show a "coming soon" card for the story game.
 - **Race friends**: one person creates a room and shares the 4-letter code; everyone else joins on their own device and races the same course live. The host can turn on ship-to-ship collisions.
 - **Hangar**: pick a ship class, buy upgrades, weapons and looks.

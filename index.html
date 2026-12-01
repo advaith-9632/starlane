@@ -101,6 +101,10 @@ body.touch #hudBC{bottom:calc(30px + var(--sb))}
 body.cockpit #map, body.cockpit #hudBC, body.cockpit #hudBL{display:none}
 
 #countdown{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-family:var(--f-display);font-weight:800;font-size:clamp(90px,18vw,200px);color:var(--ink);text-shadow:0 0 40px var(--accent)}
+#replayTag{position:fixed;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.24em;color:var(--ink);pointer-events:none;z-index:5}
+#replayTag[hidden]{display:none}
+#replayTag i{width:8px;height:8px;border-radius:50%;background:#ff3b4a;box-shadow:0 0 8px #ff3b4a;animation:recBlink 1.2s steps(2,start) infinite}
+@keyframes recBlink{to{visibility:hidden}}
 #countdown span{animation:pop .9s ease-out both}
 @keyframes pop{from{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}to{transform:scale(.92);opacity:0}}
 #toast{position:fixed;left:50%;top:calc(92px + var(--st));transform:translateX(-50%);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .35s;white-space:nowrap}
@@ -418,6 +422,7 @@ body.touch #mpList{top:calc(242px + var(--st));right:auto;left:var(--sl)}
 </div>
 
 <div id="countdown"></div>
+<div id="replayTag" hidden><i></i>REPLAY</div>
 <div id="aim" hidden><div id="aimDot"></div></div>
 <div id="mouseHint" hidden>CLICK TO STEER WITH THE MOUSE</div>
 <div id="fps" hidden></div>
@@ -2582,7 +2587,7 @@ const game = {
   state:'menu',           // menu | cruise | countdown | racing | finished
   mode:'cruise',          // cruise | trial | explore
   paused:false, autopilot:false, camMode:0, shake:0, kick:0, raceT:0, penalty:0, cd:0,
-  trialCode:'', splits:[], rec:[], recT:0, best:null, hudHidden:false, muted:false, misses:0, projTick:0,
+  trialCode:'', splits:[], rec:[], recT:0, best:null, replay:null, hudHidden:false, muted:false, misses:0, projTick:0,
   runCoins:0, gatesDone:0, hurt:0, shieldFlash:0,
   warp:null, warpCd:0, warpZone:null, flash:0, lastInput:'key', lastNext:null,
 };
@@ -3091,7 +3096,8 @@ function showPanel(p){
 function syncUI(){
   const playing = game.state !== 'menu';
   const panelOpen = PANELS.some(k => !ui[k].hidden);
-  ui.hud.classList.toggle('off', !playing || game.hudHidden);
+  ui.hud.classList.toggle('off', !playing || game.hudHidden || !!game.replay);
+  $('replayTag').hidden = !game.replay;
   ui.touch.hidden = !(touchUI && ((playing && !panelOpen && !game.hudHidden && game.state !== 'finished') || editMode));
   document.body.classList.toggle('trial', game.mode === 'trial');
   document.body.classList.toggle('cockpit', playing && game.camMode === 1);
@@ -4051,6 +4057,29 @@ function finishRun(){
   $('rRetry').hidden = MP.inRoom; $('rNew').textContent = MP.inRoom ? 'Back to room' : 'New course';
   mpRenderStandings();
   setTimeout(() => { if (game.state === 'finished') showPanel('results'); }, 1300);
+  // after a moment, cut to a replay of the run (filmed by the cinematic camera) behind the results
+  const rec = game.rec.slice();
+  setTimeout(() => { if (game.state === 'finished' && rec.length > 24) startReplay(rec); }, 900);
+}
+// ---- replay of your run: plays game.rec back on a loop while the results are up ----
+function startReplay(rec){
+  game.replay = { rec, t:0 }; game.warp = null; ship.warpShield = 0; game.shake = 0; game.kick = 0;
+  ship.s = 0; cam.cine = null; cam.snap = true; fade.t = 0;   // fade.t eases back in, so the cut is a quick fade
+  syncUI();
+}
+function stopReplay(){ if (!game.replay) return; game.replay = null; cam.cine = null; cam.snap = true; syncUI(); }
+function replayStep(dt){
+  const R = game.replay, G = R.rec, n = G.length/6;
+  R.t += dt; let fi = R.t*20;
+  if (fi >= n - 1) { R.t = 0; fi = 0; ship.s = 0; cam.cine = null; cam.snap = true; }   // loop
+  const i0 = Math.floor(fi), f = fi - i0, a = i0*6, b = a + 6;
+  const L = k => G[a+k] + (k >= 3 ? wrapA(G[b+k] - G[a+k]) : G[b+k] - G[a+k])*f;
+  ship.pos.set(L(0), L(1), L(2));
+  ship.vel.set(G[b] - G[a], G[b+1] - G[a+1], G[b+2] - G[a+2]).multiplyScalar(20);
+  _e.set(L(4), L(3), L(5), 'YXZ'); ship.q.setFromEuler(_e); syncShipAxes();
+  ship.roll = 0; ship.pitchKick = 0; ship.burst = 0; ship.accel = 0; ship.brakeFx = 0; ship.turn = 0; ship.climb = 0;
+  ship.v = Math.min(ship.vel.length(), 900);
+  const pr = course.project(ship.pos, ship.s, false); ship.s = pr.s; ship.off = pr.d;
 }
 
 /* ================= COMBAT ================= */
@@ -4495,7 +4524,7 @@ function insideRock(p, pad){
   return false;
 }
 function updateCamera(dt, boosting){
-  const mode = !ui.hangar.hidden ? 3 : game.state === 'menu' ? 2 : game.camMode;
+  const mode = !ui.hangar.hidden ? 3 : game.state === 'menu' || game.replay ? 2 : game.camMode;
   const sp = Math.min(1, ship.v / ST.vboost);
   if (mode !== cam.mode) { cam.mode = mode; cam.snap = true; CP.g.visible = mode === 1; if (SHIP) SHIP.hullG.visible = mode !== 1; camera.near = mode === 1 ? 0.04 : 0.3; }
   const W = game.warp, wj = W ? (W.phase === 'jump' ? 1 : W.phase === 'charge' ? -W.t/WARP.charge : 1 - W.t/WARP.exit) : 0;
@@ -5023,7 +5052,8 @@ function tick(now){
       while (game.recT >= 0.05) { game.recT -= 0.05;
         game.rec.push(+ship.pos.x.toFixed(2), +ship.pos.y.toFixed(2), +ship.pos.z.toFixed(2), +ship.eul.y.toFixed(3), +ship.eul.x.toFixed(3), +ship.eul.z.toFixed(3)); }
     }
-    boosting = physics(dt, inp);
+    if (game.replay && game.state !== 'finished') stopReplay();
+    if (game.replay) replayStep(dt); else boosting = physics(dt, inp);
     updateGates();
     fireCd -= dt;
     updateLock(dt);
@@ -5113,7 +5143,7 @@ function tick(now){
 
   // ghost
   if (game.mode === 'trial' && !MP.racing && game.best && game.best.ghost && game.best.ghost.length > 12 && (game.state === 'racing' || game.state === 'finished')) {
-    const G = game.best.ghost, fi = game.raceT*20, i0 = Math.floor(fi), nPts = G.length/6;
+    const G = game.best.ghost, fi = (game.replay ? game.replay.t : game.raceT)*20, i0 = Math.floor(fi), nPts = G.length/6;
     if (i0 < nPts - 1) {
       const f = fi - i0, a = i0*6, b = a + 6, L = k => G[a+k] + (G[b+k] - G[a+k])*f;
       ghostRoot.position.set(L(0), L(1), L(2)); _e.set(L(4), L(3), L(5), 'YXZ'); ghostRoot.quaternion.setFromEuler(_e); ghostRoot.visible = true;
