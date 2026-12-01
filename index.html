@@ -1911,7 +1911,8 @@ function buildWings(H, clsId, B, hull, g){
       fin(o, 1, 0.3);   // the outer panels lift further when you boost
     }
   } else if (kind === 'gull2') {   // admin: a longer gull. Drooping inner panels, a tall upswept outer wing with glowing edges,
-    // a long pod with canards at the bend, and a winglet that hangs down off the tip. The whole wing flexes up when you boost.
+    // a long pod with canards at the bend, and a winglet that hangs down off the tip. When you boost the whole wing
+    // flattens out level and stretches wider.
     const inG = panelGeo([[0, 0.85], [1.35*s, 0.45], [1.35*s, -0.6], [0, -1.05]], th(0.08), 0.04);
     const midG = panelGeo([[0, 0.45], [1.6*s, -0.3], [1.66*s, -0.75], [0, -0.62]], th(0.06), 0.03);
     const tipG = panelGeo([[0, 0.1], [0.75*s, -0.5], [0.78*s, -0.82], [0, -0.55]], th(0.05), 0.025);
@@ -1919,19 +1920,22 @@ function buildWings(H, clsId, B, hull, g){
     const can = panelGeo([[0, 0.2], [0.42, 0.02], [0.42, -0.1], [0, -0.2]], 0.04, 0.02);
     for (const sgn of [-1, 1]) {
       const p = sidePivot(g, sgn, sgn*B.bw*0.9, B.rootY, 0.35); p.rotation.z = -sgn*0.34;
-      addMesh(p, inG, hull);
-      p.add(bar(new V3(0, 0.045, -0.85), new V3(1.35*s, 0.045, -0.45), 0.018, shipGlow));
-      addMesh(p, pod, darkMat, 1.34*s, -0.02, 0.15);   // pod at the bend
-      addMesh(p, new THREE.SphereGeometry(0.09, 10, 8), shipGlow, 1.34*s, -0.02, -0.82);
-      addMesh(p, can, darkMat, 1.4*s, 0, -0.55);
-      const o = new THREE.Group(); o.position.set(1.33*s, 0, 0); o.rotation.z = 0.8; p.add(o);
+      const w = new THREE.Group(); p.add(w);   // everything outboard of the root, so it can stretch
+      addMesh(w, inG, hull);
+      w.add(bar(new V3(0, 0.045, -0.85), new V3(1.35*s, 0.045, -0.45), 0.018, shipGlow));
+      addMesh(w, pod, darkMat, 1.34*s, -0.02, 0.15);   // pod at the bend
+      addMesh(w, new THREE.SphereGeometry(0.09, 10, 8), shipGlow, 1.34*s, -0.02, -0.82);
+      addMesh(w, can, darkMat, 1.4*s, 0, -0.55);
+      const o = new THREE.Group(); o.position.set(1.33*s, 0, 0); o.rotation.z = 0.8; w.add(o);
       addMesh(o, midG, hull);
       o.add(bar(new V3(0, 0.04, -0.46), new V3(1.6*s, 0.04, 0.3), 0.022, shipGlow));
       o.add(bar(new V3(0, 0.04, 0.62), new V3(1.66*s, 0.04, 0.75), 0.016, shipGlow));
       const t = new THREE.Group(); t.position.set(1.63*s, 0, 0.1); t.rotation.z = -1.15; o.add(t);
       addMesh(t, tipG, hull);
       addMesh(t, new THREE.SphereGeometry(0.07, 10, 8), shipGlow, 0.76*s, 0, 0.66);
-      fin(o, 1, 0.34); fin(t, -1, 0.25);   // outer wing lifts, winglet tucks further down
+      // boost: every joint swings back to level (so the wing lies flat) and each part stretches outward
+      fin(p, sgn, 0.34); fin(o, -1, 0.8); fin(t, 1, 1.15);
+      fin(w, 0, 0); w.userData.st = 0.15; o.userData.st = 0.3; t.userData.st = 0.25;
     }
   } else if (kind === 'phoenix') {   // legendary: three swept feathers a side with glowing edges, plus three tail plumes
     for (const sgn of [-1, 1]) {
@@ -5087,7 +5091,7 @@ function tick(now){
   ship.mech += ((hot ? 1 : 0) - ship.mech)*damp(hot ? 9 : 5, dt);
   SHIP.petals.forEach((p, i) => p.rotation.x = -ship.mech*(0.55 + 0.08*Math.sin(T*30 + i)));
   SHIP.vanes.forEach(v => v.rotation.x = -ship.mech*0.95);
-  SHIP.fins.forEach(f => f.rotation.z = f.userData.rz0 + f.userData.sgn*ship.mech*f.userData.amp);
+  SHIP.fins.forEach(f => { f.rotation.z = f.userData.rz0 + f.userData.sgn*ship.mech*f.userData.amp; if (f.userData.st) f.scale.x = 1 + ship.mech*f.userData.st; });
   SHIP.retro.forEach(r => { r.material.opacity = ship.brakeFx*(0.8 + Math.random()*0.3); r.scale.setScalar(0.6 + ship.brakeFx*1.3); });
   SHIP.anchors.forEach((a, i) => { a.getWorldPosition(_v); trails[i].update(_v, ship.right, 0.12 + (hot ? 0.1 : 0)); });
   trails.forEach((t, i) => { t.mat.uniforms.uI.value = clamp((ship.v - 20)/90, 0, 1) * (hot ? 1.2 : 0.55); t.mesh.visible = cam.mode !== 1 && i < SHIP.anchors.length; });
