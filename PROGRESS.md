@@ -9,7 +9,7 @@
 - Time Trial: longer tracks (11-13 km) with one or two 2 km warp zones; warp only unlocks after the green ring and runs until just before the straight ends
 - Faint sky-tinted speed lines, zoom blur and stronger FOV on acceleration; inward lines and vignette on braking
 - Engine sounds: recorded accelerate / decelerate clips in sfx/ (Epidemic Sound), driven by acceleration and braking;
-  the synthesised ignition is kept as a fallback
+  the built-in engine hum, wind and synthesised ignition are removed
 - Music: slower, darker cinematic score (76 bpm, i–bVI–iv–V, string pads, cello pulse, booms and toms)
 - Ship classes (Striker / Wraith / Bulwark), 8 upgrades x 12 tiers, parts bolt on in the hangar
 - Explore mode: 5 planets, atmospheres (sky hazes to the planet's colour), stations, drones that fight back,

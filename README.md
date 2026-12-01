@@ -25,11 +25,11 @@ Fly freely in 3D through open space. The route is marked by glowing rings, a dri
 - **Asteroids** have health based on their size. Your guns lock on to the rock in front of you automatically; small ones also break if you ram them at boost speed, at a cost to your shield.
 - **Shield**: crashing drains it. At zero you get a hull breach and stall for a moment.
 - **Pickups**: Lane Chips (the currency: gold hex tokens with a glowing core), shield cells (green) and overdrive (orange, unlimited boost for 5 seconds).
-- **Boost** locks out when you run it dry and comes back once it refills to 30%. While boosting, the engine petals flare open and the dorsal vanes lift, and the engine spools up with a turbine whine.
+- **Boost** locks out when you run it dry and comes back once it refills to 30%. While boosting, the engine petals flare open and the dorsal vanes lift.
 - **Warp drive** (Cruise and Explore): spools up, punches you forward at warp speed for a few seconds, then drops out. On a track it follows the lane for you.
 - **Warp zones** (Time Trial): a long dead-straight section that starts with a green WARP ZONE ring. Warp only works once you've flown through that ring, once per zone, and it cuts out just before the straight ends. Like DRS, trigger it the moment it unlocks: the earlier you warp, the longer you stay at warp speed.
 
-**Sound**: the music is a slow, cinematic score generated live in the browser (strings, a low pulse, booms and war drums in races). Speeding up and slowing down play recorded engine clips from `sfx/` (`accelerate.mp3` and `decelerate.mp3`, from Epidemic Sound); if they can't load, a synthesised ignition plays instead.
+**Sound**: the music is a slow, cinematic score generated live in the browser (strings, a low pulse, booms and war drums in races). The only engine sounds are two recorded clips from `sfx/` (`accelerate.mp3` and `decelerate.mp3`, from Epidemic Sound), which play when you speed up and slow down.
 
 There are nine skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Crimson Giant, Ion Storm, Rose Quartz, Event Horizon and Coral Reef. Each has its own music key.
 
