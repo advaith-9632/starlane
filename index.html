@@ -4148,7 +4148,10 @@ function updateWarp(dt){
     if (game.mode === 'trial' && game.warpZone) { if (ship.s > game.warpZone.end - 260) endWarp(); }
     else if (W.t >= (game.mode === 'explore' ? WARP.jump + 0.8 : WARP.jump)) endWarp();
   } else if (W.phase === 'exit') {
-    if (W.t >= WARP.exit) { game.warp = null; game.warpCd = WARP.cd; }
+    if (W.t >= WARP.exit && !(W.rail && W.rail.chord)) {
+      if (W.rail) { setShipDir(_railF, _railU); ship.vel.copy(ship.fwd).multiplyScalar(ship.v + ship.burst); }   // leave lined up with the lane
+      game.warp = null; game.warpCd = WARP.cd;
+    }
   }
 }
 function endWarp(msg){
@@ -4255,17 +4258,8 @@ function physics(dt, inp){
   const W = game.warp, warping = W && W.phase === 'jump';
   if (W && W.phase === 'charge') { boost = false; brake = Math.max(brake, 0.35); }
   if (warping) { turn *= 0.35; climb *= 0.35; boost = false; brake = 0; }
-  const laneWarp = warping && game.mode !== 'explore';   // on a track the warp drive follows the lane for you
-  if (laneWarp) {
-    const L = course.loopMarks.find(m => ship.s > m.s - 300 && ship.s < m.end + 40);
-    if (L) {   // a loop ahead: aim past it, onto the straight that leaves the loop, and fly under it
-      if (game.loopSkip !== L) game.loopSkip = L;
-      const T = course.frame(L.end + 180, tmpA).pos;
-      _v2.subVectors(T, ship.pos).normalize();
-      const lz = Math.max(_v2.dot(ship.fwd), -0.2);
-      turn = clamp(Math.atan2(_v2.dot(ship.right), lz)*3.4, -1, 1); climb = clamp(Math.atan2(_v2.dot(ship.upNR), lz)*3.4, -1, 1);
-    } else { const a = autopilotInput(); turn = a.turn; climb = a.climb; }
-  }
+  const laneWarp = warping && game.mode !== 'explore';   // on a track the warp drive puts you on rails (see warpRail)
+  if (laneWarp) { turn = 0; climb = 0; }
   // loop assist: inside a loop the lane nudges your climb and turn, so holding up is enough to get round cleanly
   else if (!auto && playingNow() && game.mode !== 'explore' && course.loopMarks.some(m => ship.s > m.s - 40 && ship.s < m.end + 30)) {
     const a = autopilotInput(); climb = clamp(climb + a.climb*0.7, -1, 1); turn = clamp(turn + a.turn*0.45, -1, 1);
@@ -4330,6 +4324,7 @@ function physics(dt, inp){
   ship.pitchKick += (-ship.brakeFx*0.07 - ship.pitchKick) * damp(5, dt);
   ship.pos.addScaledVector(ship.vel, dt);
   ship.odo += ship.vel.length()*dt;
+  const onRail = W && W.phase !== 'charge' && game.mode !== 'explore' && warpRail(W, dt);
 
   if (W && W.phase !== 'charge') ship.warpShield = 1.2;   // warp shielding lasts a moment after you drop out
   else ship.warpShield = Math.max(0, (ship.warpShield || 0) - dt);
@@ -4348,21 +4343,51 @@ function physics(dt, inp){
   }
 
   if (ship.stall > 0) { ship.stall -= dt; if (ship.stall <= 0) { ship.shield = ST.shieldMax*0.4; toast('Shields back online'); } }
-  finishProjection(st);
+  if (!onRail) finishProjection(st);
   return boosting;
 }
-function finishProjection(st){
-  // skipping a loop during a warp: once past the loop's foot, you're on its exit straight
-  const L = game.loopSkip;
-  if (L) {
-    const E = course.frame(L.s, tmpA), p = _v.subVectors(ship.pos, E.pos).dot(E.fwd);
-    if (p > -5) {
-      ship.s = L.end + Math.max(0, p); ship.off = 0;
-      if (ship.s > L.end + 120 || !game.warp) game.loopSkip = null;
-      return;
-    }
-    if (!game.warp) game.loopSkip = null;
+// Warp on a track runs on rails: the drive carries you along the lane by distance, not by steering, so it can't
+// overshoot a bend. Loops are skipped: from a little before a loop to a little after it, you fly a straight chord
+// under it. When the warp ends you're on the lane, pointing down it.
+const LOOP_SKIP = 220, _railA = newFrame(), _railB = newFrame(), _railQ = new THREE.Quaternion(), _railP = new V3(), _railF = new V3(), _railU = new V3();
+function warpRail(W, dt){
+  let R = W.rail;
+  if (!R) {
+    const F0 = course.frame(ship.s, _railA);
+    R = W.rail = { s:ship.s, off:new V3().subVectors(ship.pos, F0.pos), chord:null };
   }
+  let adv = (ship.v + ship.burst)*dt;
+  for (let guard = 0; adv > 1e-4 && guard < 4; guard++) {
+    if (!R.chord) {
+      const L = course.loopMarks.find(m => m.end + LOOP_SKIP > R.s && m.s - LOOP_SKIP < R.s + adv);
+      if (!L) { R.s += adv; adv = 0; break; }
+      const a = Math.max(R.s, L.s - LOOP_SKIP), b = L.end + LOOP_SKIP;
+      adv -= Math.max(0, a - R.s); R.s = a;
+      const P0 = course.frame(a, _railA).pos.clone(), P1 = course.frame(b, _railB).pos.clone();
+      R.chord = { a, b, P0, P1, len:Math.max(1, P0.distanceTo(P1)), d:0 };
+    }
+    const C = R.chord, step = Math.min(adv, C.len - C.d);
+    C.d += step; adv -= step;
+    R.s = C.a + (C.b - C.a)*C.d/C.len;
+    if (C.d >= C.len - 1e-3) { R.s = C.b; R.chord = null; }
+  }
+  course.ensure(R.s);
+  if (R.chord) {   // on the chord under a loop: straight line, up blended between the two ends
+    const C = R.chord, u = C.d/C.len;
+    _railP.copy(C.P0).lerp(C.P1, u); _railF.subVectors(C.P1, C.P0).normalize();
+    _railU.copy(course.frame(C.a, _railA).up).lerp(course.frame(C.b, _railB).up, u).normalize();
+  } else {
+    const Fr = course.frame(R.s, _railA); _railP.copy(Fr.pos); _railF.copy(Fr.fwd); _railU.copy(Fr.up);
+  }
+  R.off.multiplyScalar(Math.exp(-3*dt));   // ease from where you were onto the lane
+  ship.pos.copy(_railP).add(R.off);
+  _railQ.copy(ship.q); setShipDir(_railF, _railU); const tq = ship.q.clone();
+  ship.q.copy(_railQ).slerp(tq, damp(9, dt)); syncShipAxes();
+  ship.vel.copy(_railF).multiplyScalar(ship.v + ship.burst);
+  ship.s = R.s; ship.off = R.off.length();
+  return true;
+}
+function finishProjection(st){
   const global = (++game.projTick % 45 === 0) && ship.off > 250;
   const pr = course.project(ship.pos, ship.s, global);
   ship.s = pr.s; ship.off = pr.d;

@@ -113,3 +113,9 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
 - settings.autoFireDesk (default off): auto-fire for keyboard, mouse and controller. Autopilot never auto-fires.
 - Tested in the preview with a faked admin role: every class x shape and every new paint builds without errors, tricks vary,
   boost lances deploy, PC auto-fire shoots locked rocks. Not tested: signed in as the real admin, iPad.
+
+## Dec 2026: warp on rails
+- On a track the warp no longer steers (it overshot bends and loops at 2500 km/h). warpRail() moves the ship along the lane by
+  distance; from 220 m before a loop to 220 m after it, it flies a straight chord under the loop. Any offset from the lane eases away,
+  the exit waits until a chord is finished, and you leave lined up with the lane. game.loopSkip steering is gone.
+- Tested in Cruise: warped from 700 m before a loop, crossed it on the chord, dropped out 2.2 m from the lane centre, aligned, still on track 2 s later.
