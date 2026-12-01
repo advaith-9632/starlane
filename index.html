@@ -1053,8 +1053,8 @@ const CLASSES = {
   // staff-only: Phantom for every developer, Sovereign for the admin alone
   phantom:   { name:'Phantom', tier:'Developer', staff:'developer', cost:0, desc:'Developer-only stealth interceptor: a faceted hull with glowing seams. Fast and sharp, and its boost vanes splay out of the tail in an X.',
     agility:1.25, speed:1.1, acc:1.2, boostAcc:1.15, shield:1.0, armor:1.1, R:2.1, scale:0.95, mass:0.9, crush:false, bars:[5,4,3,2] },
-  sovereign: { name:'Sovereign', tier:'Admin', staff:'admin', cost:0, desc:'The admin flagship: a long, needle-thin gold-trimmed hull. Fastest, most agile and toughest ship in the fleet, with the strongest shields, and it rams through rocks. Four gold lances slide out of the tail and fan into an X to boost.',
-    agility:1.5, speed:1.14, acc:1.3, boostAcc:1.3, shield:1.45, armor:0.6, R:1.8, scale:1, mass:1.9, crush:true, bars:[5,5,5,5] },
+  sovereign: { name:'Sovereign', tier:'Admin', staff:'admin', cost:0, desc:'The admin flagship: a twin-hull racer, its cockpit pod slung between two long armoured pontoons. Fastest, most agile and toughest ship in the fleet, with the strongest shields, and it rams through rocks. Four lances slide out of the pontoon tails and fan into an X to boost.',
+    agility:1.5, speed:1.14, acc:1.3, boostAcc:1.3, shield:1.45, armor:0.6, R:2.3, scale:1, mass:1.9, crush:true, bars:[5,5,5,5] },
 };
 const CRUSH_R = 22;   // heavy ships smash through any rock smaller than this
 const WEAPONS = {
@@ -1170,7 +1170,8 @@ function stats(){
   };
 }
 let ST = stats();
-const SPEED_CAP = 1500/3.6;   // 1500 km/h, outside warp
+const SPEED_CAP = 1500/3.6;
+const LOOP_SPEED = 630/3.6;   // top speed inside a loop   // 1500 km/h, outside warp
 const BOOST_UNLOCK = 0.3, RAM_SPEED = 140, LOCK_TIME = 0.25, GATE_LEEWAY = 5;
 const ramPower = v => (v - 110) / 6;
 const hpFor = sc => Math.max(1, Math.round(sc*sc/12));
@@ -1207,8 +1208,8 @@ class Course {
       this.straightPts = new Set();
       // segs[i] is the spline P[i+1]→P[i+2] (with P[i] and P[i+3] as handles), so these points keep segs a..b dead straight
       for (const z of this.zones) for (let p = z.a + 1; p <= z.b + 3; p++) this.straightPts.add(p);
-      // one or two loop-the-loops, clear of the warp straights and the finish
-      const lr = mulberry32(seed ^ 0x6c8e9cf5), want = lr() < 0.55 ? 2 : 1;
+      // one loop-the-loop at most, clear of the warp straights and the finish
+      const lr = mulberry32(seed ^ 0x6c8e9cf5); lr(); const want = 1;
       const free = p => { for (let q = p - 3; q <= p + LOOP_PTS + 2; q++) if (this.straightPts.has(q)) return false; return p + LOOP_PTS + 3 < TT_SEGS; };
       for (let tries = 0; tries < 40 && this.loopAt.size < want; tries++) {
         const p = 6 + Math.floor(lr()*(TT_SEGS - 6));
@@ -1705,7 +1706,7 @@ function upgradeParts(cat, k, G){
 /* ---------- ship design ----------
    The class sets the body (fuselage, engines, boost rig). The shape sets the wings. Every ship also carries the warp rig. */
 const WING_CLASS = { striker:{ span:1, thick:1, W:1, L:1, depth:0.26 }, wraith:{ span:1.08, thick:0.6, W:0.86, L:1.06, depth:0.14 }, bulwark:{ span:0.95, thick:1.35, W:1.12, L:0.95, depth:0.34 },
-  phantom:{ span:1.05, thick:0.7, W:0.95, L:1.05, depth:0.16 }, sovereign:{ span:1.12, thick:0.55, W:0.92, L:1.12, depth:0.12 } };
+  phantom:{ span:1.05, thick:0.7, W:0.95, L:1.05, depth:0.16 }, sovereign:{ span:1.05, thick:0.8, W:1.15, L:1.05, depth:0.18 } };
 function panelGeo(pts, thick, bevel = 0.05){   // a flat wing panel from a top-view outline ([x, forward])
   const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
   return extrudeFlat(s, thick, bevel);
@@ -2014,12 +2015,10 @@ function buildWarpRig(g, B){
   ag.setAttribute('position', new THREE.BufferAttribute(arcPos, 3).setUsage(THREE.DynamicDrawUsage));
   const arcs = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false }));
   arcs.frustumCulled = false; arcs.visible = false; g.add(arcs);
-  rig.visible = !B.tuck;   // the Sovereign keeps its warp arms hidden inside the hull until the drive charges
-  return { rig, tuck:!!B.tuck, spin, hinges, coils, tips, railMat, arcs, arcPos, ang:WR.STOW, vel:0, fired:false, parent:g };
+  return { spin, hinges, coils, tips, railMat, arcs, arcPos, ang:WR.STOW, vel:0, fired:false, parent:g };
 }
 
 // ---- staff-only ships ----
-const goldMat = new THREE.MeshStandardMaterial({ color:0xe0b44a, metalness:0.95, roughness:0.22, emissive:0x3a2606 });
 const seamMat = new THREE.LineBasicMaterial({ color:0xffffff });
 // Phantom (developers): a faceted stealth hull with glowing seams
 function bodyPhantom(g, hull){
@@ -2046,37 +2045,51 @@ function rigPhase(g, B){
   }
   return { nozzles, trail:[nozzles[0].anchor, nozzles[1].anchor], pose(dE){ for (const h of vanes) h.rotation.x = -0.8*dE; } };
 }
-// Sovereign (admin only): a long, slim needle hull with gold chines, a swept dorsal blade and twin tucked engines
-function bodySovereign(g, hull){
-  const prof = [[0, -4.1], [0.08, -3.7], [0.2, -3.0], [0.33, -2.0], [0.45, -0.8], [0.5, 0.4], [0.47, 1.4], [0.4, 2.05], [0.34, 2.25]].map(([r, z]) => new THREE.Vector2(r, z));
-  const lg = new THREE.LatheGeometry(prof, 32); lg.rotateX(Math.PI/2);
-  const fus = addMesh(g, lg, hull, 0, 0.04, 0); fus.scale.set(1.18, 0.62, 1);
-  const canopy = addMesh(g, new THREE.SphereGeometry(1, 28, 16), glassMat, 0, 0.27, -1.7); canopy.scale.set(0.2, 0.15, 1.05);
-  const tip = addMesh(g, new THREE.ConeGeometry(0.06, 0.55, 12), goldMat, 0, 0.04, -4.3); tip.rotation.x = -Math.PI/2;
-  // gold chines running the length of the hull, with a glow line just above each
-  for (const sgn of [-1, 1]) {
-    const ch = addMesh(g, new THREE.BoxGeometry(0.05, 0.035, 3.6), goldMat, sgn*0.5, 0.03, -0.3); ch.rotation.y = sgn*0.055;
-    const gl = addMesh(g, new THREE.BoxGeometry(0.02, 0.02, 3.0), shipGlow, sgn*0.38, 0.21, -0.2); gl.rotation.y = sgn*0.04;
-  }
-  // gold collar behind the cockpit: the last of the crown
-  const collar = addMesh(g, new THREE.TorusGeometry(1, 0.05, 8, 48), goldMat, 0, 0.06, -0.55); collar.scale.set(0.57, 0.36, 1);
-  // swept dorsal blade with a glowing leading edge
-  const blade = new THREE.Shape(); blade.moveTo(0, 0); blade.lineTo(1.7, 0); blade.lineTo(2.15, 0.62); blade.lineTo(1.75, 0.66); blade.lineTo(0, 0);
-  const bg = new THREE.ExtrudeGeometry(blade, { depth:0.05, bevelEnabled:true, bevelThickness:0.015, bevelSize:0.015, bevelSegments:1 });
-  bg.translate(0, 0, -0.025); bg.rotateY(-Math.PI/2);
-  addMesh(g, bg, hull, 0, 0.27, 0.15);
-  g.add(bar(new V3(0, 0.29, 0.15), new V3(0, 0.89, 2.3), 0.018, goldMat));
-  return { ENG:[[-0.4, 0.05], [0.4, 0.05]], bw:0.5, rootY:0.0, top:0.32, h:0.6, sw:0.85, pw:0.85, noseZ:-4.1, gun:[0.5, -0.06, -1.7], vaneY:0.3, rig:[0.04, 0.46, 0.26], arm:3.0, tuck:true };
+// Sovereign (admin only): a twin-hull racer. A rounded cockpit pod sits between two long, slab-sided pontoons with
+// chamfered noses, joined to them by two pairs of arms; an engine behind the pod and one at each pontoon's tail.
+function pontoonGeo(len, w, h){   // nose toward -z, tail at z = 0
+  const p = new THREE.Shape(), n = len*0.2;   // drawn side-on: u runs tail to nose, v is up
+  p.moveTo(0, -h*0.4); p.lineTo(0, h*0.5); p.lineTo(len - n, h*0.5); p.lineTo(len, -h*0.05); p.lineTo(len - n*0.45, -h*0.5); p.lineTo(0.25, -h*0.5); p.lineTo(0, -h*0.4);
+  const g = new THREE.ExtrudeGeometry(p, { depth:w, bevelEnabled:true, bevelThickness:0.05, bevelSize:0.05, bevelSegments:2 });
+  g.translate(0, 0, -w/2); g.rotateY(Math.PI/2); return g;
 }
-// Sovereign boost: four gold lances slide out of the tail and fan into an X, each firing from its tip
+function bodySovereign(g, hull){
+  const X = 1.2, PL = 5.0, PW = 0.6, PH = 0.56, tail = 1.0;
+  for (const sgn of [-1, 1]) {
+    const x = sgn*X, out = sgn*(PW/2 + 0.055);
+    addMesh(g, pontoonGeo(PL, PW, PH), hull, x, 0, tail);
+    addMesh(g, new THREE.BoxGeometry(0.03, 0.2, 1.1), darkMat, x + out, -0.02, 0.1);                  // side intake
+    addMesh(g, new THREE.BoxGeometry(0.035, 0.03, 0.75), darkMat, x + out, -0.17, -1.5);              // vent
+    addMesh(g, new THREE.BoxGeometry(0.025, 0.045, 3.4), shipGlow, x + out, 0.12, -1.3);               // racing stripes
+    addMesh(g, new THREE.BoxGeometry(0.025, 0.03, 1.6), shipGlow, x - out, 0.12, -0.4);
+    addMesh(g, new THREE.BoxGeometry(PW*0.62, 0.025, 1.3), darkMat, x, PH/2 + 0.055, 0.0);          // top hatch
+    addMesh(g, new THREE.BoxGeometry(PW*0.4, 0.025, 0.5), metalMat, x, PH/2 + 0.06, -2.1);
+    addMesh(g, new THREE.BoxGeometry(PW + 0.1, PH*0.85, 0.1), darkMat, x, 0, tail + 0.04);          // tail cap
+    for (let k = -1; k <= 1; k++) { const st = addMesh(g, new THREE.BoxGeometry(0.06, PH*0.8, 0.02), metalMat, x + k*0.18, 0, tail + 0.1); st.rotation.z = 0.55; }   // hazard stripes
+    addMesh(g, new THREE.BoxGeometry(PW*0.7, 0.04, 0.05), shipGlow, x, -PH*0.3, -3.55);               // nose light
+  }
+  // cockpit pod and its nose
+  const pod = addMesh(g, new THREE.SphereGeometry(1, 32, 18), hull, 0, 0.15, -0.25); pod.scale.set(0.5, 0.4, 1.3);
+  const canopy = addMesh(g, new THREE.SphereGeometry(1, 28, 16), glassMat, 0, 0.4, -0.6); canopy.scale.set(0.32, 0.2, 0.72);
+  const nose = addMesh(g, new THREE.SphereGeometry(1, 20, 12), darkMat, 0, 0.1, -1.35); nose.scale.set(0.3, 0.24, 0.35);
+  addMesh(g, new THREE.SphereGeometry(0.09, 12, 8), shipGlow, 0, 0.1, -1.66);
+  addMesh(g, new THREE.BoxGeometry(0.02, 0.02, 1.6), shipGlow, 0, 0.56, 0.0);
+  // two pairs of arms from the pod out to the pontoons, with a block where each meets the pod
+  for (const sgn of [-1, 1]) for (const z of [-0.85, 0.55]) {
+    g.add(bar(new V3(sgn*0.42, 0.2, z), new V3(sgn*(X - PW/2), 0.08, z + 0.15), 0.1, darkMat));
+    addMesh(g, new THREE.BoxGeometry(0.24, 0.3, 0.42), metalMat, sgn*0.45, 0.18, z);
+  }
+  return { ENG:[[-X, 0], [X, 0], [0, 0.15]], bw:X + PW/2 + 0.05, rootY:-0.05, top:0.55, h:0.8, sw:1.6, pw:1.4, noseZ:-4.0, gun:[X, -0.36, -2.9], vaneY:0.5, rig:[0.15, 0.55, 0.4], arm:3.0 };
+}
+// Sovereign boost: four lances slide out of the pontoon tails and fan into an X, each firing from its tip
 function rigLances(g, B){
-  const arms = [], nozzles = [];
+  const arms = [], nozzles = [], X = Math.abs(B.ENG[0][0]);
   const lance = new THREE.CylinderGeometry(0.05, 0.1, 1.5, 10); lance.rotateX(Math.PI/2); lance.translate(0, 0, 0.75);
   const edge = new THREE.BoxGeometry(0.018, 0.018, 1.3); edge.translate(0, 0, 0.7);
   for (const sgn of [-1, 1]) for (const up of [1, -1]) {
-    const piv = new THREE.Group(); piv.position.set(sgn*0.42, 0.05 + up*0.2, 1.7); g.add(piv);
+    const piv = new THREE.Group(); piv.position.set(sgn*X, up*0.22, 1.3); g.add(piv);
     const hinge = new THREE.Group(); hinge.visible = false; piv.add(hinge);
-    addMesh(hinge, lance, goldMat); addMesh(hinge, edge, shipGlow, 0, up*0.08, 0);
+    addMesh(hinge, lance, metalMat); addMesh(hinge, edge, shipGlow, 0, up*0.08, 0);
     const tip = new THREE.Group(); tip.position.z = 1.5; hinge.add(tip);
     nozzles.push(boostNozzle(tip, 0, 0.5, 0.35));
     hinge.userData.sgn = sgn; hinge.userData.up = up; arms.push(hinge);
@@ -2143,7 +2156,7 @@ function buildHull(hullId, paint, clsId = 'striker', ups = null){
   const boost = ({ wraith:rigHalo, bulwark:rigRack, phantom:rigPhase, sovereign:rigLances }[clsId] || rigPods)(hullG, B);
   const warp = buildWarpRig(hullG, B);
   const parts = [];
-  if (ups && clsId !== 'sovereign') {   // the Sovereign stays clean: no bolt-on parts
+  if (ups) {
     const G = { eng:ENG, w:B.pw, h:B.h, sw:B.sw, pts:H.pts.map(([x, y]) => [x*C.span, y]) };
     for (const u of UPGRADES) for (let k = 0; k < (ups[u.id] || 0); k++) for (const m of upgradeParts(u.id, k, G)) { hullG.add(m); parts.push(m); }
   }
@@ -2509,7 +2522,7 @@ function switchEnv(i){ if (i === envIndex && fade.pending < 0) return; fade.pend
 const ship = {
   pos:new V3(), vel:new V3(), fwd:new V3(0,0,-1), right:new V3(1,0,0), upNR:new V3(0,1,0), q:new THREE.Quaternion(), eul:new THREE.Euler(0, 0, 0, 'YXZ'),
   yaw:0, pitch:0, roll:0, yawRate:0, pitchRate:0, v:0, turn:0, climb:0,
-  boost:1, boostLock:false, wasBoosting:false, overdrive:0, surge:0, burst:0, pitchKick:0, trickT:0, trickDur:1, trickN:1,
+  boost:1, boostLock:false, wasBoosting:false, overdrive:0, surge:0, burst:0, pitchKick:0,
   shield:100, stall:0, s:0, off:0, odo:0,
   mech:0, podDeploy:0, podFire:0, podLit:false, brakeFx:0, prevV:0, accel:0,
 };
@@ -3274,30 +3287,6 @@ $('acDelete').onclick = async () => {
 };
 
 /* ================= STAFF: admin and developer accounts ================= */
-const STAFF_FX = [
-  { id:'roll', name:'Victory rolls', sw:'conic-gradient(#fff,#888,#fff)' },
-];
-const fxOn = k => isStaff() && !!(profile.fx || {})[k];
-// Victory manoeuvres: a random one each time (never the same twice in a row), in a random direction.
-// Each returns roll, pitch and yaw (radians) and a sideways / vertical hull offset for progress u (0..1).
-const TAU = Math.PI*2, ease = u => u*u*(3 - 2*u);
-const TRICKS = {
-  aileron:   { dur:0.65, f:(u, d, n) => ({ r:ease(u)*TAU*d*n }) },
-  barrel:    { dur:1.05, f:(u, d, n) => ({ r:ease(u)*TAU*d*n, y:1.5*Math.sin(Math.PI*u), p:0.12*Math.sin(Math.PI*u) }) },
-  fourPoint: { dur:1.15, f:(u, d, n) => { const q = u*4*n, k = Math.floor(q), fr = Math.min(1, (q - k)/0.55); return { r:(Math.min(k, 4*n) + (k < 4*n ? ease(fr) : 0))*Math.PI/2*d }; } },
-  hop:       { dur:0.95, f:(u, d, n) => ({ r:ease(u)*TAU*d*n, p:0.5*Math.sin(Math.PI*u), y:1.3*Math.sin(Math.PI*u) }) },
-  corkscrew: { dur:1.1,  f:(u, d, n) => ({ r:ease(u)*TAU*d*n, x:1.1*Math.sin(TAU*u*n)*d, y:0.9*(1 - Math.cos(TAU*u*n))*Math.sin(Math.PI*u) }) },
-  pirouette: { dur:1.0,  f:(u, d, n) => ({ w:ease(u)*TAU*d*n, r:0.35*Math.sin(Math.PI*u)*d }) },
-  wave:      { dur:1.0,  f:(u, d, n) => ({ r:0.75*Math.sin(u*Math.PI*(2 + n))*d*Math.sin(Math.PI*u) }) },
-};
-const TRICK_IDS = Object.keys(TRICKS);
-let lastTrick = '';
-const doTrick = (n = 1) => {
-  const pool = TRICK_IDS.filter(k => k !== lastTrick && (n === 1 || k !== 'wave'));
-  const k = pool[Math.floor(Math.random()*pool.length)]; lastTrick = k;
-  ship.trickK = k; ship.trickN = n; ship.trickDir = Math.random() < 0.5 ? -1 : 1;
-  ship.trickDur = ship.trickT = TRICKS[k].dur*(n > 1 ? 1.6 : 1);
-};
 // developer test switches (not saved)
 const dev = { god:false, infBoost:false };
 $('devGod').onchange = e => dev.god = e.target.checked;
@@ -3575,11 +3564,6 @@ function renderHangar(){
       return `<div class="tier-h t-${t}">${name}</div><div class="swatches">${list.map(o => `<button class="sw t-${t}${profile.hull === o.id ? ' on' : ''}" data-act="hull" data-id="${o.id}">${shapeSvg(o.id)}<span>${o.name}</span>${o.staff ? '<small class="dev">DEV</small>' : owns(o.id) ? '' : `<small>◈ ${o.cost.toLocaleString('en-GB')}</small>`}</button>`).join('')}</div>`;
     }).join('')}</div>`;
     h += group('Hull paint', PAINTS, profile.paint, 'paint', o => `<i style="background:${o.sw || hexStr(o.c)}"></i>`);
-    if (isStaff()) {
-      const fx = profile.fx || {};
-      h += `<div class="ctl-sec"><span class="lbl">Staff effects</span><div class="swatches">${STAFF_FX.map(o =>
-        `<button class="sw${fx[o.id] ? ' on' : ''}" data-act="fx" data-id="${o.id}"><i style="background:${o.sw}"></i><span>${o.name}</span><small class="dev">${fx[o.id] ? 'ON' : 'OFF'}</small></button>`).join('')}</div></div>`;
-    }
     h += group('Engine glow', TRIMS, profile.trim, 'trim', o => `<i style="background:${o.c == null ? 'conic-gradient(#ff4fd8,#ffa53a,#4ff3ff,#3dffb0,#ff4fd8)' : o.c === 'prism' ? 'linear-gradient(90deg,#ff4040,#ffd23b,#3bff8a,#3bd5ff,#b13bff)' : o.sw || hexStr(o.c)}"></i>`);
   }
   $('hgBody').innerHTML = h;
@@ -3602,10 +3586,6 @@ $('hgBody').onclick = e => {
   } else if (act === 'weapon') {
     if (owns(id)) { profile.weapon = id; saveProfile(); sfx.click(); renderHangar(); }
     else buy(WEAPONS[id].cost, () => { profile.owned.push(id); profile.weapon = id; });
-  } else if (act === 'fx') {
-    if (!isStaff()) return;
-    profile.fx = Object.assign({}, profile.fx, { [id]:!(profile.fx || {})[id] }); saveProfile(); sfx.click(); renderHangar();
-    if (id === 'roll' && profile.fx.roll) doTrick(1);   // show it off straight away
   } else {
     const list = act === 'hull' ? HULLS : act === 'paint' ? PAINTS : TRIMS, o = list.find(x => x.id === id);
     const equip = () => { profile[act] = id; if (act === 'trim') applyTrim(); else rebuildShip(); };
@@ -3968,7 +3948,6 @@ function resolveGate(g, hit){
   if (!playingNow()) return;
   game.gatesDone++;
   if (hit) {
-    if (fxOn('roll')) doTrick(1);
     sfx.gate(g.type);
     ship.shield = Math.min(ST.shieldMax, ship.shield + ST.shieldMax*0.12);
     ship.boost = Math.min(1, ship.boost + 0.12);
@@ -3991,7 +3970,6 @@ function resolveGate(g, hit){
   if (g.type === 'finish') finishRun();
 }
 function finishRun(){
-  if (fxOn('roll')) doTrick(2);
   const t = raceTime(); game.state = 'finished'; game.splits.push(t);
   sfx.finish();
   addCoins(20 + (game.misses === 0 ? 20 : 0)); saveProfile();
@@ -4305,7 +4283,9 @@ function physics(dt, inp){
 
   const vmax = (boosting ? ST.vboost : ST.vmax)*(ship.surge > 0 ? 1.18 : 1);
   let a = gas * ST.acc * Math.max(0, 1 - (ship.v/ST.vmax)**2);
-  if (boosting) a += ST.boostAcc;
+  // loops: no boost push inside, and the ship eases off to a safe speed on the way in (warp skips loops anyway)
+  const inLoop = !W && game.mode !== 'explore' && course.loopMarks.some(m => ship.s > m.s - 90 && ship.s < m.end);
+  if (boosting && !inLoop) a += ST.boostAcc;
   a -= brake*90; a -= ship.v*0.03;
   if (ship.v > vmax) a -= (ship.v - vmax)*1.1;
   if (ship.stall > 0) a -= ship.v*1.2;
@@ -4315,6 +4295,10 @@ function physics(dt, inp){
     else if (W.phase === 'exit') ship.v += (ST.vboost - ship.v)*damp(4, dt);
   }
   if (st === 'countdown') ship.v = 0;
+  if (inLoop) {
+    if (ship.v > LOOP_SPEED) ship.v += (LOOP_SPEED - ship.v)*damp(1.6, dt);
+    ship.burst *= Math.exp(-3*dt);
+  }
   ship.burst *= Math.exp(-0.9*dt);
   if (!W) { const cap = SPEED_CAP; if (ship.v > cap) ship.v = cap; if (ship.v + ship.burst > cap) ship.burst = Math.max(0, cap - ship.v); }
 
@@ -4966,15 +4950,10 @@ function tick(now){
   updatePickups(T);
 
   // ship transform
-  // staff victory manoeuvre (see TRICKS): a different one each time, doubled at the finish
-  let tr = null;
-  if (ship.trickT > 0) { ship.trickT = Math.max(0, ship.trickT - dt); tr = TRICKS[ship.trickK || 'aileron'].f(1 - ship.trickT/ship.trickDur, ship.trickDir || 1, ship.trickN); }
-  shipRoot.quaternion.copy(ship.q);
-  if (tr && tr.w) shipRoot.quaternion.multiply(_oq.setFromAxisAngle(_oa.set(0, 1, 0), tr.w));
-  shipRoot.quaternion.multiply(_oq.setFromAxisAngle(_oa.set(0, 0, 1), ship.roll + (tr && tr.r || 0))).multiply(_oq2.setFromAxisAngle(_ob.set(1, 0, 0), ship.pitchKick + (tr && tr.p || 0)));
+  shipRoot.quaternion.copy(ship.q).multiply(_oq.setFromAxisAngle(_oa.set(0, 0, 1), ship.roll)).multiply(_oq2.setFromAxisAngle(_ob.set(1, 0, 0), ship.pitchKick));
   ship.eul.setFromQuaternion(shipRoot.quaternion, 'YXZ');   // full attitude for ghosts and other racers
   shipRoot.position.copy(ship.pos);
-  SHIP.hullG.position.set(tr && tr.x || 0, Math.sin(T*1.7)*0.05 + (tr && tr.y || 0), 0);
+  SHIP.hullG.position.y = Math.sin(T*1.7)*0.05;
   shipRoot.updateMatrixWorld(true);
   ship.right.set(1,0,0).applyQuaternion(shipRoot.quaternion);
   const warpHot = game.warp && game.warp.phase !== 'exit';
@@ -5202,7 +5181,6 @@ function updateWarpRig(dt, W, wc){
   const k = phase === 'jump' ? 420 : phase === 'charge' ? 160 : 90;
   R.vel += (tgt - R.ang)*k*dt; R.vel *= Math.exp(-dt*(phase === 'jump' ? 16 : 11)); R.ang += R.vel*dt;
   for (const h of R.hinges) h.rotation.x = R.ang;
-  if (R.tuck) R.rig.visible = !!phase || Math.abs(R.ang - WR.STOW) > 0.04;
   const spinV = phase === 'charge' ? 1 + wc*wc*12 : phase === 'jump' ? 16 : phase === 'exit' ? 10*(1 - ex) : 0;
   if (spinV > 0.05) R.spin.rotation.z += dt*spinV;
   else { const q = Math.PI, r = R.spin.rotation.z; R.spin.rotation.z += (Math.round(r/q)*q - r)*damp(5, dt); }   // settle back in line with the hull

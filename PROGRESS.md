@@ -119,3 +119,11 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
   distance; from 220 m before a loop to 220 m after it, it flies a straight chord under the loop. Any offset from the lane eases away,
   the exit waits until a chord is finished, and you leave lined up with the lane. game.loopSkip steering is gone.
 - Tested in Cruise: warped from 700 m before a loop, crossed it on the chord, dropped out 2.2 m from the lane centre, aligned, still on track 2 s later.
+
+## Dec 2026: Sovereign v3, no victory rolls, loop speed
+- Victory rolls removed (TRICKS, doTrick, staff effects section); no staff effects remain.
+- Sovereign rebuilt after the user's reference picture: twin pontoons (pontoonGeo) with a cockpit pod between them on two pairs of arms,
+  three engines, no gold anywhere (goldMat removed). Upgrade parts and warp rig are back like every other ship. Lances are metal, at the pontoon tails.
+- Loops: inside a loop (from 90 m before) boost gives no push and speed eases to LOOP_SPEED (630 km/h). Tested in Cruise: entered at 1300 km/h,
+  settled to ~630, stayed on the lane.
+- Time Trial: at most one loop per course (the seeded stream still draws the old roll, so loop positions don't shift).
