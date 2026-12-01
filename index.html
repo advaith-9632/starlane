@@ -1912,7 +1912,7 @@ function buildWings(H, clsId, B, hull, g){
     }
   } else if (kind === 'gull2') {   // admin: a longer gull. Drooping inner panels, a tall upswept outer wing with glowing edges,
     // a long pod with canards at the bend, and a winglet that hangs down off the tip. When you boost the whole wing
-    // flattens out level and stretches wider.
+    // unbends and lies flat.
     const inG = panelGeo([[0, 0.85], [1.35*s, 0.45], [1.35*s, -0.6], [0, -1.05]], th(0.08), 0.04);
     const midG = panelGeo([[0, 0.45], [1.6*s, -0.3], [1.66*s, -0.75], [0, -0.62]], th(0.06), 0.03);
     const tipG = panelGeo([[0, 0.1], [0.75*s, -0.5], [0.78*s, -0.82], [0, -0.55]], th(0.05), 0.025);
@@ -1933,9 +1933,8 @@ function buildWings(H, clsId, B, hull, g){
       const t = new THREE.Group(); t.position.set(1.63*s, 0, 0.1); t.rotation.z = -1.15; o.add(t);
       addMesh(t, tipG, hull);
       addMesh(t, new THREE.SphereGeometry(0.07, 10, 8), shipGlow, 0.76*s, 0, 0.66);
-      // boost: every joint swings back to level (so the wing lies flat) and each part stretches outward
+      // boost: every joint swings back to level, so the wing lies flat at the same length
       fin(p, sgn, 0.34); fin(o, -1, 0.8); fin(t, 1, 1.15);
-      fin(w, 0, 0); w.userData.st = 0.15; o.userData.st = 0.3; t.userData.st = 0.25;
     }
   } else if (kind === 'phoenix') {   // legendary: three swept feathers a side with glowing edges, plus three tail plumes
     for (const sgn of [-1, 1]) {

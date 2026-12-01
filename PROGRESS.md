@@ -142,4 +142,4 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
 ## Dec 2026: Albatross
 - Admin-only legendary shape (kind gull2, staff:'admin'): longer gull, upswept outer wing with glowing edges, pod and canards at the bend,
   drooping tip winglet; outer wing lifts and winglet tucks on boost. Hangar shows ADMIN instead of DEV on admin-only items.
-- Albatross boost: every wing joint swings back to level and the parts stretch outward (fins can now carry userData.st, a scale.x stretch on boost).
+- Albatross boost: every wing joint swings back to level so the wing lies flat at the same length (fins can carry userData.st for a scale.x stretch, unused).
