@@ -105,6 +105,19 @@ body.tl-split #tGas, body.tl-split #tBrake{display:none}
 body.tl-split #tClimb, body.tl-split #tDive{display:block}
 .free{position:fixed!important;transform:translate(-50%,-50%);right:auto!important;bottom:auto!important;margin:0!important}
 body.editing #stick, body.editing .pad{outline:2px dashed var(--accent);outline-offset:3px;cursor:move}
+#tWarp{position:absolute;right:var(--sr);bottom:calc(18px + var(--sb) + 190px);width:202px;height:58px;border-color:rgba(125,255,90,.45);color:#c4ffb0;transition:opacity .2s}
+#tWarp.ready{border-color:#7dff5a;box-shadow:0 0 22px rgba(125,255,90,.45);animation:blink .7s ease-in-out infinite}
+#tWarp.cool{opacity:.45}
+#tWarp.on{background:rgba(125,255,90,.28);border-color:#7dff5a}
+body.touch #bWarp{display:none}
+#fps{position:fixed;left:var(--sl);bottom:calc(4px + var(--sb));font-family:var(--f-mono);font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute);pointer-events:none;z-index:4;text-shadow:0 1px 6px #000}
+#aim{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#aim::before{content:"";position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:1px dashed rgba(255,255,255,.28)}
+#aimDot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 10px var(--accent);will-change:transform}
+#mouseHint{position:fixed;left:50%;top:58%;transform:translateX(-50%);font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--mute);pointer-events:none;text-shadow:0 1px 8px #000}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.seg button{padding:9px 2px;border-radius:10px;border:1px solid var(--faint);background:rgba(255,255,255,.04);cursor:pointer;font-size:12px;font-weight:700}
+.seg button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
 #editBar{position:fixed;top:calc(16px + var(--st));left:50%;transform:translateX(-50%);padding:12px 14px 12px 18px;border-radius:16px;display:flex;align-items:center;gap:16px;z-index:5;background:var(--glass-strong);max-width:calc(100vw - 32px);box-sizing:border-box;flex-wrap:wrap;justify-content:center}
 #editBar .btn{flex:0 0 auto;padding:10px 16px}
 
@@ -167,7 +180,7 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 6px;border-radius:5px
 .toggle{display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer}
 .toggle input{width:18px;height:18px;accent-color:var(--accent);margin:0}
 @media (max-width:520px){ .panel{padding:20px 18px 18px;gap:14px} h1{font-size:46px} }
-@media (prefers-reduced-motion:reduce){ .panel{animation:none} #countdown span{animation-duration:.01s} }
+@media (prefers-reduced-motion:reduce){ .panel{animation:none} #countdown span{animation:none} #tWarp.ready{animation:none} }
 /* ---------- v3: combat, economy, multiplayer ---------- */
 .coins{font-family:var(--f-mono);font-weight:600;color:#ffd27a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .coins.big{font-size:18px;padding-top:4px}
@@ -310,6 +323,9 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
 </div>
 
 <div id="countdown"></div>
+<div id="aim" hidden><div id="aimDot"></div></div>
+<div id="mouseHint" hidden>CLICK TO STEER WITH THE MOUSE</div>
+<div id="fps" hidden></div>
 <div id="toast" class="glass"></div>
 <div id="soon" hidden role="dialog" aria-live="polite"><span class="eyebrow">Coming soon</span><h3 id="soonT">Not yet, pilot</h3><p id="soonP"></p><button class="btn" id="soonOk">Keep flying</button></div>
 
@@ -323,6 +339,7 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
     <button class="pad glass" id="tClimb">▲ Climb</button>
     <button class="pad glass" id="tDive">▼ Dive</button>
   </div>
+  <button class="pad glass" id="tWarp">Warp drive<small id="tWarpSub">READY</small></button>
 </div>
 <div id="editBar" class="glass" hidden>
   <b>Drag the controls where you want them</b>
@@ -431,6 +448,12 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
     <label class="slider"><span>Effects</span><input type="range" id="sfxVol" min="0" max="1" step="0.05"><output id="sfxOut"></output></label>
     <label class="toggle"><input type="checkbox" id="invertY"><span>Invert climb and dive</span></label>
   </div>
+  <div class="ctl-sec">
+    <span class="lbl">Graphics</span>
+    <div class="seg" id="gfxSeg"><button data-q="auto">Auto</button><button data-q="3">High</button><button data-q="2">Balanced</button><button data-q="1">Low</button><button data-q="0">Lowest</button></div>
+    <p class="tag small" id="gfxNote"></p>
+    <label class="toggle"><input type="checkbox" id="showFps"><span>Show frame rate</span></label>
+  </div>
   <div id="ctlTouch" class="ctl-sec">
     <span class="lbl">Touch layout</span>
     <div class="layouts">
@@ -441,6 +464,9 @@ body.touch #mpList{top:calc(210px + var(--st));right:auto;left:var(--sl)}
     <div class="row"><button class="btn" id="tlEdit">Move buttons</button><button class="btn" id="tlResetPos">Reset positions</button></div>
   </div>
   <div id="ctlKeys" class="ctl-sec">
+    <span class="lbl">Mouse</span>
+    <label class="toggle"><input type="checkbox" id="mouseFly"><span>Steer with the mouse</span></label>
+    <p class="tag small">Click the game during a run to grab the mouse. Move it to turn and climb, left click fires, right click boosts, middle click warps. Esc lets go and pauses.</p>
     <span class="lbl">Keyboard</span>
     <p class="tag small">Click a key, then press the new one. Backspace clears it, Esc cancels. Each action can have two keys.</p>
     <div id="ctlRows"></div>
@@ -542,7 +568,8 @@ const ENVS = [
 const isCoarse = matchMedia('(pointer: coarse)').matches;
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance' });
-const DPR = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.5 : 1.75);
+const DPR_MAX = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.5 : 1.75);
+let DPR = DPR_MAX;   // changed by the graphics setting (see GFX)
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -592,6 +619,43 @@ composer.addPass(finishPass);
 composer.setSize(innerWidth, innerHeight);
 const setFxaa = () => fxaa.material.uniforms.resolution.value.set(1/(innerWidth*DPR), 1/(innerHeight*DPR));
 setFxaa();
+
+/* ---------- graphics quality: render scale, bloom and anti-aliasing ----------
+   Resolution is what costs the most on weak GPUs (school laptops, Intel graphics), so each step mostly lowers that. */
+const GFX = [
+  { name:'Lowest',   scale:0.5,  bloom:false, fxaa:false },
+  { name:'Low',      scale:0.62, bloom:true,  fxaa:true },
+  { name:'Balanced', scale:0.8,  bloom:true,  fxaa:true },
+  { name:'High',     scale:1,    bloom:true,  fxaa:true },
+];
+const gfx = { level:3, t:0, n:0, fps:0, settle:4, before:0, locked:false };
+function applyGfx(level){
+  gfx.level = clamp(level, 0, GFX.length - 1);
+  const q = GFX[gfx.level];
+  DPR = Math.max(0.4, DPR_MAX*q.scale);
+  renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight);
+  composer.setPixelRatio(DPR); composer.setSize(innerWidth, innerHeight);
+  bloom.enabled = q.bloom; fxaa.enabled = q.fxaa;
+  setFxaa();
+  gfx.t = gfx.n = 0; gfx.settle = 3;
+}
+// Auto: watch the frame rate and step down while it stays under 50 fps. If a step doesn't help (the browser is capping
+// the frame rate, e.g. battery saver), go back up and stop adjusting.
+function measureGfx(rawDt){
+  if (document.hidden || rawDt > 0.25) { gfx.t = gfx.n = 0; return; }
+  gfx.t += rawDt; gfx.n++;
+  if (gfx.t < 2) return;
+  gfx.fps = gfx.n/gfx.t; gfx.t = gfx.n = 0;
+  if (!fpsEl.hidden) fpsEl.textContent = Math.round(gfx.fps) + ' FPS · ' + GFX[gfx.level].name.toUpperCase();
+  if (settings.gfx !== 'auto' || gfx.locked) return;
+  if (gfx.settle > 0) { gfx.settle -= 2; return; }
+  if (gfx.before) {   // we just stepped down: did it help?
+    const helped = gfx.fps > gfx.before*1.12 || gfx.fps >= 55;
+    gfx.before = 0;
+    if (!helped) { gfx.locked = true; applyGfx(gfx.level + 1); settings.gfxAuto = gfx.level; saveSettings(); renderGfx(); return; }
+  }
+  if (gfx.fps < 50 && gfx.level > 0) { gfx.before = gfx.fps; applyGfx(gfx.level - 1); settings.gfxAuto = gfx.level; saveSettings(); renderGfx(); }
+}
 
 /* ================= SHADER CHUNKS ================= */
 const NOISE = `
@@ -1800,7 +1864,7 @@ function loadBinds(){
   return b;
 }
 let binds = loadBinds();
-const settings = Object.assign({ invertY:false, touchLayout:'stick', sens:1, musicVol:0.6, sfxVol:0.8, touchPos:{}, autoFire:true }, store.get('settings') || {});
+const settings = Object.assign({ invertY:false, touchLayout:'stick', sens:1, musicVol:0.6, sfxVol:0.8, touchPos:{}, autoFire:true, gfx:'auto', gfxAuto:3, showFps:false, mouseFly:true }, store.get('settings') || {});
 const saveSettings = () => store.set('settings', settings);
 const held = a => binds[a].some(c => c && keys.has(c));
 const actionFor = code => { for (const [a] of ACTIONS) if (binds[a].includes(code)) return a; return null; };
@@ -1841,7 +1905,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 function onKeyPress(code){
-  if (code === 'Escape') { if (game.state === 'menu') { panelBack(); return; } if (game.paused) resume(); else pause(); return; }
+  if (code === 'Escape') { if (game.state === 'menu') { panelBack(); return; } if (performance.now() - mouse.unlockT < 400) return; if (game.paused) resume(); else pause(); return; }
   const a = actionFor(code);
   if (a === 'sky') cycleEnv(1);
   else if (game.state === 'menu') return;
@@ -1897,6 +1961,51 @@ function pollPad(dt){
 }
 addEventListener('gamepadconnected', () => initAudio());
 
+/* ================= INPUT: mouse ================= */
+// Click the game to grab the mouse (pointer lock). Moving it pushes a virtual stick, shown as a dot in a ring,
+// that drifts back to centre slowly. Left button fires, right boosts, middle warps. Esc releases it and pauses.
+// If the browser refuses pointer lock (embedded pages, some managed browsers) it falls back to "free" mode: the cursor's
+// position from the centre of the screen is the stick.
+const mouse = { x:0, y:0, fire:false, boost:false, locked:false, free:false, want:false, unlockT:-1e9, hintT:0 };
+const mouseOK = () => settings.mouseFly && !touchUI && 'requestPointerLock' in canvas;
+function grabMouse(){
+  if (!mouseOK() || mouse.locked || editMode) return;
+  try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch(_) {}
+}
+function dropMouse(){ mouse.free = false; mouse.x = mouse.y = 0; mouse.fire = mouse.boost = false; if (document.pointerLockElement === canvas) document.exitPointerLock(); }
+canvas.addEventListener('mousedown', e => {
+  if (!mouseOK()) return;
+  if (!mouse.locked && !mouse.free) {
+    if ((playingNow() || game.state === 'countdown') && !game.paused && !openPanel()) { e.preventDefault(); mouse.want = true; grabMouse(); }
+    return;
+  }
+  e.preventDefault(); game.lastInput = 'mouse'; initAudio();
+  if (e.button === 0) mouse.fire = true;
+  else if (e.button === 2) mouse.boost = true;
+  else if (e.button === 1) startWarp();
+});
+addEventListener('mouseup', e => { if (e.button === 0) mouse.fire = false; else if (e.button === 2) mouse.boost = false; });
+addEventListener('mousemove', e => {
+  if (mouse.free) {
+    const R = Math.min(innerWidth, innerHeight)*0.3/settings.sens;
+    mouse.x = (e.clientX - innerWidth/2)/R; mouse.y = -(e.clientY - innerHeight/2)/R;
+    const l = Math.hypot(mouse.x, mouse.y); if (l > 1) { mouse.x /= l; mouse.y /= l; }
+    return;
+  }
+  if (!mouse.locked) return;
+  const k = 0.0042*settings.sens;
+  mouse.x += e.movementX*k; mouse.y -= e.movementY*k;
+  const l = Math.hypot(mouse.x, mouse.y); if (l > 1) { mouse.x /= l; mouse.y /= l; }
+});
+document.addEventListener('pointerlockerror', () => { if (mouse.want && !openPanel()) { mouse.free = true; mouse.hintT = 0; } });
+document.documentElement.addEventListener('mouseleave', () => { if (mouse.free) mouse.x = mouse.y = 0; });
+document.addEventListener('pointerlockchange', () => {
+  mouse.locked = document.pointerLockElement === canvas;
+  if (mouse.locked) return;
+  mouse.x = mouse.y = 0; mouse.fire = mouse.boost = false; mouse.unlockT = performance.now();
+  if ((playingNow() || game.state === 'countdown') && !game.paused && !openPanel()) pause();   // Esc while flying
+});
+
 /* ================= INPUT: touch ================= */
 let touchUI = isCoarse;
 function setTouchUI(on){ touchUI = on; document.body.classList.toggle('touch', on); syncUI(); }
@@ -1911,6 +2020,7 @@ function bindTap(el, fn){ el.addEventListener('pointerdown', e => { e.preventDef
 bindHold($('tGas'), 'gas'); bindHold($('tBrake'), 'brake'); bindHold($('tBoost'), 'boost');
 bindHold($('tClimb'), 'climb'); bindHold($('tDive'), 'dive');
 bindHold($('tFire'), 'fire');
+bindTap($('tWarp'), startWarp);
 { const pd = $('stick'), knob = $('stickKnob'); let pid = null;
   const setFrom = e => { const r = pd.getBoundingClientRect(), R = r.width*0.36;
     let dx = (e.clientX - (r.left + r.width/2)) / R, dy = (e.clientY - (r.top + r.height/2)) / R;
@@ -1925,7 +2035,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 // movable touch controls
-const TOUCH_IDS = ['stick','tFire','tBoost','tBrake','tGas','tClimb','tDive'];
+const TOUCH_IDS = ['stick','tFire','tBoost','tBrake','tGas','tClimb','tDive','tWarp'];
 let editMode = false, editWasPaused = false, drag = null;
 function applyTouchPos(){
   const map = (settings.touchPos || {})[settings.touchLayout] || {};
@@ -1970,16 +2080,17 @@ $('editReset').onclick = () => { delete settings.touchPos[settings.touchLayout];
 
 function readInput(){
   const split = settings.touchLayout === 'split';
-  const turn = (held('right') ? 1 : 0) - (held('left') ? 1 : 0) + touch.x + pad.turn;
+  const mdz = v => Math.abs(v) < 0.05 ? 0 : v;
+  const turn = (held('right') ? 1 : 0) - (held('left') ? 1 : 0) + touch.x + pad.turn + mdz(mouse.x);
   const touchClimb = split ? (touch.climb ? 1 : 0) - (touch.dive ? 1 : 0) : touch.y;
-  const climb = ((held('climb') ? 1 : 0) - (held('dive') ? 1 : 0) + touchClimb + pad.climb) * (settings.invertY ? -1 : 1);
+  const climb = ((held('climb') ? 1 : 0) - (held('dive') ? 1 : 0) + touchClimb + pad.climb + mdz(mouse.y)) * (settings.invertY ? -1 : 1);
   return {
     turn: clamp(turn, -1, 1),
     climb: clamp(climb, -1, 1),
     gas: Math.max(held('thrust') || touch.gas || (split && touch.y > 0.35) ? 1 : 0, pad.gas),
     brake: Math.max(held('brake') || touch.brake || (split && touch.y < -0.35) ? 1 : 0, pad.brake),
-    boost: held('boost') || touch.boost || pad.boost,
-    fire: held('fire') || touch.fire || pad.fire,
+    boost: held('boost') || touch.boost || pad.boost || mouse.boost,
+    fire: held('fire') || touch.fire || pad.fire || mouse.fire,
   };
 }
 
@@ -2196,7 +2307,10 @@ const ui = { menu:$('menu'), trial:$('trialPanel'), results:$('results'), pause:
 const PANELS = ['menu','trial','results','pause','controls','hangar','mp'];
 let toastTimer = 0;
 function toast(msg, bad){ const t = $('toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show'); toastTimer = 1.8; }
-function showPanel(p){ for (const k of PANELS) ui[k].hidden = (k !== p); syncUI(); }
+function showPanel(p){
+  for (const k of PANELS) ui[k].hidden = (k !== p); syncUI();
+  if (p) dropMouse(); else if (game.state !== 'menu' && !editMode) { if (mouse.want) grabMouse(); else mouse.hintT = 6; }
+}
 function syncUI(){
   const playing = game.state !== 'menu';
   const panelOpen = PANELS.some(k => !ui[k].hidden);
@@ -2231,7 +2345,8 @@ function buildMenu(){
         ? '<span>Stick turns, push up to thrust, pull down to brake. Climb, Dive, Fire and Boost on the right. Locked rocks are shot for you.</span>'
         : '<span>Left stick turns and climbs. Fire, Boost, Thrust and Brake on the right. Locked rocks are shot for you.</span>')
     : [['thrust','brake','thrust / brake'], ['left','right','turn'], ['climb','dive','climb / dive'], ['boost',null,'boost'], ['fire',null,'fire'], ['warp',null,'warp'], ['camera',null,'camera']]
-        .map(([a, b, t]) => `<span><kbd>${keyLabel(binds[a][0] || binds[a][1])}</kbd>${b ? `<kbd>${keyLabel(binds[b][0] || binds[b][1])}</kbd>` : ''} ${t}</span>`).join('');
+        .map(([a, b, t]) => `<span><kbd>${keyLabel(binds[a][0] || binds[a][1])}</kbd>${b ? `<kbd>${keyLabel(binds[b][0] || binds[b][1])}</kbd>` : ''} ${t}</span>`).join('')
+      + (settings.mouseFly ? '<span><kbd>Click</kbd> steer with the mouse</span>' : '');
 }
 function cycleEnv(d){ switchEnv((envIndex + d + ENVS.length) % ENVS.length); }
 function cycleCam(){ game.camMode = (game.camMode + 1) % 3; cam.cine = null; cam.snap = true; toast(['Chase camera','Cockpit','Cinematic camera'][game.camMode]); syncUI(); }
@@ -2265,6 +2380,8 @@ function renderControls(){
   }
   $('invertY').checked = settings.invertY;
   $('autoFire').checked = settings.autoFire;
+  $('mouseFly').checked = settings.mouseFly;
+  renderGfx();
   $('sens').value = settings.sens; $('sensOut').textContent = (+settings.sens).toFixed(2) + '×';
   $('musVol').value = settings.musicVol; $('musOut').textContent = Math.round(settings.musicVol*100) + '%';
   $('sfxVol').value = settings.sfxVol; $('sfxOut').textContent = Math.round(settings.sfxVol*100) + '%';
@@ -2282,6 +2399,24 @@ $('ctlDone').onclick = closeControls;
 $('ctlReset').onclick = () => { binds = JSON.parse(JSON.stringify(DEFAULT_BINDS)); store.set('binds', binds); rebind = null; renderControls(); buildMenu(); toast('Keys reset to defaults'); };
 $('invertY').onchange = e => { settings.invertY = e.target.checked; saveSettings(); };
 $('autoFire').onchange = e => { settings.autoFire = e.target.checked; saveSettings(); syncUI(); };
+$('mouseFly').onchange = e => { settings.mouseFly = e.target.checked; saveSettings(); if (!settings.mouseFly) { mouse.want = false; dropMouse(); } buildMenu(); };
+// graphics
+const fpsEl = $('fps');
+function renderGfx(){
+  for (const b of $('gfxSeg').children) b.classList.toggle('on', b.dataset.q === String(settings.gfx));
+  $('gfxNote').textContent = settings.gfx === 'auto'
+    ? `Auto lowers the quality if the game runs below 50 fps. Now on ${GFX[gfx.level].name}.`
+    : ['Half resolution, no glow. For very slow computers.', 'Lower resolution with glow. Good for school laptops and older tablets.',
+       'Slightly lower resolution. A bit smoother on most laptops.', 'Full sharpness and glow.'][gfx.level];
+  $('showFps').checked = settings.showFps; fpsEl.hidden = !settings.showFps;
+}
+for (const b of $('gfxSeg').children) b.onclick = () => {
+  settings.gfx = b.dataset.q === 'auto' ? 'auto' : +b.dataset.q;
+  gfx.locked = false; gfx.before = 0;
+  applyGfx(settings.gfx === 'auto' ? (settings.gfxAuto = 3) : settings.gfx);   // picking Auto re-tests from High
+  saveSettings(); renderGfx();
+};
+$('showFps').onchange = e => { settings.showFps = e.target.checked; saveSettings(); fpsEl.textContent = '… FPS'; renderGfx(); };
 $('sens').oninput = e => { settings.sens = +e.target.value; $('sensOut').textContent = settings.sens.toFixed(2) + '×'; saveSettings(); };
 $('musVol').oninput = e => { settings.musicVol = +e.target.value; $('musOut').textContent = Math.round(settings.musicVol*100) + '%'; saveSettings(); initAudio(); };
 $('sfxVol').oninput = e => { settings.sfxVol = +e.target.value; $('sfxOut').textContent = Math.round(settings.sfxVol*100) + '%'; saveSettings(); initAudio(); };
@@ -3555,10 +3690,11 @@ function startExplore(){
 const hudCache = {};
 function setText(id, v){ if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
 let last = performance.now(), cdShown = -1, frameN = 0, saveT = 0;
-const marker = $('marker'), lockEl = $('lock');
+const marker = $('marker'), lockEl = $('lock'), aimEl = $('aim'), mouseHintEl = $('mouseHint');
 function tick(now){
   requestAnimationFrame(tick);
-  const dt = Math.min((now - last)/1000, 1/20); last = now; frameN++;
+  const rawDt = (now - last)/1000, dt = Math.min(rawDt, 1/20); last = now; frameN++;
+  measureGfx(rawDt);
   const T = uTime.value += dt;
   finishPass.uniforms.uTime.value = T;
   pollPad(dt);
@@ -3748,6 +3884,12 @@ function tick(now){
     $('bWarp').hidden = trial && !Z;   // in a time trial the warp button only appears inside a warp zone
     $('bWarp').classList.toggle('on', !!game.warp); $('bWarp').classList.toggle('ready', !!ready);
     $('bWarp').style.opacity = !trial && game.warpCd > 0 ? 0.45 : 1;
+    if (touchUI) {   // big warp pad on touch screens
+      const tw = $('tWarp'), cool = !trial && !game.warp && game.warpCd > 0;
+      tw.hidden = !editMode && (trial ? !Z : false);
+      tw.classList.toggle('ready', !!ready && !game.warp); tw.classList.toggle('on', !!game.warp); tw.classList.toggle('cool', cool);
+      setText('tWarpSub', game.warp ? 'WARPING' : cool ? 'COOLING ' + Math.ceil(game.warpCd) + ' S' : trial && Z && Z.used ? 'USED' : 'READY');
+    }
     $('warpReady').hidden = !(trial && Z && game.state === 'racing');
     $('warpReady').classList.toggle('used', !!(Z && Z.used));
     setText('warpReady', Z && Z.used ? 'WARPING' : `WARP READY · ${touchUI ? 'TAP WARP' : keyLabel(binds.warp[0] || binds.warp[1]).toUpperCase()}`); }
@@ -3794,6 +3936,17 @@ function tick(now){
       $('lockHp').style.width = (clamp(lock.rk.hp/lock.rk.max, 0, 1)*100) + '%';
     } else lockEl.hidden = true;
   } else lockEl.hidden = true;
+  // mouse steering reticle
+  { const flying = (playing && game.state !== 'finished') && !game.paused && !openPanel();
+    aimEl.hidden = !((mouse.locked || mouse.free) && flying && !game.hudHidden);
+    if (mouse.free) $('aimDot').style.transform = `translate(${mouse.x*Math.min(innerWidth, innerHeight)*0.3/settings.sens}px,${-mouse.y*Math.min(innerWidth, innerHeight)*0.3/settings.sens}px)`;
+    else if (mouse.locked) {
+      if (!game.paused) { const k = Math.exp(-dt*0.7); mouse.x *= k; mouse.y *= k; }
+      const R = Math.min(innerWidth, innerHeight)*0.2;
+      $('aimDot').style.transform = `translate(${mouse.x*R}px,${-mouse.y*R}px)`;
+    }
+    mouseHintEl.hidden = !(flying && mouseOK() && !mouse.want && !mouse.locked && !mouse.free && mouse.hintT > 0 && !game.hudHidden);
+    if (mouse.hintT > 0 && !game.paused) mouse.hintT -= dt; }
 
   saveT -= dt; if (profileDirty && saveT <= 0) { saveT = 2; saveProfile(); }
   composer.render(dt);
@@ -3809,6 +3962,7 @@ addEventListener('resize', () => {
 });
 
 /* ================= BOOT ================= */
+applyGfx(settings.gfx === 'auto' ? settings.gfxAuto : settings.gfx); renderGfx();
 rebuildShip();
 setTouchUI(touchUI);
 buildMenu();
@@ -3819,5 +3973,5 @@ applyTouchPos();
 showPanel('menu');
 requestAnimationFrame(tick);
 window.__starlane = { THREE, renderer, scene, camera, composer, game, ship, cam, profile, settings, MP, lock, get course(){ return course; }, get ST(){ return ST; },
-  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, startWarp, startExplore, openTrial, startTrial };
+  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, startWarp, startExplore, openTrial, startTrial };
 </script>

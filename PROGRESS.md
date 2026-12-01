@@ -27,6 +27,14 @@
 - Haze toned down so low flight doesn't white out; city lights are finer and dimmer.
 - "Coming soon" card is centred.
 
+## Dec 2026: touch warp, graphics, mouse, countdown
+- Touch: separate Warp drive pad above the pedals (movable like the others); hidden in Time Trial outside a warp zone.
+- Graphics setting: Auto / High / Balanced / Low / Lowest (render scale, bloom, FXAA) + FPS counter. Auto steps down under
+  50 fps and steps back up and stops if a step didn't help (frame-rate capped browsers).
+- Mouse steering via pointer lock, with a free-cursor fallback when pointer lock is refused.
+- 3-2-1 countdown was invisible when the OS has animations turned off (prefers-reduced-motion): the .01 s pop animation
+  ended on its opacity:0 keyframe. Now no animation in that case.
+
 ## Left to do
 1. Test on a real iPad, and test the multiplayer collision toggle with two devices.
 2. Push the branch and merge to main (only when asked).

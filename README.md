@@ -51,9 +51,13 @@ There are nine skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Crim
 | Restart run (Time Trial) | R |
 | Pause | Esc |
 
+**Mouse**: click the game during a run to grab the mouse. Move it to turn and climb (a dot in a ring shows where you're steering), left click fires, right click boosts, middle click warps, Esc lets go and pauses. Keep W / S for thrust and brake. If the browser blocks grabbing the mouse, the cursor's distance from the centre of the screen steers instead. Switch it off under *Controls and sound*.
+
 **Controller** (Xbox / PlayStation layout): left stick steers and climbs, RT thrust, LT brake, A boost, X fire, B warp, Y camera, View sky, Start pause. The D-pad and A / B work in menus.
 
-**iPad / touch**: two layouts (*Flight stick* or *Keyboard style*), and every button can be dragged to a new spot with *Move buttons*. When you fly with touch, your guns fire on their own at whatever is locked (turn this off under *Controls and sound*).
+**iPad / touch**: two layouts (*Flight stick* or *Keyboard style*), and every button can be dragged to a new spot with *Move buttons*. When you fly with touch, your guns fire on their own at whatever is locked (turn this off under *Controls and sound*). Warp drive has its own big button above the others; in a Time Trial it only shows up inside a warp zone.
+
+**Graphics**: *Auto* (default) starts on High and steps down if the game runs under 50 fps. *Balanced*, *Low* and *Lowest* lower the resolution; *Lowest* also turns off the glow. *Show frame rate* puts an FPS counter in the corner.
 Steering sensitivity, music and effects volume are in the same settings panel.
 
 ## Running it locally
