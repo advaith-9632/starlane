@@ -29,6 +29,8 @@ Fly freely in 3D through open space. The route is marked by glowing rings, a dri
 - **Warp drive** (Cruise and Explore): spools up, punches you forward at warp speed for a few seconds, then drops out. On a track it follows the lane for you.
 - **Warp zones** (Time Trial): a long dead-straight section that starts with a green WARP ZONE ring. Warp only works once you've flown through that ring, once per zone, and it cuts out just before the straight ends. Like DRS, trigger it the moment it unlocks: the earlier you warp, the longer you stay at warp speed.
 
+**Sound**: the music is a slow, cinematic score generated live in the browser (strings, a low pulse, booms and war drums in races). Speeding up and slowing down play recorded engine clips from `sfx/` (`accelerate.mp3` and `decelerate.mp3`, from Epidemic Sound); if they can't load, a synthesised ignition plays instead.
+
 There are nine skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Crimson Giant, Ion Storm, Rose Quartz, Event Horizon and Coral Reef. Each has its own music key.
 
 ## Controls

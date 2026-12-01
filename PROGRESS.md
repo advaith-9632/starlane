@@ -8,8 +8,9 @@
 - Warp drive (Space/Q, B on controller, HUD button)
 - Time Trial: longer tracks (11-13 km) with one or two 2 km warp zones; warp only unlocks after the green ring and runs until just before the straight ends
 - Faint sky-tinted speed lines, zoom blur and stronger FOV on acceleration; inward lines and vignette on braking
-- Acceleration sound: ignition and turbine spool-up on boost and throttle-up, plus a whine and rumble that follow acceleration
-  (built in code, modelled on an Epidemic Sound clip, so there's no licensed file in the repo)
+- Engine sounds: recorded accelerate / decelerate clips in sfx/ (Epidemic Sound), driven by acceleration and braking;
+  the synthesised ignition is kept as a fallback
+- Music: slower, darker cinematic score (76 bpm, i–bVI–iv–V, string pads, cello pulse, booms and toms)
 - Ship classes (Striker / Wraith / Bulwark), 8 upgrades x 12 tiers, parts bolt on in the hangar
 - Explore mode: 5 planets, atmospheres (sky hazes to the planet's colour), stations, drones that fight back,
   "coming soon" cards for landing, docking and shooting stations, labels hidden behind planets
