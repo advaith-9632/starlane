@@ -78,6 +78,15 @@
   hidden/stripped for everyone else (White glow refunded 100 coins). Not tested: signing in as the admin Gmail
   (the preview browser is signed in with the school account).
 
+## Dec 2026: loop safety + staff ships
+- Course.loopPaths (sampled loop circle + straights) and blockedByLoop() keep tunnel rocks and obstacles off loops
+  (checked 6 courses / 10 loops: 0 rocks in path). loopMarks drive a LOOP banner, a HUD countdown and loop assist
+  (autopilot climb x0.7, turn x0.45 blended into your input inside a loop).
+- Staff ships: phantom (developer) and sovereign (admin) with their own bodies and boost rigs (rigPhase, rigOrbit);
+  staff shapes trident and starburst; allowed() handles staff:true vs staff:'admin'. Staff fx: Afterimages (5 cloned
+  ghost hulls) and Victory rolls (doTrick). Dev switches in the account panel, reachable from the pause menu.
+- Touch minimap moved below the coin counter.
+
 ## Left to do
 1. Test on a real iPad, and test the multiplayer collision toggle with two devices.
 2. Push the branch and merge to main (only when asked).
