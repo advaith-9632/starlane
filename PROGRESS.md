@@ -12,6 +12,7 @@
   the built-in engine hum, wind and synthesised ignition are removed
 - Warp sounds: charge-up clip on pressing warp, warp-drive clip stretched to the warp's length (synthesised warp sounds removed)
 - Music: slower, darker cinematic score (76 bpm, i–bVI–iv–V, string pads, cello pulse, booms and toms)
+- Boost: fold-out boost pods that deploy, ignite and fire their own exhaust; main flames no longer stretch
 - Ship classes (Striker / Wraith / Bulwark), 8 upgrades x 12 tiers, parts bolt on in the hangar
 - Explore mode: 5 planets, atmospheres (sky hazes to the planet's colour), stations, drones that fight back,
   "coming soon" cards for landing, docking and shooting stations, labels hidden behind planets

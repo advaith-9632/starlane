@@ -1242,6 +1242,28 @@ const flameMat = (inner) => new THREE.ShaderMaterial({
     gl_FragColor=vec4(uColor*a*uI*fl,1.0); }`
 });
 const flameOuterMat = flameMat(false), flameInnerMat = flameMat(true);
+// boost pod exhaust: hotter and whiter than the main engines, with standing shock-diamond bands
+const boostFlameMat = inner => new THREE.ShaderMaterial({
+  uniforms:{ uColor:{ value:new THREE.Color() }, uI:{ value:0 }, uTime },
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader:`uniform vec3 uColor; uniform float uI,uTime; varying vec2 vUv;
+    void main(){ float y=vUv.y; float a=pow(1.0-y,${inner ? '1.8' : '1.2'});
+      float diamonds=smoothstep(0.55,1.0,0.5+0.5*cos(y*34.0))*(1.0-y)*1.6;
+      float fl=0.9+0.1*sin(uTime*70.0+y*30.0);
+      gl_FragColor=vec4(uColor*(a+diamonds*${inner ? '0.9' : '0.5'})*uI*fl,1.0); }`
+});
+const boostOuterMat = boostFlameMat(false), boostInnerMat = boostFlameMat(true);
+boostInnerMat.uniforms.uColor.value.setRGB(2.2, 2.4, 2.6);
+const BP = {   // boost pod geometry, shared by every ship
+  body: (() => { const g = new THREE.CapsuleGeometry(0.19, 0.95, 4, 14); g.rotateX(Math.PI/2); return g; })(),
+  band: new THREE.TorusGeometry(0.2, 0.035, 6, 20),
+  bell: (() => { const g = new THREE.CylinderGeometry(0.27, 0.17, 0.34, 18, 1, true); g.rotateX(Math.PI/2); return g; })(),
+  strut: new THREE.BoxGeometry(0.5, 0.07, 0.3),
+  core: new THREE.CircleGeometry(0.17, 18),
+  flameO: (() => { const g = new THREE.ConeGeometry(0.22, 3.4, 16, 1, true); g.rotateX(Math.PI/2); g.translate(0, 0, 1.7); return g; })(),
+  flameI: (() => { const g = new THREE.ConeGeometry(0.1, 2.0, 12, 1, true); g.rotateX(Math.PI/2); g.translate(0, 0, 1.0); return g; })(),
+};
 flameInnerMat.uniforms.uColor.value.setRGB(1,1,1);
 const darkMat = new THREE.MeshStandardMaterial({ color:0x1d2029, metalness:0.8, roughness:0.32 });
 const glassMat = new THREE.MeshStandardMaterial({ color:0x060810, metalness:0.95, roughness:0.04 });
@@ -1389,6 +1411,27 @@ function buildHull(hullId, paint, clsId = 'striker', ups = null){
   }
   const stripeGeo = new THREE.BoxGeometry(0.05, 0.04, 2.4*L);
   for (const sx of [-0.66, 0.66]) { const s = new THREE.Mesh(stripeGeo, shipGlow); s.position.set(sx*SW, 0.2 + 0.13*Hh, -0.3); hullG.add(s); }
+  // boost pods: stowed flush against the wing roots, they swing out on struts when you boost,
+  // lock in place, then light their own exhaust
+  const pods = [], podX = Math.max(...ENG.map(e => Math.abs(e[0]))) + 0.5;
+  for (const sgn of [-1, 1]) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(BP.body, darkMat));
+    for (const z of [-0.3, 0.25]) { const b = new THREE.Mesh(BP.band, metalMat); b.position.z = z; g.add(b); }
+    const bell = new THREE.Mesh(BP.bell, metalMat); bell.position.z = 0.72; g.add(bell);
+    const strut = new THREE.Mesh(BP.strut, metalMat); strut.position.set(-sgn*0.3, 0.12, -0.05); g.add(strut);
+    const coreMat = new THREE.MeshBasicMaterial({ color:0x000000 });
+    const core = new THREE.Mesh(BP.core, coreMat); core.position.z = 0.7; g.add(core);
+    const fo = new THREE.Mesh(BP.flameO, boostOuterMat), fi = new THREE.Mesh(BP.flameI, boostInnerMat);
+    fo.position.z = fi.position.z = 0.8; fo.visible = fi.visible = false; g.add(fo, fi);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xffffff, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0 }));
+    glow.position.z = 1.0; g.add(glow);
+    const anchor = new THREE.Object3D(); anchor.position.z = 1.1; g.add(anchor);
+    // they swing out sideways at wing height (not down) so the chase camera, which sits above and behind, can see them
+    const stowed = new V3(sgn*podX*0.9, 0.08, 0.7), deployed = new V3(sgn*(podX + 0.55), 0.22, 1.5);
+    g.position.copy(stowed); hullG.add(g);
+    pods.push({ g, sgn, stowed, deployed, strut, coreMat, fo, fi, glow, anchor });
+  }
   // upgrade parts
   const parts = [];
   if (ups) {
@@ -1397,7 +1440,7 @@ function buildHull(hullId, paint, clsId = 'striker', ups = null){
   }
   const sc = (CLASSES[clsId] || CLASSES.striker).scale;
   const outer = new THREE.Group(); outer.add(hullG); hullG.scale.setScalar(sc);
-  return { hullG:outer, body:hullG, anchors, flames, sprites, guns, petals, vanes, fins, retro, parts, cls:clsId };
+  return { hullG:outer, body:hullG, anchors, flames, sprites, guns, petals, vanes, fins, retro, parts, pods, cls:clsId };
 }
 
 /* ---------- cockpit: dash, screens, F1-style yoke ---------- */
@@ -1549,6 +1592,7 @@ class Trail {
   }
 }
 const trails = [new Trail(8), new Trail(8)];
+const podTrails = [new Trail(10), new Trail(10)];   // exhaust trails from the boost pods
 
 /* ---------- pickups: coins, shield cells, overdrive ---------- */
 // Currency: the Lane Chip, a machined hex token with a glowing core
@@ -1703,6 +1747,8 @@ function applyTrim(){
   if (SHIP) SHIP.sprites.forEach(s => s.material.color.copy(trimC).multiplyScalar(0.7));
   engineLight.color.copy(trimC);
   trails.forEach(tr => tr.mat.uniforms.uColor.value.copy(trimC));
+  podTrails.forEach(tr => tr.mat.uniforms.uColor.value.copy(trimC).lerp(_whiteC, 0.45));
+  boostOuterMat.uniforms.uColor.value.copy(trimC).lerp(_whiteC, 0.5).multiplyScalar(2.6);
   boltMat.color.copy(trimC).multiplyScalar(4);
   CP.trim.color.copy(trimC).multiplyScalar(1.5);
   CP.light.color.copy(trimC).lerp(_whiteC, 0.6);
@@ -1716,7 +1762,7 @@ const ship = {
   yaw:0, pitch:0, roll:0, yawRate:0, pitchRate:0, v:0, turn:0, climb:0,
   boost:1, boostLock:false, wasBoosting:false, overdrive:0, burst:0, pitchKick:0,
   shield:100, stall:0, s:0, off:0, odo:0,
-  mech:0, brakeFx:0, prevV:0, accel:0,
+  mech:0, podDeploy:0, podFire:0, podLit:false, brakeFx:0, prevV:0, accel:0,
 };
 const game = {
   state:'menu',           // menu | cruise | countdown | racing | finished
@@ -2563,7 +2609,7 @@ function resetShip(s, v){
   ship.pos.copy(F.pos);
   ship.yaw = Math.atan2(-F.fwd.x, -F.fwd.z); ship.pitch = Math.asin(clamp(F.fwd.y, -1, 1));
   Object.assign(ship, { roll:0, yawRate:0, pitchRate:0, v, turn:0, climb:0, boost:1, boostLock:false, overdrive:0, burst:0, shield:ST.shieldMax, stall:0, s, off:0,
-    prevV:v, accel:0 });
+    prevV:v, accel:0, podDeploy:0, podFire:0, podLit:false });
   ship.fwd.copy(F.fwd); ship.vel.copy(F.fwd).multiplyScalar(v);
   game.warp = null; game.warpZone = null;
   trails.forEach(t => t.reset()); cam.snap = true; lock.rk = null;
@@ -3561,10 +3607,42 @@ function tick(now){
   ship.right.set(1,0,0).applyQuaternion(shipRoot.quaternion);
   const warpHot = game.warp && game.warp.phase !== 'exit';
   const thr = clamp(ship.v / ST.vmax, 0, 1.5), flick = 0.9 + Math.random()*0.2, hot = boosting || ship.burst > 20 || warpHot;
-  SHIP.flames.forEach(f => f.scale.set(1, 1, (0.35 + thr*0.75 + (hot ? 0.9 : 0) + (warpHot ? 1.4 : 0)) * flick * (ship.stall > 0 ? 0.2 : 1)));
-  flameOuterMat.uniforms.uI.value = 0.45 + thr*0.35 + (hot ? 0.7 : 0);
-  SHIP.sprites.forEach(s => s.scale.setScalar((0.9 + thr*0.5 + (hot ? 0.9 : 0)) * flick));
-  engineLight.intensity = 2 + thr*2 + (hot ? 5 : 0);
+  const surge = !boosting && ship.burst > 20 ? 0.35 : 0;   // speed rings still give the main engines a brief kick
+  SHIP.flames.forEach(f => f.scale.set(1, 1, (0.35 + thr*0.75 + surge + (warpHot ? 1.4 : 0)) * flick * (ship.stall > 0 ? 0.2 : 1)));
+  flameOuterMat.uniforms.uI.value = 0.45 + thr*0.35 + (surge || warpHot ? 0.5 : 0);
+  SHIP.sprites.forEach(s => s.scale.setScalar((0.9 + thr*0.5 + (surge || warpHot ? 0.5 : 0)) * flick));
+  // boost pods: drop out and lock (about 0.2 s), ignite with a flash and a shove, then fire their own exhaust.
+  // When the boost stops the exhaust cuts and the pods fold back into the hull.
+  { const podOn = boosting && ship.stall <= 0;
+    if (podOn) ship.podDeploy = Math.min(1, ship.podDeploy + dt*4.8);
+    else if (ship.podFire < 0.05) ship.podDeploy = Math.max(0, ship.podDeploy - dt*2.6);
+    const firing = podOn && ship.podDeploy >= 1;
+    const p = ship.podDeploy, c1 = 1.9, dE = p <= 0 ? 0 : 1 + (c1 + 1)*Math.pow(p - 1, 3) + c1*Math.pow(p - 1, 2);   // overshoot, then settle
+    for (const P of SHIP.pods) {
+      P.g.position.lerpVectors(P.stowed, P.deployed, dE);
+      P.g.rotation.z = -P.sgn*0.3*dE;
+      P.strut.scale.x = 0.35 + 0.65*clamp(p, 0, 1);
+    }
+    if (firing && !ship.podLit) {   // ignition
+      ship.podLit = true; ship.burst += 14; game.shake = Math.min(1, game.shake + 0.3); game.kick = Math.max(game.kick, 0.55);
+      _tmpCol.copy(trimC).lerp(_whiteC, 0.5).multiplyScalar(3);
+      for (const P of SHIP.pods) { P.anchor.getWorldPosition(_v); spawnFlash(_v, 7, _tmpCol); spawnSparks(_v, 26, 16, _tmpCol, 0.45); }
+    }
+    if (!firing) ship.podLit = false;
+    ship.podFire += ((firing ? 1 : 0) - ship.podFire)*damp(firing ? 14 : 22, dt);
+    const f = ship.podFire, on = f > 0.02;
+    boostOuterMat.uniforms.uI.value = f*1.3; boostInnerMat.uniforms.uI.value = f;
+    for (const [i, P] of SHIP.pods.entries()) {
+      P.fo.visible = P.fi.visible = on;
+      P.fo.scale.set(1, 1, (0.55 + 0.45*f)*flick); P.fi.scale.set(1, 1, (0.55 + 0.45*f)*flick);
+      P.coreMat.color.setRGB(0.04, 0.04, 0.05).lerp(_tmpCol.copy(trimC).lerp(_whiteC, 0.6).multiplyScalar(4), f);
+      P.glow.material.opacity = f; P.glow.material.color.copy(trimC).lerp(_whiteC, 0.5); P.glow.scale.setScalar((1.3 + 1.4*f)*flick);
+      const tr = podTrails[i];
+      if (on && cam.mode !== 1) { P.anchor.getWorldPosition(_v); tr.update(_v, ship.right, 0.1 + 0.06*f); } else tr.reset();
+      tr.mat.uniforms.uI.value = f*1.4; tr.mesh.visible = on && cam.mode !== 1;
+    }
+  }
+  engineLight.intensity = 2 + thr*2 + (surge || warpHot ? 3 : 0) + ship.podFire*5;
   // boost mechanics: iris petals flare, dorsal vanes lift, fins cant outward
   ship.mech += ((hot ? 1 : 0) - ship.mech)*damp(hot ? 9 : 5, dt);
   SHIP.petals.forEach((p, i) => p.rotation.x = -ship.mech*(0.55 + 0.08*Math.sin(T*30 + i)));
