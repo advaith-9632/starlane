@@ -66,6 +66,18 @@
 - Phone media query shrinks the HUD (icons 34px, timer 23px, speed 30px, map 92px, bars 132px). Portrait: timer below the
   top buttons, speed readout raised above the touch buttons.
 
+## Dec 2026: free flight, loops, class power-ups, staff accounts
+- ship.q quaternion attitude (syncShipAxes / setShipDir), yaw/pitch about local axes, auto-level to course frame up
+  (explore: world up) when not climbing. MP/ghost send Euler YXZ of the render quaternion (ship.eul).
+- Course.pushLoop: vertical loop R=150 drifting 72 m sideways; loop segs use parallel-transported up, blended back to
+  sky-up on the exit. Trial: 1-2 loops from a separate seeded stream, clear of warp zones. Local bests key -> best5.
+- Power-ups: powerEffect(type) per class; new crystal+gimbal look tinted by effect. Bulwark surge: vmax x1.18.
+- Power upgrade 0.018 -> 0.058 per level; SPEED_CAP 1500 km/h outside warp.
+- Touch opacity (settings.touchAlpha -> --ta on #touch). MP name = username when signed in (read-only field).
+- Staff: supabase/staff.sql (staff table, my_role() RPC, admin-only add/remove developers). Staff-only cosmetics
+  hidden/stripped for everyone else (White glow refunded 100 coins). Not tested: signing in as the admin Gmail
+  (the preview browser is signed in with the school account).
+
 ## Left to do
 1. Test on a real iPad, and test the multiplayer collision toggle with two devices.
 2. Push the branch and merge to main (only when asked).

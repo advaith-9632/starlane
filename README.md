@@ -41,6 +41,12 @@ There are nine skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Crim
 
 **Warp drive.** Four arms lie along the hull. While the drive charges they swing open and spin, their coils light one by one and arcs jump between the tips; when it fires they snap shut ahead of the nose with a flash. The view widens hugely during the charge (about 75° to 135°) and slams back to normal as the jump starts.
 
+**Flight.** There's no limit on climbing or diving: keep pulling up and you go right round. When you let go of climb/dive the ship rolls itself upright again (to the track's own up on a course, so loops flow). Time Trial courses have one or two loop-the-loops; Cruise has the occasional one. Top speed is capped at 1500 km/h outside warp, which a fully upgraded boost can now reach.
+
+**Power-ups** (the big crystals in spinning rings) depend on your ship: Striker gets a shield cell or 5 s of overdrive, Wraith gets a full shield refill, Bulwark gets 7 s of overdrive with extra top speed. The crystal's colour shows what it will do for you.
+
+**Staff accounts.** The `staff` table in Supabase (`supabase/staff.sql`) lists Google emails as `admin` or `developer`. Staff own every ship, upgrade and cosmetic (maxed on their first sign-in), get developer tools in their account panel, and are the only ones who see and can use the staff cosmetics: Graphite and Chrome paint, White and Prism engine glow. The admin (advaithkatreya@gmail.com) also gets a Developers list in the account panel to add or remove developers by email. Only the admin can do that; nobody can be made admin from the game.
+
 ## Controls
 
 **Keyboard** (all changeable under *Controls and sound* in the menu):
@@ -63,7 +69,7 @@ There are nine skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Crim
 
 **Controller** (Xbox / PlayStation layout): left stick steers and climbs, RT thrust, LT brake, A boost, X fire, B warp, Y camera, View sky, Start pause. The D-pad and A / B work in menus.
 
-**iPad / touch**: two layouts (*Flight stick* or *Keyboard style*), and every button can be dragged to a new spot and resized with *Move and resize buttons* (tap a control to resize just that one, or tap empty space to resize them all). On phones the HUD and buttons are drawn smaller, and in portrait the timer and speed move clear of the buttons. When you fly with touch, your guns fire on their own at whatever is locked (turn this off under *Controls and sound*). Warp drive has its own big button above the others; in a Time Trial it only shows up inside a warp zone.
+**iPad / touch**: two layouts (*Flight stick* or *Keyboard style*), and every button can be dragged to a new spot and resized (and the whole set made see-through with *Button opacity*) with *Move and resize buttons* (tap a control to resize just that one, or tap empty space to resize them all). On phones the HUD and buttons are drawn smaller, and in portrait the timer and speed move clear of the buttons. When you fly with touch, your guns fire on their own at whatever is locked (turn this off under *Controls and sound*). Warp drive has its own big button above the others; in a Time Trial it only shows up inside a warp zone.
 
 **Graphics**: *Auto* (default) starts on High and steps down if the game runs under 50 fps. *Balanced*, *Low* and *Lowest* lower the resolution; *Lowest* also turns off the glow. *Show frame rate* puts an FPS counter in the corner.
 Steering sensitivity, music and effects volume are in the same settings panel.
