@@ -807,11 +807,11 @@ const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'
 // Ship classes change the handling, not just the look. Striker is the original feel.
 const CLASSES = {
   striker: { name:'Striker', tier:'Medium', cost:0,   desc:'The original. Balanced speed, handling and shields.',
-    agility:1,    speed:1,    acc:1,    shield:1,   armor:1,   R:2.3, scale:1,    mass:1,   crush:false, bars:[3,3,3,2] },
+    agility:1,    speed:1,    acc:1,    boostAcc:1,   shield:1,   armor:1,   R:2.3, scale:1,    mass:1,   crush:false, bars:[3,3,3,2] },
   wraith:  { name:'Wraith',  tier:'Light',  cost:600, desc:'Slim and very agile. Thin shields, and rocks hurt a lot more.',
-    agility:1.38, speed:1.04, acc:1.14, shield:0.62, armor:1.6, R:1.75, scale:0.86, mass:0.65, crush:false, bars:[4,5,1,1] },
-  bulwark: { name:'Bulwark', tier:'Heavy',  cost:900, desc:'Big, slow to turn and a little slower, but it ploughs straight through asteroids.',
-    agility:0.66, speed:0.93, acc:0.84, shield:1.7, armor:0.55, R:3.1, scale:1.28, mass:1.9,  crush:true,  bars:[2,1,5,5] },
+    agility:1.38, speed:1.04, acc:1.14, boostAcc:1,   shield:0.62, armor:1.6, R:1.75, scale:0.86, mass:0.65, crush:false, bars:[4,5,1,1] },
+  bulwark: { name:'Bulwark', tier:'Heavy',  cost:900, desc:'Big and heavy: slow to get up to speed, slow to turn and lower top speed, but it ploughs straight through asteroids. Engine and boost upgrades help a lot.',
+    agility:0.66, speed:0.88, acc:0.55, boostAcc:0.6, shield:1.3, armor:0.75, R:3.1, scale:1.28, mass:1.9,  crush:true,  bars:[1,1,4,4] },
 };
 const CRUSH_R = 22;   // heavy ships smash through any rock smaller than this
 const WEAPONS = {
@@ -851,7 +851,7 @@ function stats(){
   const u = profile.up, C = CLASSES[profile.cls] || CLASSES.striker;
   return {
     vmax: 125*C.speed*(1 + 0.012*u.engine), acc: 50*C.acc*(1 + 0.02*u.engine),
-    vboost: 185*C.speed*(1 + 0.018*u.power), boostAcc: 75*(1 + 0.035*u.power),
+    vboost: 185*C.speed*(1 + 0.018*u.power), boostAcc: 75*C.boostAcc*(1 + 0.035*u.power),
     boostDrain: 0.3/(1 + 0.045*u.tank), boostRegen: 0.085*(1 + 0.03*u.tank),
     shieldMax: 100*C.shield*(1 + 0.07*u.shield),
     agility: C.agility*(1 + 0.02*u.handling),

@@ -16,7 +16,7 @@ Fly freely in 3D through open space. The route is marked by glowing rings, a dri
 
 - **Striker** (medium): the original feel.
 - **Wraith** (light): slimmer and much more agile, but thin shields and rocks hurt more.
-- **Bulwark** (heavy): bigger, slower to turn and a little slower, but it smashes straight through any asteroid smaller than about 22 m.
+- **Bulwark** (heavy): bigger and much slower to accelerate (including on boost), slower to turn and a lower top speed, with tougher shields than the Striker. It smashes straight through any asteroid smaller than about 22 m.
 - Eight upgrades (engine, boost power, boost tank, shield, hull plating, thrusters, gun feed, coin magnet), each with 12 tiers. Every tier bolts a new part onto the hull, and you see it clunk into place in the hangar.
 
 ## Things in space
