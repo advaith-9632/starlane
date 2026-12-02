@@ -158,3 +158,14 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
   (so speed can't leave it behind). Tested at 1368 km/h: ship within 7 degrees of centre, 40-62 m away.
 - Keys: each action now has up to three keys (BIND_SLOTS). IJKL added as defaults (I climb, K dive, J left, L right) next to the arrows and
   WASD; saves older than bindsV 3 get them in a free slot unless the key is already used. Key buttons narrowed to 64px to fit three.
+
+## Dec 2026: preset tracks, leaderboards, invites, clearer loops
+- TRACKS SL01-SL12 with fixed skies (cycleEnv blocked during a preset run). Tracks panel (track_leaders for record holders),
+  trial panel and results show track_top + track_rank. submit_track_time only accepts SL01-SL12, keeps the faster time.
+  Tested with a temporary 9:59.00 on SL12 (deleted afterwards): post, rank, leaders, slower time ignored, bad track refused.
+- Invites: mpFriends list in the multiplayer screen (Join / Invite / Make room + invite), pollInvites every 8 s, #inviteBox
+  card. Non-friend invites refused by RLS. Not tested end to end (needs two accounts).
+- Loops: nearLoopFoot() keeps rings 170 m clear of both feet; one orange 'loop' gate 25 m before the circle; marker
+  'LOOP ↑', orange guide trail.
+- Power-ups: cyan (shields) / violet (speed), core 3.0 and rings 5.0/4.1, grab radius 15 m, drift in from 42 m.
+- Autopilot (cruise): coins hidden, not collected, addCoins blocked (rings pay nothing).

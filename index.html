@@ -266,6 +266,17 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 6px;border-radius:5px
 #staffList .st em{font-style:normal;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 #staffList .st .btn{padding:6px 10px;font-size:12px}
 .btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+#trList .tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:11px 12px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--faint);cursor:pointer;margin-bottom:7px}
+#trList .tr:hover{border-color:var(--accent)}
+#trList .tr .n{font-family:var(--f-mono);font-size:11px;color:var(--mute);grid-row:1 / span 2}
+#trList .tr b{font-size:14.5px}
+#trList .tr small{grid-column:2;font-size:12px;color:var(--mute)}
+#trList .tr em{grid-column:3;grid-row:1 / span 2;font-style:normal;font-family:var(--f-mono);font-size:12px;text-align:right;color:var(--mute)}
+.times.board{grid-template-columns:auto 1fr auto}
+.times.board .lbl{grid-column:1 / -1}
+.times.board .rk{color:var(--mute)}
+#inviteBox{position:fixed;left:50%;top:calc(120px + var(--st));transform:translateX(-50%);z-index:6;padding:12px 14px 12px 18px;border-radius:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 32px);box-sizing:border-box;background:var(--glass-strong)}
+#inviteBox .btn{flex:0 0 auto;padding:9px 14px}
 .badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--accent);color:#000;font-size:11px;font-weight:800;box-sizing:border-box}
 .fr-h{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
 .fr{display:grid;grid-template-columns:10px 1fr auto;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--faint)}
@@ -427,6 +438,7 @@ body.touch #mpList{top:calc(242px + var(--st));right:auto;left:var(--sl)}
 <div id="mouseHint" hidden>CLICK TO STEER WITH THE MOUSE</div>
 <div id="fps" hidden></div>
 <div id="toast" class="glass"></div>
+<div id="inviteBox" class="glass" hidden><span id="inviteT"></span><div class="row"><button class="btn primary" id="inviteJoin">Join</button><button class="btn" id="inviteNo">Not now</button></div></div>
 <div id="soon" hidden role="dialog" aria-live="polite"><span class="eyebrow">Coming soon</span><h3 id="soonT">Not yet, pilot</h3><p id="soonP"></p><button class="btn" id="soonOk">Keep flying</button></div>
 
 <div id="touch" hidden>
@@ -458,6 +470,7 @@ body.touch #mpList{top:calc(242px + var(--st));right:auto;left:var(--sl)}
   <p class="tag" style="margin:-6px 0 0">Fly free through open space. Follow the rings, blast the rocks in your way, or wander off and explore.</p>
   <div class="modes">
     <button class="mode" id="mCruise"><span class="mode-t">Cruise</span><span class="mode-a">→</span><span class="mode-d">Endless open space with a guide path of rings. No clock. Autopilot if you just want to watch.</span></button>
+    <button class="mode" id="mTracks"><span class="mode-t">Tracks<span class="new">NEW</span></span><span class="mode-a">→</span><span class="mode-d">Twelve set courses that everyone races. The ten fastest times on each one go on its leaderboard.</span></button>
     <button class="mode" id="mTrial"><span class="mode-t">Time Trial</span><span class="mode-a">→</span><span class="mode-d">A long random course with one or two warp zones. Fly through the green ring and warp straight away for the best time. Missed gates add 2 seconds.</span></button>
     <button class="mode" id="mExplore"><span class="mode-t">Explore<span class="new">NEW</span></span><span class="mode-a">→</span><span class="mode-d">No track. Warp between planets, dive through their skies and pick off the drones guarding their stations.</span></button>
     <div class="mode-row">
@@ -474,16 +487,24 @@ body.touch #mpList{top:calc(242px + var(--st));right:auto;left:var(--sl)}
   </div>
 </section>
 
+<section id="tracksPanel" class="panel" hidden>
+  <div><div class="eyebrow">Tracks</div><h2>Set courses</h2></div>
+  <p class="tag" style="margin:0">Everyone races exactly the same track. Sign in and pick a username to get your time on a leaderboard.</p>
+  <div id="trList"></div>
+  <button class="link" id="trBack">← Back</button>
+</section>
+
 <section id="trialPanel" class="panel" hidden>
   <div>
-    <div class="eyebrow">Time Trial</div>
-    <h2>Course <span id="tpCode">-----</span></h2>
+    <div class="eyebrow" id="tpEyebrow">Time Trial</div>
+    <h2 id="tpTitle">Course <span id="tpCode">-----</span></h2>
   </div>
   <div class="stats">
     <div class="stat"><span class="lbl">Length</span><b id="tpLen">-</b></div>
     <div class="stat"><span class="lbl">Your best</span><b id="tpBest">-</b></div>
   </div>
   <div class="times" id="tpFriends" hidden></div>
+  <div class="times board" id="tpBoard" hidden></div>
   <div class="row"><button class="btn primary" id="tpGo">Launch</button><button class="btn" id="tpNew">New course</button></div>
   <form id="codeForm"><input id="codeIn" maxlength="6" placeholder="Course code" autocomplete="off" spellcheck="false" aria-label="Course code"><button class="btn" type="submit">Load</button></form>
   <button class="link" id="tpBack">← Back</button>
@@ -496,6 +517,7 @@ body.touch #mpList{top:calc(242px + var(--st));right:auto;left:var(--sl)}
   <div id="resCoins" class="coins"></div>
   <div id="resSplits"></div>
   <div class="times" id="resFriends" hidden></div>
+  <div class="times board" id="resBoard" hidden></div>
   <div id="resMp" hidden></div>
   <div class="row"><button class="btn primary" id="rRetry">Retry</button><button class="btn" id="rNew">New course</button><button class="btn" id="rMenu">Menu</button></div>
 </section>
@@ -531,6 +553,7 @@ body.touch #mpList{top:calc(242px + var(--st));right:auto;left:var(--sl)}
     <form id="mpJoinForm" class="row"><input id="mpCode" class="field code" maxlength="4" placeholder="Code" autocomplete="off" spellcheck="false" aria-label="Room code"><button class="btn" type="submit">Join</button></form>
     <p class="tag small">Everyone opens Starlane on their own device and joins with the same code. Needs an internet connection.</p>
   </div>
+  <div id="mpFriends" class="ctl-sec" hidden><span class="lbl">Friends online</span><div id="mpFriendList"></div></div>
   <div id="mpLobby" class="ctl-sec" hidden>
     <div class="roomcode"><span class="lbl">Room code</span><b id="mpRoom">----</b></div>
     <div id="mpPlayers"></div>
@@ -989,6 +1012,7 @@ const gateMats = {
   hit: new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.35, blending:THREE.AdditiveBlending, depthWrite:false }),
   miss: new THREE.MeshBasicMaterial({ color:new THREE.Color(1,0.15,0.15).multiplyScalar(1.4), transparent:true, opacity:0.5, depthWrite:false }),
   next: new THREE.MeshBasicMaterial({ color:0xffffff }),
+  loop: new THREE.MeshBasicMaterial({ color:new THREE.Color(1.0,0.62,0.22).multiplyScalar(5) }),
 };
 // checkered disc that fills the finish ring
 const finishDiscMat = new THREE.ShaderMaterial({ uniforms:{ uTime:{ value:0 } }, transparent:true, depthWrite:false, side:THREE.DoubleSide,
@@ -1258,12 +1282,13 @@ class Course {
       for (const z of this.zones) { z.start = this.segs[z.a].start + 25; z.end = this.segs[z.b].end; }
       const inZone = s => this.zones.some(z => s > z.start - 60 && s < z.end + 60);
       const ringS = [];
-      for (let i = 1; i < TT_SEGS - 1; i += 2) { const s = this.segs[i].end; if (!inZone(s)) ringS.push(s); }
+      for (let i = 1; i < TT_SEGS - 1; i += 2) { const s = this.segs[i].end; if (!inZone(s) && !this.nearLoopFoot(s)) ringS.push(s); }
       for (const z of this.zones) ringS.push(z.end + 40);   // a ring right where each straight ends
       ringS.sort((a, b) => a - b).forEach((s, n) => this.addGate(s, n % 4 === 2 ? 'speed' : 'ring', 18));
       const rings = this.gates.filter(g => g.type === 'ring');
       [0.25, 0.5, 0.75].forEach(f => rings[Math.floor(rings.length*f)].type = 'split');
       for (const z of this.zones) { this.addGate(z.start, 'warp', 20); this.gates[this.gates.length - 1].zone = z; }
+      for (const L of this.loopMarks) this.addGate(L.s - 25, 'loop', 18);
       this.gates.sort((a, b) => a.s - b.s);
       this.gates.filter(g => g.type === 'split').forEach((g, i) => g.split = i);
       this.addGate(this.finish, 'finish', 22);
@@ -1292,6 +1317,8 @@ class Course {
     for (let i = 0; i <= 8; i++) { pts.push(e.clone().addScaledVector(F, -190*i/8)); pts.push(x.clone().addScaledVector(F, 190*i/8)); }
     this.loopPaths.push({ pts, c:C.clone(), rad:R + 260 });
   }
+  // the way in and the way out of a loop sit side by side, so rings there are confusing: keep them clear of both feet
+  nearLoopFoot(s){ return this.loopMarks.some(L => Math.abs(s - L.s) < 170 || Math.abs(s - L.end) < 170); }
   blockedByLoop(p, rr){
     for (const L of this.loopPaths) {
       if (p.distanceTo(L.c) > L.rad + rr) continue;
@@ -1341,7 +1368,8 @@ class Course {
     if (this.loopEntry.has(k + 1)) this.loopMarks.push({ s:dist, end:dist + LOOP_R*2*Math.PI });   // dist = where the circle starts
     this.totalLen = dist;
     this.segs.push(seg);
-    if (!this.finite && k % 2 === 0) this.addGate(seg.end, k % 10 === 0 ? 'speed' : 'ring', 16);
+    if (!this.finite && k % 2 === 0 && !this.nearLoopFoot(seg.end)) this.addGate(seg.end, k % 10 === 0 ? 'speed' : 'ring', 16);
+    if (!this.finite && this.loopEntry.has(k + 1)) this.addGate(dist - 25, 'loop', 18);
     this.addPickups(seg);
     return seg;
   }
@@ -2406,15 +2434,15 @@ const COIN = coinLook();
 // what a power-up does depends on the class: Wraith (thin shields) gets a full shield refill, Bulwark (slow) gets a long
 // overdrive with extra top speed, Striker keeps the two classic pick-ups
 const powerEffect = type => profile.cls === 'wraith' ? 'restore' : profile.cls === 'bulwark' ? 'surge' : type;
-const POWER_COL = { restore:new THREE.Color(0.25, 1, 0.7).multiplyScalar(3.2), shield:new THREE.Color(0.3, 1, 0.75).multiplyScalar(3),
-  surge:new THREE.Color(1, 0.42, 0.1).multiplyScalar(3.4), overdrive:new THREE.Color(1, 0.55, 0.15).multiplyScalar(3.2) };
+const POWER_COL = { restore:new THREE.Color(0.2, 0.85, 1).multiplyScalar(3.6), shield:new THREE.Color(0.2, 0.85, 1).multiplyScalar(3.4),
+  surge:new THREE.Color(0.8, 0.3, 1).multiplyScalar(3.6), overdrive:new THREE.Color(0.8, 0.3, 1).multiplyScalar(3.4) };   // cyan = shields, violet = speed
 const pickMeshes = {
   coin: new THREE.InstancedMesh(COIN.geo, COIN.mat, 160),
   coinCore: new THREE.InstancedMesh(COIN.core.geo, COIN.core.mat, 160),
   // power-ups: a big faceted crystal inside two spinning gimbal rings, tinted by what it will do for your ship
-  pCore: new THREE.InstancedMesh(new THREE.OctahedronGeometry(1.9, 0), new THREE.MeshBasicMaterial({ color:0xffffff }), 32),
-  pRingA: new THREE.InstancedMesh(new THREE.TorusGeometry(3.3, 0.16, 8, 40), new THREE.MeshBasicMaterial({ color:0xffffff }), 32),
-  pRingB: new THREE.InstancedMesh(new THREE.TorusGeometry(2.7, 0.12, 8, 36), new THREE.MeshStandardMaterial({ color:0x9aa3b5, metalness:0.9, roughness:0.25 }), 32),
+  pCore: new THREE.InstancedMesh(new THREE.OctahedronGeometry(3.0, 0), new THREE.MeshBasicMaterial({ color:0xffffff }), 32),
+  pRingA: new THREE.InstancedMesh(new THREE.TorusGeometry(5.0, 0.24, 8, 48), new THREE.MeshBasicMaterial({ color:0xffffff }), 32),
+  pRingB: new THREE.InstancedMesh(new THREE.TorusGeometry(4.1, 0.18, 8, 44), new THREE.MeshStandardMaterial({ color:0x9aa3b5, metalness:0.9, roughness:0.25 }), 32),
 };
 for (const k of ['pCore', 'pRingA']) { const m = pickMeshes[k]; m.setColorAt(0, _whiteC); m.instanceColor.setUsage(THREE.DynamicDrawUsage); }
 for (const k in pickMeshes) { const m = pickMeshes[k]; m.userData.cap = m.count; m.count = 0; m.frustumCulled = false; scene.add(m); }
@@ -2434,6 +2462,7 @@ function updatePickups(T){
       counts.pCore++; counts.pRingA++; counts.pRingB++;
       continue;
     }
+    if (noFarm()) continue;   // coins vanish while autopilot is on
     const m = pickMeshes[p.type], n = counts[p.type];
     if (n >= m.userData.cap) continue;
     _e.set(p.type === 'coin' ? 0 : T*1.3, T*2.4 + p.ph, 0); _q.setFromEuler(_e);
@@ -2460,7 +2489,7 @@ function updateGuide(T, ng){
   if (!ng || game.mode === 'explore' || game.hudHidden || game.warp) return;
   const s0 = ship.s + 6, len = ng.s - s0;
   if (len < 8) return;
-  const base = ng.type === 'finish' ? guideC.setRGB(1, 0.8, 0.42) : ng.type === 'warp' ? guideC.set(WARP_GREEN) : guideC.copy(accent2C).lerp(_whiteC, 0.2);
+  const base = ng.type === 'finish' ? guideC.setRGB(1, 0.8, 0.42) : ng.type === 'warp' ? guideC.set(WARP_GREEN) : ng.type === 'loop' ? guideC.setRGB(1, 0.62, 0.25) : guideC.copy(accent2C).lerp(_whiteC, 0.2);
   for (let i = 0; i < GUIDE_N; i++) {
     const sd = guideSeed[i], d = (sd.u*len + T*62*sd.w) % len;   // each particle streams forward and wraps back to your nose
     const F = course.frame(s0 + d, guideF), a = sd.a + d*0.04, j = i*3;
@@ -2659,7 +2688,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (e.target && e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
-  if (!ui.controls.hidden || !ui.hangar.hidden || !ui.mp.hidden || !ui.account.hidden || !ui.friends.hidden) { if (e.code === 'Escape') panelBack(); return; }
+  if (!ui.controls.hidden || !ui.hangar.hidden || !ui.mp.hidden || !ui.account.hidden || !ui.friends.hidden || !ui.tracks.hidden) { if (e.code === 'Escape') panelBack(); return; }
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   if (!keys.has(e.code)) onKeyPress(e.code);
   keys.add(e.code); game.lastInput = 'key';
@@ -2682,7 +2711,7 @@ function onKeyPress(code){
 
 /* ================= INPUT: gamepad ================= */
 const pad = { connected:false, turn:0, climb:0, gas:0, brake:0, boost:false, fire:false, prev:{}, navT:0 };
-function openPanel(){ for (const k of ['controls','hangar','mp','account','friends','trial','results','pause','menu']) if (!ui[k].hidden) return ui[k]; return null; }
+function openPanel(){ for (const k of ['controls','hangar','mp','account','friends','tracks','trial','results','pause','menu']) if (!ui[k].hidden) return ui[k]; return null; }
 function focusables(panel){ return [...panel.querySelectorAll('button, input')].filter(el => !el.disabled && el.getClientRects().length); }
 function padNav(panel, dir, horizontal){
   const el = document.activeElement;
@@ -3092,8 +3121,8 @@ function updateAudio(boosting){
 }
 
 /* ================= UI ================= */
-const ui = { friends:$('friends'), account:$('account'), menu:$('menu'), trial:$('trialPanel'), results:$('results'), pause:$('pause'), controls:$('controls'), hangar:$('hangar'), mp:$('mp'), hud:$('hud'), touch:$('touch') };
-const PANELS = ['menu','trial','results','pause','controls','hangar','mp','account','friends'];
+const ui = { tracks:$('tracksPanel'), friends:$('friends'), account:$('account'), menu:$('menu'), trial:$('trialPanel'), results:$('results'), pause:$('pause'), controls:$('controls'), hangar:$('hangar'), mp:$('mp'), hud:$('hud'), touch:$('touch') };
+const PANELS = ['menu','trial','results','pause','controls','hangar','mp','account','friends','tracks'];
 let toastTimer = 0;
 function toast(msg, bad){ const t = $('toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show'); toastTimer = 1.8; }
 function showPanel(p){
@@ -3140,9 +3169,9 @@ function buildMenu(){
         .map(([a, b, t]) => `<span><kbd>${keyLabel(binds[a][0] || binds[a][1])}</kbd>${b ? `<kbd>${keyLabel(binds[b][0] || binds[b][1])}</kbd>` : ''} ${t}</span>`).join('')
       + (settings.mouseFly ? '<span><kbd>Click</kbd> steer with the mouse</span>' : '');
 }
-function cycleEnv(d){ let i = envIndex; do i = (i + d + ENVS.length) % ENVS.length; while (!allowed(ENVS[i]) && i !== envIndex); switchEnv(i); }
+function cycleEnv(d){ if (game.preset && game.mode === 'trial' && game.state !== 'menu') { toast('The sky is part of this track'); return; } let i = envIndex; do i = (i + d + ENVS.length) % ENVS.length; while (!allowed(ENVS[i]) && i !== envIndex); switchEnv(i); }
 function cycleCam(){ game.camMode = (game.camMode + 1) % 3; cam.cine = null; cam.snap = true; toast(['Chase camera','Cockpit','Cinematic camera'][game.camMode]); syncUI(); }
-function toggleAuto(){ if (game.mode !== 'cruise') return; game.autopilot = !game.autopilot; toast(game.autopilot ? 'Autopilot on' : 'Autopilot off'); syncUI(); }
+function toggleAuto(){ if (game.mode !== 'cruise') return; game.autopilot = !game.autopilot; toast(game.autopilot ? 'Autopilot on: no coins while it flies' : 'Autopilot off'); syncUI(); }
 function toggleSound(){ game.muted = !game.muted; store.set('muted', game.muted); if (audio) audio.master.gain.value = game.muted ? 0 : 0.9; syncUI(); }
 game.muted = !!store.get('muted');
 
@@ -3221,6 +3250,7 @@ function panelBack(){
   if (!ui.controls.hidden) return closeControls();
   if (!ui.account.hidden) return $('acBack').onclick();
   if (!ui.friends.hidden) return showPanel('menu');
+  if (!ui.tracks.hidden) return showPanel('menu');
   if (!ui.hangar.hidden) return showPanel('menu');
   if (!ui.mp.hidden) return mpBack();
   if (!ui.trial.hidden) return toMenu();
@@ -3465,7 +3495,7 @@ async function beat(){
   await acct.sb.from('presence').upsert({ user_id:acct.user.id, ...myActivity() });
 }
 function beatSoon(){ clearTimeout(social.beatT); social.beatT = setTimeout(beat, 1500); }
-setInterval(() => { if (Date.now() - social.beatAt > 55000) beat(); if (social.me && Date.now() - social.loadedAt > (ui.friends.hidden ? 60000 : 15000)) loadFriends(); }, 15000);
+setInterval(() => { if (Date.now() - social.beatAt > 55000) beat(); if (social.me && Date.now() - social.loadedAt > (ui.friends.hidden && ui.mp.hidden ? 60000 : 12000)) loadFriends(); }, 12000);
 async function loadFriends(){
   if (!acct.sb || !acct.user || !social.me) return;
   social.loadedAt = Date.now();
@@ -3489,6 +3519,7 @@ async function loadFriends(){
   social.outgoing = rows.filter(r => r.status === 'pending' && r.requester === me).map(person);
   renderFriendsEntry();
   if (!ui.friends.hidden) renderFriends();
+  if (!ui.mp.hidden) renderMpFriends();
 }
 const isOnline = p => !!(p && Date.now() - Date.parse(p.last_seen) < ONLINE_MS);
 function ago(iso){
@@ -3589,6 +3620,48 @@ async function submitTime(code, t){
   await acct.sb.rpc('submit_time', { p_course:code, p_ms:ms });
   loadCourseTimes(code);
 }
+
+/* ---------- race invites: invite online friends from the multiplayer screen, get a Join card when invited ---------- */
+const invites = { seen:new Set(), shown:null };
+function renderMpFriends(){
+  const box = $('mpFriends'), on = !!(acct.user && social.me), online = social.friends.filter(f => isOnline(f.p));
+  box.hidden = !on || ui.mp.hidden;
+  if (box.hidden) return;
+  $('mpFriendList').innerHTML = online.length ? online.map(f => {
+    const inRoom = f.p.activity === 'room' && f.p.room, here = MP.inRoom && f.p.room === MP.code;
+    const act = here ? '<span class="lbl">in your room</span>' : inRoom ? `<button class="btn primary" data-mpf="join" data-code="${esc(f.p.room)}">Join</button>`
+      : `<button class="btn" data-mpf="invite" data-id="${f.id}" data-name="${esc(f.name)}">${MP.inRoom ? 'Invite' : 'Make room + invite'}</button>`;
+    return `<div class="fr"><i class="dot on"></i><b>${esc(f.name)}</b><div class="acts">${act}</div><small>${esc(doing(f.p))}</small></div>`;
+  }).join('') : `<p class="tag small" style="margin:0">${social.friends.length ? 'None of your friends are online right now.' : 'Add friends from the main menu, then invite them here when they\'re online.'}</p>`;
+}
+$('mpFriendList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-mpf]'); if (!b) return;
+  if (b.dataset.mpf === 'join') { mpJoin(b.dataset.code); return; }
+  b.disabled = true;
+  if (!MP.inRoom) { await mpCreate(); if (!MP.inRoom) { b.disabled = false; return; } }
+  const { error } = await acct.sb.from('invites').insert({ to_user:b.dataset.id, room:MP.code });
+  toast(error && error.code !== '23505' ? "Couldn't send the invite" : `Invite sent to ${b.dataset.name}`, !!(error && error.code !== '23505'));
+  beat(); renderMpFriends();
+});
+async function pollInvites(){
+  if (!acct.sb || !acct.user || !social.me || document.hidden) return;
+  const since = new Date(Date.now() - 3*60000).toISOString();
+  const { data } = await acct.sb.from('invites').select('id, from_user, room, created_at').eq('to_user', acct.user.id).gte('created_at', since).order('created_at', { ascending:false }).limit(3);
+  const inv = (data || []).find(i => !invites.seen.has(i.id) && !(MP.inRoom && MP.code === i.room));
+  if (!inv || invites.shown) return;
+  invites.seen.add(inv.id); invites.shown = inv;
+  const f = social.friends.find(x => x.id === inv.from_user), name = f ? f.name : 'A friend';
+  setText('inviteT', `${name} invited you to race in room ${inv.room}`);
+  $('inviteBox').hidden = false; sfx.powerup();
+}
+function closeInvite(){ const i = invites.shown; invites.shown = null; $('inviteBox').hidden = true; if (i && acct.sb) acct.sb.from('invites').delete().eq('id', i.id); }
+$('inviteJoin').onclick = () => {
+  const i = invites.shown; closeInvite(); if (!i) return;
+  if (game.state !== 'menu') { if (MP.inRoom) mpLeave(true); toMenu(); }
+  openMp(); mpJoin(i.room);
+};
+$('inviteNo').onclick = closeInvite;
+setInterval(pollInvites, 8000);
 
 /* ================= HANGAR ================= */
 let hangarTab = 'ship';
@@ -3698,7 +3771,8 @@ function openMp(){
   initAudio(); MP.racing = false; mpRenderStandings();
   const nm = $('mpName'); nm.value = social.me || profile.name || ''; nm.readOnly = !!social.me;   // signed in: you race as your username
   nm.title = social.me ? 'Signed in: you race as your username' : '';
-  mpRenderLobby(); showPanel('mp');
+  mpRenderLobby(); showPanel('mp'); renderMpFriends();
+  if (social.me) loadFriends();
 }
 function mpBack(){ if (MP.inRoom) mpLeave(); showPanel('menu'); }
 function mpPub(msg){ if (MP.client && MP.client.connected) MP.client.publish(MP.topic + '/m', JSON.stringify({ ...msg, from:MP.myId })); }
@@ -3829,12 +3903,13 @@ function mpRenderLobby(){
   $('mpStart').hidden = MP.inRoom; $('mpLobby').hidden = !MP.inRoom;
   $('mpTitle').textContent = !MP.inRoom ? 'Multiplayer' : MP.isHost ? 'Your room' : 'Joined a room';
   $('mpBack').textContent = MP.inRoom ? '← Leave room' : '← Back';
-  if (!MP.inRoom) return;
+  if (!MP.inRoom) { renderMpFriends(); return; }
   $('mpRoom').textContent = MP.code; $('mpCourse').textContent = MP.course || '-----';
   $('mpPlayers').innerHTML = [...MP.players].map(([id, p]) => `<div class="pl"><i style="background:${hexStr(p.color)}"></i>${esc(p.name)}${id === MP.myId ? ' <span class="lbl">you</span>' : ''}${id === MP.hostId ? ' <span class="lbl">host</span>' : ''}</div>`).join('');
   $('mpHostBtns').hidden = !MP.isHost; $('mpWait').hidden = MP.isHost;
   $('mpColWrap').hidden = !MP.isHost; $('mpCol').checked = MP.collide;
   $('mpColNote').hidden = MP.isHost; $('mpColNote').textContent = MP.collide ? 'Ship collisions are on: you can bump other racers.' : 'Ship collisions are off.';
+  renderMpFriends();
 }
 $('mpCol').onchange = e => { if (!MP.isHost) return; MP.collide = e.target.checked; mpPublishLobby(); };
 function saveName(){ if (social.me) return; const v = $('mpName').value.trim().slice(0, 16); if (v !== profile.name) { profile.name = v; saveProfile(); } }
@@ -3935,15 +4010,15 @@ $('mCruise').onclick = () => {
   if (game.camMode === 2) game.camMode = 0;
   cam.snap = true; showPanel(null); canvas.focus();
 };
-$('mTrial').onclick = () => { initAudio(); openTrial(randomCode()); };
+$('mTrial').onclick = () => { initAudio(); openTrial(randomCode()); };   // random code, never a preset (those are SLnn)
 $('mExplore').onclick = () => { initAudio(); startExplore(); };
 $('tpNew').onclick = () => openTrial(randomCode());
-$('tpBack').onclick = () => toMenu();
+$('tpBack').onclick = () => { if (game.preset) { toMenu(); openTracks(); } else toMenu(); };
 $('tpGo').onclick = () => startTrial();
 $('codeForm').addEventListener('submit', e => { e.preventDefault(); const v = $('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   if (v.length < 3) { toast('Codes are 3 to 6 letters or digits'); return; } $('codeIn').value = ''; $('codeIn').blur(); openTrial(v); });
 $('rRetry').onclick = () => startTrial();
-$('rNew').onclick = () => MP.inRoom ? openMp() : openTrial(randomCode());
+$('rNew').onclick = () => MP.inRoom ? openMp() : game.preset ? (toMenu(), openTracks()) : openTrial(randomCode());
 $('rMenu').onclick = () => { if (MP.inRoom) mpLeave(); toMenu(); };
 $('pResume').onclick = resume;
 $('pDev').onclick = () => { acct.from = 'pause'; showPanel('account'); renderAccount(); };
@@ -3951,15 +4026,75 @@ $('pRestart').onclick = () => startTrial();
 $('pMenu').onclick = () => { if (MP.inRoom) mpLeave(); toMenu(); };
 
 function randomCode(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[Math.floor(Math.random()*A.length)]; return s; }
+// twelve set courses, each with its own sky (the sky sets the rock fields, so it's locked while you race one)
+const TRACKS = [
+  { id:'SL01', name:'Nebula Sprint', env:0 },   { id:'SL02', name:'Amber Run', env:1 },      { id:'SL03', name:'Glacier Gauntlet', env:2 },
+  { id:'SL04', name:'Aurora Line', env:3 },     { id:'SL05', name:'Red Giant Dash', env:4 }, { id:'SL06', name:'Ion Storm Rally', env:5 },
+  { id:'SL07', name:'Quartz Ribbon', env:6 },   { id:'SL08', name:'Horizon Edge', env:7 },   { id:'SL09', name:'Reef Runner', env:8 },
+  { id:'SL10', name:'Verdant Rift', env:9 },    { id:'SL11', name:'Solar Forge', env:10 },   { id:'SL12', name:'Abyss Dive', env:11 },
+];
+const trackOf = code => TRACKS.find(t => t.id === code) || null;
+const board = { leaders:new Map(), top:null, mine:null, for:'' };
+async function openTracks(){
+  initAudio(); showPanel('tracks'); renderTracks();
+  if (acct.sb) { const { data } = await acct.sb.rpc('track_leaders'); board.leaders = new Map((data || []).map(r => [r.track, r])); renderTracks(); }
+}
+function renderTracks(){
+  $('trList').innerHTML = TRACKS.map((t, i) => {
+    const best = store.get('best5:' + t.id), L = board.leaders.get(t.id);
+    return `<button class="tr" data-tr="${t.id}"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(t.name)}</b>
+      <small>${esc(ENVS[t.env].name)}${L ? ` · record ${fmt(L.time_ms/1000)} by ${esc(L.username)}` : ' · no record yet'}</small><em>${best ? 'Your best<br>' + fmt(best.time) : ''}</em></button>`;
+  }).join('');
+}
+$('mTracks').onclick = openTracks;
+$('trBack').onclick = () => showPanel('menu');
+$('trList').onclick = e => { const b = e.target.closest('[data-tr]'); if (b) openTrial(b.dataset.tr); };
+async function loadBoard(code){
+  board.for = code; board.top = null; board.mine = null; renderBoard();
+  if (!acct.sb || !trackOf(code)) return;
+  const [top, mine] = await Promise.all([acct.sb.rpc('track_top', { p_track:code }), acct.user ? acct.sb.rpc('track_rank', { p_track:code }) : Promise.resolve({ data:null })]);
+  if (board.for !== code) return;
+  board.top = top.data || []; board.mine = mine.data && mine.data[0] || null; renderBoard();
+}
+function renderBoard(){
+  const T = trackOf(board.for);
+  for (const id of ['tpBoard', 'resBoard']) {
+    const el = $(id); el.hidden = !T; if (!T) continue;
+    if (!board.top) { el.innerHTML = '<span class="lbl">Leaderboard</span><span class="rk">…</span><span>Loading</span><span></span>'; continue; }
+    let h = '<span class="lbl">Leaderboard · top 10</span>';
+    h += board.top.length ? board.top.map(r => `<span class="rk${r.is_me ? ' me' : ''}">${r.rank}</span><span class="${r.is_me ? 'me' : ''}">${esc(r.username)}</span><span class="${r.is_me ? 'me' : ''}">${fmt(r.time_ms/1000)}</span>`).join('')
+      : '<span class="rk">–</span><span>No times yet. Be the first.</span><span></span>';
+    if (board.mine && !board.top.some(r => r.is_me)) h += `<span class="rk me">${board.mine.rank}</span><span class="me">You</span><span class="me">${fmt(board.mine.time_ms/1000)}</span>`;
+    if (!acct.user) h += '<span class="lbl" style="margin-top:4px;text-transform:none;letter-spacing:0">Sign in to post your time here.</span>';
+    else if (!social.me) h += '<span class="lbl" style="margin-top:4px;text-transform:none;letter-spacing:0">Pick a username in your account to post your time here.</span>';
+    el.innerHTML = h;
+  }
+}
+async function submitBoard(code, t){
+  if (!acct.sb || !acct.user || !social.me || !trackOf(code) || MP.racing) return;
+  const ms = Math.round(t*1000); if (ms < 20000 || ms > 3600000) return;
+  const before = board.mine ? board.mine.time_ms : null;
+  await acct.sb.rpc('submit_track_time', { p_track:code, p_ms:ms });
+  await loadBoard(code);
+  if (board.mine && board.mine.time_ms === ms && (before == null || ms < before)) toast(`Leaderboard: you're #${board.mine.rank} on ${trackOf(code).name}`);
+}
+
 function openTrial(code, silent){
-  game.trialCode = code;
+  game.trialCode = code; game.preset = trackOf(code);
+  if (game.preset && !silent && envIndex !== game.preset.env) switchEnv(game.preset.env);
   useCourse(new Course(hashStr('v2:' + code), true));
   game.mode = 'trial'; game.state = 'menu'; game.paused = false;
   resetShip(0, 50);
   game.best = store.get('best5:' + code);
-  $('tpCode').textContent = code;
+  if ($('tpCode')) $('tpCode').textContent = code;
   $('tpLen').textContent = (course.finish/1000).toFixed(2) + ' km';
   $('tpBest').textContent = game.best ? fmt(game.best.time) : 'No run yet';
+  const T = game.preset && !silent ? game.preset : null;
+  $('tpEyebrow').textContent = T ? 'Track ' + T.id.slice(2) : 'Time Trial';
+  $('tpTitle').innerHTML = T ? esc(T.name) : 'Course <span id="tpCode">' + esc(code) + '</span>';
+  $('tpNew').hidden = $('codeForm').hidden = !!T;
+  $('tpBack').textContent = T ? '← Tracks' : '← Back';
+  if (T) loadBoard(code); else { board.for = ''; renderBoard(); }
   loadCourseTimes(code);
   if (!silent) showPanel('trial');
 }
@@ -3991,8 +4126,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && (ga
 const fmt = t => { const m = Math.floor(t/60), s = t - m*60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
 const fmtD = d => (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2);
 const raceTime = () => game.raceT + game.penalty;
+const noFarm = () => game.autopilot && game.mode === 'cruise';   // coins are off while autopilot flies
 function addCoins(n){
-  if (!(playingNow() || game.state === 'finished')) return;
+  if (!(playingNow() || game.state === 'finished') || noFarm()) return;
   profile.coins += n; game.runCoins += n; profileDirty = true;
   const el = $('coinHud'); el.classList.add('pop'); clearTimeout(addCoins.t); addCoins.t = setTimeout(() => el.classList.remove('pop'), 140);
   updateCoins();
@@ -4048,7 +4184,8 @@ function finishRun(){
     const me = MP.players.get(MP.myId); if (me) me.time = t;
     mpPub({ t:'fin', time:t });
   }
-  $('resTrack').textContent = 'Course ' + game.trialCode;
+  $('resTrack').textContent = game.preset && !MP.racing ? game.preset.name : 'Course ' + game.trialCode;
+  if (game.preset && !MP.racing) submitBoard(game.trialCode, t); else { board.for = ''; renderBoard(); }
   $('resTime').textContent = fmt(t);
   const note = $('resNote');
   const gateLine = game.misses ? `${game.misses} gate${game.misses > 1 ? 's' : ''} missed (+${game.misses*2} s). ` : 'Clean run, every gate. ';
@@ -4062,7 +4199,7 @@ function finishRun(){
     const d = ref && ref[i] != null ? s - ref[i] : null;
     return `<span class="n">${name}</span><span>${fmt(s)}</span><span class="d ${d == null ? '' : d < 0 ? 'good' : 'bad'}">${d == null ? '' : fmtD(d)}</span>`;
   }).join('');
-  $('rRetry').hidden = MP.inRoom; $('rNew').textContent = MP.inRoom ? 'Back to room' : 'New course';
+  $('rRetry').hidden = MP.inRoom; $('rNew').textContent = MP.inRoom ? 'Back to room' : game.preset ? 'Other tracks' : 'New course';
   mpRenderStandings();
   setTimeout(() => { if (game.state === 'finished') showPanel('results'); }, 1300);
   // after a moment, cut to a replay of the run (filmed by the cinematic camera) behind the results
@@ -4422,8 +4559,12 @@ function physics(dt, inp){
     for (const p of course.pickups) {
       if (!p.alive || Math.abs(p.s - ship.s) > 120) continue;
       const d2 = p.pos.distanceToSquared(ship.pos);
-      if (d2 < mr*mr || (warping && d2 < 400)) collect(p);
-      else if (p.type === 'coin' && d2 < pull*pull) p.pos.lerp(ship.pos, damp(4 + 6*(1 - Math.sqrt(d2)/pull), dt));   // the magnet reels coins in
+      const coin = p.type === 'coin';
+      if (coin && noFarm()) continue;   // autopilot: coins are switched off
+      const grab = coin ? mr : Math.max(mr, 15);   // power-ups have a much bigger pick-up radius
+      if (d2 < grab*grab || (warping && d2 < 400)) collect(p);
+      else if (coin && d2 < pull*pull) p.pos.lerp(ship.pos, damp(4 + 6*(1 - Math.sqrt(d2)/pull), dt));   // the magnet reels coins in
+      else if (!coin && d2 < 42*42) p.pos.lerp(ship.pos, damp(2.5, dt));   // and power-ups drift towards you
     }
   }
 
@@ -5277,7 +5418,7 @@ function tick(now){
     marker.classList.toggle('finish', ng.type === 'finish'); marker.classList.toggle('warp', ng.type === 'warp');
     marker.style.transform = `translate(${(x*0.5+0.5)*innerWidth}px,${(-y*0.5+0.5)*innerHeight}px) translate(-50%,-50%)`;
     const dm = Math.round(ng.c.distanceTo(ship.pos)) + ' m';
-    setText('markerD', ng.type === 'finish' ? 'FINISH · ' + dm : ng.type === 'warp' ? 'WARP ZONE · ' + dm : dm);
+    setText('markerD', ng.type === 'finish' ? 'FINISH · ' + dm : ng.type === 'warp' ? 'WARP ZONE · ' + dm : ng.type === 'loop' ? 'LOOP ↑ · ' + dm : dm);
   } else marker.hidden = true;
   if (world) world.labels();
   // lock-on reticle
