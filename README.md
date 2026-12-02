@@ -53,6 +53,8 @@ There are twelve skies: Nebula Drift, Amber Reach, Glacier Belt, Aurora Void, Cr
 
 **Tracks.** Twelve set courses (SL01-SL12, each with its own fixed sky) that everyone races. Signed-in players with a username post their best time; each track's screen and the results show the top 10 plus your own place. Tables and functions are in `supabase/tracks.sql` (`track_records`, `submit_track_time`, `track_top`, `track_rank`, `track_leaders`). Times are sent from the browser, so like the rest of the save they can't yet be checked by the server.
 
+During any Time Trial a panel under the top-right buttons shows your live gap to your best run (green ahead, red behind) and a box per sector that lights purple (faster than the track record's sector), green (your best ever sector) or yellow (slower than your best). On set tracks you can also race the record holder's ghost: a violet copy of their ship with their name over it, and a second live gap "vs <name>". A new best on a set track uploads its sector times and a compact ghost (about 20 KB, `supabase/ghosts.sql`).
+
 **Inviting friends.** The multiplayer screen lists your online friends: Join if they're in a room, otherwise Invite (it makes a room for you if you haven't). The friend gets a Join card wherever they are in the game (table `invites`).
 
 ## Controls

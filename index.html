@@ -315,6 +315,16 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 6px;border-radius:5px
 #lock.acq .lk-box{opacity:.5;transform:scale(1.25)}
 #lock .lk-hp{position:absolute;left:10%;right:10%;bottom:-11px;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
 #lock .lk-hp i{display:block;height:100%;background:#ff8080}
+#timing{position:absolute;top:calc(66px + var(--st));right:var(--sr);min-width:170px;padding:9px 12px 10px;border-radius:14px;display:flex;flex-direction:column;gap:5px;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+#timing .dl{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#timing .dl .lbl{font-size:9px}
+#timing .dl b{font-size:17px;font-weight:600}
+#timing .dl b.good{color:#3dff7a} #timing .dl b.bad{color:#ff6363}
+#sxRow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:2px}
+#sxRow i{display:block;height:7px;border-radius:2px;background:rgba(255,255,255,.14)}
+#sxRow i.p{background:#b45cff;box-shadow:0 0 8px #b45cff} #sxRow i.g{background:#3dff7a;box-shadow:0 0 8px #3dff7a} #sxRow i.y{background:#ffd23b;box-shadow:0 0 8px #ffd23b}
+#sxRow i.now{background:rgba(255,255,255,.32);animation:blink .8s ease-in-out infinite}
+@media (max-width:600px), (max-height:500px){ #timing{top:calc(50px + var(--st));min-width:136px;padding:6px 9px 7px} #timing .dl b{font-size:13.5px} }
 #mpList{position:absolute;top:calc(66px + var(--st));right:var(--sr);display:flex;flex-direction:column;gap:4px;min-width:180px;padding:10px 12px;border-radius:14px;font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums}
 #mpList .r{display:flex;justify-content:space-between;gap:14px}
 #mpList .me{color:var(--accent)}
@@ -419,6 +429,11 @@ body.touch #mpList{top:calc(242px + var(--st));right:auto;left:var(--sl)}
     <button class="ib glass" id="bMenu" title="Menu (Esc)" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
   <div id="mpList" class="glass" hidden></div>
+  <div id="timing" class="glass" hidden>
+    <div class="dl"><span class="lbl">vs your best</span><b id="dlBest">–</b></div>
+    <div class="dl" id="dlRecRow" hidden><span class="lbl" id="dlRecLbl">vs record</span><b id="dlRec">–</b></div>
+    <div id="sxRow"></div>
+  </div>
   <canvas id="map" width="256" height="256"></canvas>
   <div id="hudBC">
     <div id="loopWarn" hidden></div>
@@ -505,6 +520,7 @@ body.touch #mpList{top:calc(242px + var(--st));right:auto;left:var(--sl)}
   </div>
   <div class="times" id="tpFriends" hidden></div>
   <div class="times board" id="tpBoard" hidden></div>
+  <label class="toggle" id="tpGhostWrap" hidden><input type="checkbox" id="tpGhost"><span id="tpGhostT">Race the record holder's ghost</span></label>
   <div class="row"><button class="btn primary" id="tpGo">Launch</button><button class="btn" id="tpNew">New course</button></div>
   <form id="codeForm"><input id="codeIn" maxlength="6" placeholder="Course code" autocomplete="off" spellcheck="false" aria-label="Course code"><button class="btn" type="submit">Load</button></form>
   <button class="link" id="tpBack">← Back</button>
@@ -2656,7 +2672,7 @@ function loadBinds(){
   return b;
 }
 let binds = loadBinds();
-const settings = Object.assign({ invertY:false, touchLayout:'stick', sens:1, musicVol:0.6, sfxVol:0.8, touchPos:{}, autoFire:true, autoFireDesk:false, gfx:'auto', gfxAuto:3, showFps:false, mouseFly:true, touchAlpha:1 }, store.get('settings') || {});
+const settings = Object.assign({ invertY:false, touchLayout:'stick', sens:1, musicVol:0.6, sfxVol:0.8, touchPos:{}, autoFire:true, autoFireDesk:false, gfx:'auto', gfxAuto:3, showFps:false, mouseFly:true, touchAlpha:1, recGhost:true }, store.get('settings') || {});
 const saveSettings = () => store.set('settings', settings);
 const held = a => binds[a].some(c => c && keys.has(c));
 const actionFor = code => { for (const [a] of ACTIONS) if (binds[a].includes(code)) return a; return null; };
@@ -4070,12 +4086,100 @@ function renderBoard(){
     el.innerHTML = h;
   }
 }
+/* ---------- live timing: gap to your best run and to the record, F1-style sector colours ----------
+   purple = faster than the record holder's sector, green = your best ever sector, yellow = slower than your best */
+const timing = { own:null, rec:null, pb:null, n:4 };
+// when did a recorded run reach each point on the course? (each ghost frame projected onto the track once)
+function ghostClock(G, hz){
+  const n = Math.floor(G.length/6), sArr = new Float32Array(n), p = new V3(); let s = 0, top = 0;
+  for (let i = 0; i < n; i++) { p.set(G[i*6], G[i*6+1], G[i*6+2]); s = course.project(p, s, false).s; top = Math.max(top, s); sArr[i] = top; }
+  return { sArr, hz };
+}
+function clockTimeAt(C, s){
+  const a = C.sArr, n = a.length; if (!n || s >= a[n - 1]) return null; if (s <= a[0]) return 0;
+  let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (a[m] < s) lo = m; else hi = m; }
+  return (lo + (s - a[lo])/Math.max(1e-6, a[hi] - a[lo]))/C.hz;
+}
+function resetTiming(){
+  timing.own = game.best && game.best.ghost && game.best.ghost.length > 60 ? ghostClock(game.best.ghost, 20) : null;
+  timing.rec = recGhostOn() ? (recGhost.clock || (recGhost.clock = ghostClock(recGhost.frames, recGhost.hz))) : null;
+  timing.pb = store.get('sect5:' + game.trialCode) || [];
+  timing.n = course.gates.filter(g => g.type === 'split').length + 1;
+  $('sxRow').innerHTML = Array.from({ length:timing.n }, (_, i) => `<i${i === 0 ? ' class="now"' : ''} title="Sector ${i + 1}"></i>`).join('');
+  setText('dlBest', '–'); $('dlBest').className = ''; setText('dlRec', '–'); $('dlRec').className = '';
+}
+function sectorDone(){   // call right after a split (or the finish) time is pushed
+  const i = game.splits.length - 1, sp = game.splits, st = sp[i] - (i ? sp[i - 1] : 0);
+  const rs = recGhostOn() && recGhost.splits && recGhost.splits[i] != null ? recGhost.splits[i] - (i ? recGhost.splits[i - 1] : 0) : null;
+  const pb = timing.pb[i];
+  const cls = rs != null && st < rs ? 'p' : pb == null || st < pb ? 'g' : 'y';
+  if (pb == null || st < pb) { timing.pb[i] = st; store.set('sect5:' + game.trialCode, timing.pb); }
+  const boxes = $('sxRow').children;
+  if (boxes[i]) boxes[i].className = cls;
+  if (boxes[i + 1]) boxes[i + 1].className = 'now';
+}
+function updateTiming(){
+  const show = game.mode === 'trial' && (game.state === 'racing' || game.state === 'finished') && !game.hudHidden && !game.replay;
+  $('timing').hidden = !show; if (!show || game.state !== 'racing') return;
+  const put = (id, C) => { const t = C && clockTimeAt(C, ship.s); if (t == null) return false;
+    const d = game.raceT - t; setText(id, fmtD(d)); $(id).className = d <= 0 ? 'good' : 'bad'; return true; };
+  if (!put('dlBest', timing.own)) setText('dlBest', game.best ? '–' : 'first run');
+  $('dlRecRow').hidden = !timing.rec; if (timing.rec) { put('dlRec', timing.rec); setText('dlRecLbl', 'vs ' + recGhost.name); }
+}
+
+/* ---------- the record holder's ghost on preset tracks ---------- */
+const recGhostMat = new THREE.MeshBasicMaterial({ color:new THREE.Color(0.72, 0.36, 1).multiplyScalar(0.95), transparent:true, opacity:0.3, depthWrite:false, blending:THREE.AdditiveBlending });
+const recGhost = { code:'', name:'', time:0, splits:null, frames:null, hz:10, clock:null, mine:false, root:new THREE.Group() };
+recGhost.root.visible = false; scene.add(recGhost.root);
+const recGhostOn = () => !!(settings.recGhost && game.preset && recGhost.frames && recGhost.code === game.trialCode && !recGhost.mine && !MP.racing);
+function encodeGhost(rec){   // 10 per second, positions to 0.1 m and angles to 0.01 rad, plus the ship's look
+  const f = [];
+  for (let i = 0; i + 5 < rec.length; i += 12) f.push(Math.round(rec[i]*10), Math.round(rec[i+1]*10), Math.round(rec[i+2]*10), Math.round(rec[i+3]*100), Math.round(rec[i+4]*100), Math.round(rec[i+5]*100));
+  return JSON.stringify({ v:1, hz:10, cls:profile.cls, hull:profile.hull, paint:paintHex(), f });
+}
+function decodeGhost(txt){
+  try { const o = JSON.parse(txt), f = o.f, fr = new Float32Array(f.length);
+    for (let i = 0; i < f.length; i++) fr[i] = f[i]/(i % 6 < 3 ? 10 : 100);
+    return { frames:fr, hz:o.hz || 10, meta:o }; } catch (e) { return null; }
+}
+function ghostTag(text){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  x.font = '700 30px ui-monospace, Menlo, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = 'rgba(20,6,34,.75)'; x.beginPath(); x.roundRect(8, 10, 240, 44, 14); x.fill();
+  x.fillStyle = '#d7b0ff'; x.fillText(text.slice(0, 16), 128, 33);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, transparent:true, depthWrite:false })); sp.scale.set(8, 2, 1); return sp;
+}
+async function loadRecordGhost(code){
+  Object.assign(recGhost, { code, frames:null, clock:null, splits:null, mine:false }); recGhost.root.clear(); recGhost.root.visible = false; renderGhostToggle();
+  if (!acct.sb || !trackOf(code)) return;
+  const { data } = await acct.sb.rpc('track_record_run', { p_track:code });
+  const r = data && data[0]; if (!r || recGhost.code !== code) return;
+  const g = decodeGhost(r.ghost); if (!g || g.frames.length < 60) return;
+  Object.assign(recGhost, { name:r.username, time:r.time_ms/1000, splits:(r.splits || []).map(x => x/1000), frames:g.frames, hz:g.hz, mine:!!r.is_me });
+  const m = g.meta, h = buildHull(HULL_SHAPES[m.hull] ? m.hull : 'dart', (m.paint | 0) || 0xe6e9ef, CLASSES[m.cls] ? m.cls : 'striker');
+  h.hullG.traverse(o => { if (o.isMesh) o.material = recGhostMat; if (o.isSprite || o.isLight || o.isLine || o.isPoints) o.visible = false; });
+  recGhost.root.add(h.hullG);
+  const tag = ghostTag('★ ' + r.username); tag.position.y = 4.2; recGhost.root.add(tag);
+  renderGhostToggle();
+}
+function renderGhostToggle(){
+  const T = game.preset, has = !!(recGhost.frames && recGhost.code === game.trialCode);
+  $('tpGhostWrap').hidden = !T || !has;
+  $('tpGhost').checked = !!settings.recGhost;
+  setText('tpGhostT', recGhost.mine ? 'You hold the record, so your own ghost is the one to beat' : `Race ${recGhost.name}'s record ghost (${fmt(recGhost.time)})`);
+  $('tpGhost').disabled = recGhost.mine;
+}
+$('tpGhost').onchange = e => { settings.recGhost = e.target.checked; saveSettings(); };
+
 async function submitBoard(code, t){
   if (!acct.sb || !acct.user || !social.me || !trackOf(code) || MP.racing) return;
   const ms = Math.round(t*1000); if (ms < 20000 || ms > 3600000) return;
   const before = board.mine ? board.mine.time_ms : null;
-  await acct.sb.rpc('submit_track_time', { p_track:code, p_ms:ms });
+  if (before != null && ms >= before) return;   // not an improvement: nothing to send
+  await acct.sb.rpc('submit_track_run', { p_track:code, p_ms:ms, p_splits:game.splits.map(x => Math.round(x*1000)), p_ghost:encodeGhost(game.rec) });
   await loadBoard(code);
+  if (board.mine && board.mine.rank === 1) loadRecordGhost(code);
   if (board.mine && board.mine.time_ms === ms && (before == null || ms < before)) toast(`Leaderboard: you're #${board.mine.rank} on ${trackOf(code).name}`);
 }
 
@@ -4094,7 +4198,7 @@ function openTrial(code, silent){
   $('tpTitle').innerHTML = T ? esc(T.name) : 'Course <span id="tpCode">' + esc(code) + '</span>';
   $('tpNew').hidden = $('codeForm').hidden = !!T;
   $('tpBack').textContent = T ? '← Tracks' : '← Back';
-  if (T) loadBoard(code); else { board.for = ''; renderBoard(); }
+  if (T) { loadBoard(code); loadRecordGhost(code); } else { board.for = ''; renderBoard(); $('tpGhostWrap').hidden = true; }
   loadCourseTimes(code);
   if (!silent) showPanel('trial');
 }
@@ -4107,6 +4211,7 @@ function startTrial(){
   resetShip(0, 0);
   if (game.camMode === 2) game.camMode = 0;
   $('cpCount').textContent = `Gate 0/${course.gates.length}`; $('cpDelta').textContent = '';
+  resetTiming();
   ghostRoot.visible = false;
   showPanel(null); canvas.focus(); mpRenderStandings();
 }
@@ -4170,11 +4275,12 @@ function resolveGate(g, hit){
     const el = $('cpDelta');
     if (game.best && game.best.splits[g.split] != null) { const d = t - game.best.splits[g.split]; el.textContent = fmtD(d); el.className = d < 0 ? 'good' : 'bad'; }
     else { el.textContent = fmt(t); el.className = ''; }
+    sectorDone();
   }
   if (g.type === 'finish') finishRun();
 }
 function finishRun(){
-  const t = raceTime(); game.state = 'finished'; game.splits.push(t);
+  const t = raceTime(); game.state = 'finished'; game.splits.push(t); sectorDone();
   sfx.finish();
   addCoins(20 + (game.misses === 0 ? 20 : 0)); saveProfile();
   const prev = game.best, isBest = !prev || t < prev.time;
@@ -5305,6 +5411,14 @@ function tick(now){
       ghostRoot.position.set(L(0), L(1), L(2)); _e.set(L(4), L(3), L(5), 'YXZ'); ghostRoot.quaternion.setFromEuler(_e); ghostRoot.visible = true;
     } else ghostRoot.visible = false;
   } else ghostRoot.visible = false;
+  if (game.mode === 'trial' && recGhostOn() && (game.state === 'racing' || game.state === 'finished')) {
+    const G = recGhost.frames, fi = (game.replay ? game.replay.t : game.raceT)*recGhost.hz, i0 = Math.floor(fi), nPts = G.length/6;
+    if (i0 < nPts - 1) {
+      const f = fi - i0, a = i0*6, b = a + 6, L = k => G[a+k] + (G[b+k] - G[a+k])*f;
+      recGhost.root.position.set(L(0), L(1), L(2)); _e.set(L(4), L(3), L(5), 'YXZ'); recGhost.root.quaternion.setFromEuler(_e); recGhost.root.visible = true;
+    } else recGhost.root.visible = false;
+  } else recGhost.root.visible = false;
+  if (frameN % 4 === 0) updateTiming();
 
   updateRemotes(dt); mpTick(dt);
   MP.listT -= dt; if (MP.racing && MP.listT <= 0) { MP.listT = 0.5; mpRenderStandings(); }
@@ -5519,5 +5633,5 @@ requestAnimationFrame(tick);
 if (!acct.meta.uid) { social.roleKnown = true; enforceExclusive(); }   // guest save: no staff items
 bootCloud();
 window.__starlane = { THREE, renderer, scene, camera, composer, game, ship, cam, profile, settings, MP, lock, get course(){ return course; }, get ST(){ return ST; },
-  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, rebuildShip, get SHIPS(){ return SHIP; }, startWarp, startExplore, openTrial, startTrial };
+  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, rebuildShip, get SHIPS(){ return SHIP; }, recGhost, loadRecordGhost, resetTiming, sectorDone, timing, encodeGhost, updateTiming, startWarp, startExplore, openTrial, startTrial };
 </script>

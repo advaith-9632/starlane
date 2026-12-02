@@ -169,3 +169,15 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
   'LOOP ↑', orange guide trail.
 - Power-ups: cyan (shields) / violet (speed), core 3.0 and rings 5.0/4.1, grab radius 15 m, drift in from 42 m.
 - Autopilot (cruise): coins hidden, not collected, addCoins blocked (rings pay nothing).
+
+## Dec 2026: live timing + record ghost
+- #timing panel: ghostClock() projects every frame of a recorded run onto the course once, clockTimeAt() gives the time
+  that run reached ship.s; gap = raceT - that. Sectors from split gates + finish: purple < record sector, green <= PB
+  sector (stored per course in sect5:<code>), else yellow. Works on every Time Trial; "vs record" only on set tracks.
+- Record ghost: submit_track_run stores splits + ghost (10 Hz ints, positions 0.1 m, angles 0.01 rad, with cls/hull/paint;
+  ~22 KB for 88 s). track_record_run returns the fastest run that has a ghost. Built with the holder's own ship, violet
+  see-through, name tag. Toggle on the track screen (settings.recGhost). Hidden when the record is your own.
+- Only improvements are uploaded. Times posted before this update have no ghost, so until someone sets a new best the
+  ghost (and purple sectors) may come from a slower run than the #1 time.
+- Tested with a synthetic 88 s record on SL01 (deleted afterwards): gaps within 0.01 s, sectors purple/green as expected.
+  Not watched in a live run (the preview pane was hidden).
