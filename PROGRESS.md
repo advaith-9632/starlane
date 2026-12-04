@@ -181,3 +181,15 @@ Not started (on hold): login/accounts, monetisation, leaderboards.
   ghost (and purple sectors) may come from a slower run than the #1 time.
 - Tested with a synthetic 88 s record on SL01 (deleted afterwards): gaps within 0.01 s, sectors purple/green as expected.
   Not watched in a live run (the preview pane was hidden).
+
+## Dec 2026: penalties in sectors, solid asteroids
+- Crossing a ring now first resolves every earlier unresolved ring as missed, so a skipped ring's 2 s lands in its own
+  sector (before, the penalty only came 140 m later and could fall in the next sector, giving fake purple/green).
+  Missed rings' positions (game.missS) are saved with your best (best.miss) and in uploaded ghosts (meta.miss); the live
+  gap is now raceTime() - (ghost time + 2 s per ring that run had missed by this point). Older records have no list.
+- Asteroids: collision used min(scale)*0.95, but the mesh is an icosphere displaced up to +/-40% and stretched per axis,
+  so 76% of big rocks' surface was outside it. rockReach() inverts the rotation/scale and evaluates the same displacement
+  as rockGeo, matching the mesh to 0.0% at its vertices; collide() pushes to that surface. Rocks with reach > 14 m are
+  also checked from every built segment (seg.big), since they can sit near track that bends back. partRocks uses reach.
+  Tested: 5 skipped rings counted before the split (+10 s in sector 1); ship placed 59.6 m into a bump (old ball 45.1 m)
+  was pushed to 61.6 m.

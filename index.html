@@ -1540,7 +1540,8 @@ class Course {
         if (this.loopPaths.length && this.blockedByLoop(_v, Math.max(sx, sy, sz))) continue;   // never in a loop's path
         const idx = c++, dead = seg.dead.has(idx), rr = Math.min(sx, sy, sz)*0.95, hp = hpFor(scale);
         if (dead) im.setMatrixAt(idx, ZERO_M); else { _m.compose(_v, _q, _s.set(sx, sy, sz)); im.setMatrixAt(idx, _m); }
-        seg.rocks.push({ c:_v.clone(), r:rr, hp:dead ? 0 : hp, max:hp, seg, i:idx, alive:!dead });
+        const rk = { c:_v.clone(), r:rr, hp:dead ? 0 : hp, max:hp, seg, i:idx, alive:!dead, q:_q.clone(), sc:new V3(sx, sy, sz), reach:Math.max(sx, sy, sz)*1.42 };
+        seg.rocks.push(rk); if (rk.reach > 14) (seg.big || (seg.big = [])).push(rk);
       }
       im.count = c; im.computeBoundingSphere(); g.add(im); seg.im = im; }
     if (env.shards) {
@@ -1592,6 +1593,7 @@ function updateAmbient(cp){
     const s = b.sc * k;
     _m.compose(_v, b.q, _s.set(s*b.st.x, s*b.st.y, s*b.st.z)); ambMesh.setMatrixAt(i, _m);
     w.r = s*Math.min(b.st.x, b.st.y, b.st.z)*0.95;
+    w.q = b.q; (w.sc || (w.sc = new V3())).set(s*b.st.x, s*b.st.y, s*b.st.z); w.reach = s*Math.max(b.st.x, b.st.y, b.st.z)*1.42;
   }
   ambMesh.instanceMatrix.needsUpdate = true;
 }
@@ -4100,9 +4102,12 @@ function clockTimeAt(C, s){
   let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (a[m] < s) lo = m; else hi = m; }
   return (lo + (s - a[lo])/Math.max(1e-6, a[hi] - a[lo]))/C.hz;
 }
+const penAt = (miss, s) => { let n = 0; for (const m of miss || []) if (m <= s) n++; return n*2; };
 function resetTiming(){
   timing.own = game.best && game.best.ghost && game.best.ghost.length > 60 ? ghostClock(game.best.ghost, 20) : null;
+  if (timing.own) timing.own.miss = game.best.miss || [];
   timing.rec = recGhostOn() ? (recGhost.clock || (recGhost.clock = ghostClock(recGhost.frames, recGhost.hz))) : null;
+  if (timing.rec) timing.rec.miss = recGhost.miss || [];
   timing.pb = store.get('sect5:' + game.trialCode) || [];
   timing.n = course.gates.filter(g => g.type === 'split').length + 1;
   $('sxRow').innerHTML = Array.from({ length:timing.n }, (_, i) => `<i${i === 0 ? ' class="now"' : ''} title="Sector ${i + 1}"></i>`).join('');
@@ -4122,7 +4127,7 @@ function updateTiming(){
   const show = game.mode === 'trial' && (game.state === 'racing' || game.state === 'finished') && !game.hudHidden && !game.replay;
   $('timing').hidden = !show; if (!show || game.state !== 'racing') return;
   const put = (id, C) => { const t = C && clockTimeAt(C, ship.s); if (t == null) return false;
-    const d = game.raceT - t; setText(id, fmtD(d)); $(id).className = d <= 0 ? 'good' : 'bad'; return true; };
+    const d = raceTime() - (t + penAt(C.miss, ship.s)); setText(id, fmtD(d)); $(id).className = d <= 0 ? 'good' : 'bad'; return true; };
   if (!put('dlBest', timing.own)) setText('dlBest', game.best ? '–' : 'first run');
   $('dlRecRow').hidden = !timing.rec; if (timing.rec) { put('dlRec', timing.rec); setText('dlRecLbl', 'vs ' + recGhost.name); }
 }
@@ -4135,7 +4140,7 @@ const recGhostOn = () => !!(settings.recGhost && game.preset && recGhost.frames 
 function encodeGhost(rec){   // 10 per second, positions to 0.1 m and angles to 0.01 rad, plus the ship's look
   const f = [];
   for (let i = 0; i + 5 < rec.length; i += 12) f.push(Math.round(rec[i]*10), Math.round(rec[i+1]*10), Math.round(rec[i+2]*10), Math.round(rec[i+3]*100), Math.round(rec[i+4]*100), Math.round(rec[i+5]*100));
-  return JSON.stringify({ v:1, hz:10, cls:profile.cls, hull:profile.hull, paint:paintHex(), f });
+  return JSON.stringify({ v:1, hz:10, cls:profile.cls, hull:profile.hull, paint:paintHex(), miss:(game.missS || []).slice(), f });
 }
 function decodeGhost(txt){
   try { const o = JSON.parse(txt), f = o.f, fr = new Float32Array(f.length);
@@ -4156,7 +4161,7 @@ async function loadRecordGhost(code){
   const { data } = await acct.sb.rpc('track_record_run', { p_track:code });
   const r = data && data[0]; if (!r || recGhost.code !== code) return;
   const g = decodeGhost(r.ghost); if (!g || g.frames.length < 60) return;
-  Object.assign(recGhost, { name:r.username, time:r.time_ms/1000, splits:(r.splits || []).map(x => x/1000), frames:g.frames, hz:g.hz, mine:!!r.is_me });
+  Object.assign(recGhost, { miss:Array.isArray(g.meta.miss) ? g.meta.miss : [], name:r.username, time:r.time_ms/1000, splits:(r.splits || []).map(x => x/1000), frames:g.frames, hz:g.hz, mine:!!r.is_me });
   const m = g.meta, h = buildHull(HULL_SHAPES[m.hull] ? m.hull : 'dart', (m.paint | 0) || 0xe6e9ef, CLASSES[m.cls] ? m.cls : 'striker');
   h.hullG.traverse(o => { if (o.isMesh) o.material = recGhostMat; if (o.isSprite || o.isLight || o.isLine || o.isPoints) o.visible = false; });
   recGhost.root.add(h.hullG);
@@ -4206,7 +4211,7 @@ function startTrial(){
   if (!course.finite) return;
   game.best = store.get('best5:' + game.trialCode);
   game.mode = 'trial'; game.state = 'countdown'; game.cd = 3.2; game.paused = false;
-  Object.assign(game, { raceT:0, penalty:0, splits:[], rec:[], recT:0, misses:0, runCoins:0, gatesDone:0, warpZone:null, warp:null, warpCd:0 });
+  Object.assign(game, { raceT:0, penalty:0, splits:[], rec:[], recT:0, misses:0, missS:[], runCoins:0, gatesDone:0, warpZone:null, warp:null, warpCd:0 });
   course.resetRun(); course.ensure(0, 99);
   resetShip(0, 0);
   if (game.camMode === 2) game.camMode = 0;
@@ -4247,7 +4252,11 @@ function updateGates(){
     const d = _v.subVectors(ship.pos, g.c).dot(g.f);
     if (g.prevD !== undefined && g.prevD < 0 && d >= 0) {
       const lat = _v.addScaledVector(g.f, -d).length();
-      if (g.type !== 'finish' || lat < g.R*3) resolveGate(g, lat < g.R + GATE_LEEWAY);
+      if (g.type !== 'finish' || lat < g.R*3) {
+        // any ring you skipped before this one counts as missed now, so its 2 s lands in the right sector
+        for (const o of course.gates) { if (o === g) break; if (!o.state) resolveGate(o, false); }
+        resolveGate(g, lat < g.R + GATE_LEEWAY);
+      }
     } else if (ship.s > g.s + 140) resolveGate(g, false);
     g.prevD = d;
   }
@@ -4268,7 +4277,7 @@ function resolveGate(g, hit){
     }
   }
   if (game.state !== 'racing') return;
-  if (!hit) { game.misses++; game.penalty += 2; toast('Missed gate  +2.00 s', true); sfx.miss(); }
+  if (!hit) { game.misses++; game.penalty += 2; if (game.missS) game.missS.push(Math.round(g.s)); toast('Missed gate  +2.00 s', true); sfx.miss(); }
   $('cpCount').textContent = `Gate ${game.gatesDone}/${course.gates.length}`;
   if (g.type === 'split') {
     const t = raceTime(); game.splits.push(t);
@@ -4284,7 +4293,7 @@ function finishRun(){
   sfx.finish();
   addCoins(20 + (game.misses === 0 ? 20 : 0)); saveProfile();
   const prev = game.best, isBest = !prev || t < prev.time;
-  if (isBest) { game.best = { time:t, splits:game.splits.slice(), ghost:game.rec }; store.set('best5:' + game.trialCode, game.best); }
+  if (isBest) { game.best = { time:t, splits:game.splits.slice(), ghost:game.rec, miss:(game.missS || []).slice() }; store.set('best5:' + game.trialCode, game.best); }
   submitTime(game.trialCode, t);
   if (MP.inRoom && MP.racing) {
     const me = MP.players.get(MP.myId); if (me) me.time = t;
@@ -4337,8 +4346,10 @@ function replayStep(dt){
 const lock = { rk:null, t:0, beeped:false };
 let fireCd = 0;
 function rocksNear(fn){
-  const i0 = course.segIndexAt(ship.s);
-  for (let i = Math.max(0, i0 - 1); i < Math.min(course.segs.length, i0 + 4); i++) for (const rk of course.segs[i].rocks) if (rk.alive) fn(rk);
+  const i0 = course.segIndexAt(ship.s), lo = Math.max(0, i0 - 1), hi = Math.min(course.segs.length, i0 + 4);
+  for (let i = lo; i < hi; i++) for (const rk of course.segs[i].rocks) if (rk.alive) fn(rk);
+  // big rocks can sit far from their own stretch of track (where it bends back near you), so check them everywhere
+  for (let i = 0; i < course.segs.length; i++) { if (i >= lo && i < hi) continue; const B = course.segs[i].big; if (B) for (const rk of B) if (rk.alive) fn(rk); }
   for (const rk of ambWorld) if (rk.alive && rk.r > 0.3) fn(rk);
   if (world) for (const d of world.drones) if (d.alive) fn(d);
 }
@@ -4537,10 +4548,22 @@ function smashRock(rk){   // warp: anything in the way breaks apart and you take
   const d = _v.subVectors(ship.pos, rk.c).length();
   if (d < rk.r + ST.R + 3) { destroyRock(rk); game.shake = Math.min(1, game.shake + 0.12); }
 }
+// distance from a rock's centre to its surface in world direction `dir`: the rock is an icosphere pushed in and out by
+// two sine fields (see rockGeo), then stretched by sc and turned by q, so undo those and read the bump at that spot
+const _rq = new THREE.Quaternion(), _ru = new V3();
+function rockReach(rk, dir){
+  _ru.copy(dir).applyQuaternion(_rq.copy(rk.q).invert()).divide(rk.sc);
+  const L = _ru.length(); if (L < 1e-6) return rk.r;
+  _ru.divideScalar(L);
+  const n = Math.sin(_ru.x*2.9+1.3)*Math.sin(_ru.y*3.3+0.7)*Math.sin(_ru.z*2.6+2.1), m = Math.sin(_ru.x*7.1)*Math.sin(_ru.y*6.3+1.0)*Math.sin(_ru.z*7.7);
+  return (1 + n*0.32 + m*0.08)/L;
+}
 function collide(rk){
-  const d = _v.subVectors(ship.pos, rk.c).length(), min = rk.r + ST.R;
-  if (d >= min || d < 1e-4) return;
+  const d = _v.subVectors(ship.pos, rk.c).length();
+  if (d < 1e-4 || d >= (rk.sc ? rk.reach : rk.r) + ST.R) return;
   _v.divideScalar(d);
+  const min = (rk.sc ? rockReach(rk, _v) : rk.r) + ST.R;
+  if (d >= min) return;
   const into = -ship.vel.dot(_v), speed = ship.vel.length();
   if (rk.enemy) {   // ramming a drone wrecks it, at a cost
     damageShield(12*ST.armor); destroyRock(rk); game.shake = Math.min(1, game.shake + 0.4); return;
@@ -4732,7 +4755,7 @@ function partRocks(dt){
       _pd.subVectors(rk.c, ship.pos); const t = _pd.dot(ship.fwd);
       if (t < -30 || t > 900) continue;
       _pd.addScaledVector(ship.fwd, -t);   // sideways from the path
-      const d = _pd.length(), need = rk.r + clear;
+      const d = _pd.length(), need = (rk.reach || rk.r) + clear;   // the rock's full lumpy size, not its core
       if (d >= need) continue;
       if (d < 0.01) _pd.copy(ship.right); else _pd.divideScalar(d);
       const step = t < 80 ? need - d : (need - d)*Math.min(1, dt*(6 + 1200/Math.max(t, 1)));
@@ -5633,5 +5656,5 @@ requestAnimationFrame(tick);
 if (!acct.meta.uid) { social.roleKnown = true; enforceExclusive(); }   // guest save: no staff items
 bootCloud();
 window.__starlane = { THREE, renderer, scene, camera, composer, game, ship, cam, profile, settings, MP, lock, get course(){ return course; }, get ST(){ return ST; },
-  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, rebuildShip, get SHIPS(){ return SHIP; }, recGhost, loadRecordGhost, resetTiming, sectorDone, timing, encodeGhost, updateTiming, startWarp, startExplore, openTrial, startTrial };
+  get world(){ return world; }, get SHIP(){ return SHIP; }, get audio(){ return audio; }, gfx, applyGfx, mouse, acct, pullSave, saveProfile, rebuildShip, get SHIPS(){ return SHIP; }, recGhost, loadRecordGhost, resetTiming, sectorDone, timing, encodeGhost, updateTiming, updateGates, rocksNearTest:(fn)=>rocksNear(fn), collide, startWarp, startExplore, openTrial, startTrial };
 </script>
